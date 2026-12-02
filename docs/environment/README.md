@@ -44,6 +44,7 @@ Voir le [catalogue des assets](assets.md), le [catalogue des items](../gameplay/
 
 ## Documentation associée
 
+- [Génération procédurale de l'environnement](procedural/README.md)
 - [Catalogue des assets d'environnement](assets.md)
 - [Architecture et recalage](../architecture.md)
 - [Catalogue des items](../gameplay/items/catalog.md)

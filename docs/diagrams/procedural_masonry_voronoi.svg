@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 224" width="760" height="224" role="img" aria-labelledby="title desc">
+<title id="title">Découper une cellule de Voronoï</title>
+<desc id="desc">La boîte autour du site central est successivement intersectée avec deux demi-plans définis par les médiatrices. Les autres demi-plans terminent la cellule.</desc>
+<style>
+:root { color-scheme:light dark; --bg:#ffffff; --ink:#1e293b; --muted:#475569; --grid:#cbd5e1; --plane:#2563eb; --stone:#0f766e; --point:#b45309; }
+@media (prefers-color-scheme:dark) { :root { --bg:#151b23; --ink:#e6edf3; --muted:#9ba9ba; --grid:#354454; --plane:#75a7db; --stone:#64c9a4; --point:#e7a242; } }
+.bg { fill:#151b23; fill:var(--bg); }
+text { fill:#e6edf3; fill:var(--ink); font-family:system-ui,sans-serif; font-size:14px; }
+.label { font-size:14px; font-weight:650; }
+.note { fill:#9ba9ba; fill:var(--muted); font-size:13px; }
+.grid { fill:none; stroke:#354454; stroke:var(--grid); }
+.guide { fill:none; stroke:#9ba9ba; stroke:var(--muted); stroke-dasharray:4 4; }
+.plane { fill:#75a7db; stroke:#75a7db; fill:var(--plane); stroke:var(--plane); fill-opacity:.12; }
+.coque { fill:#75a7db; stroke:#75a7db; fill:var(--plane); stroke:var(--plane); fill-opacity:.08; }
+.shell { fill:none; stroke:#75a7db; stroke:var(--plane); }
+.cell { fill:#64c9a4; stroke:#64c9a4; fill:var(--stone); stroke:var(--stone); fill-opacity:.12; }
+.bev { fill:#64c9a4; stroke:#64c9a4; fill:var(--stone); stroke:var(--stone); fill-opacity:.12; }
+.front { fill:#64c9a4; stroke:#64c9a4; fill:var(--stone); stroke:var(--stone); fill-opacity:.27; }
+.focus { fill:#e7a242; stroke:#e7a242; fill:var(--point); stroke:var(--point); fill-opacity:.28; }
+.edge { fill:none; stroke:#64c9a4; stroke:var(--stone); }
+.cut { fill:none; stroke:#e7a242; stroke:var(--point); }
+.dot { fill:#e7a242; fill:var(--point); }
+.vertex { fill:#64c9a4; fill:var(--stone); }
+</style>
+<rect class="bg" width="760" height="224" rx="9"/>
+<polyline class="guide" points="31.40 168.60 158.60 168.60 158.60 41.40 31.40 41.40 31.40 168.60" />
+<polygon class="cell" points="31.40 168.60 158.60 168.60 158.60 41.40 31.40 41.40" stroke-width="1.7"/>
+<circle class="dot" cx="95.00" cy="105.00" r="3.7"/>
+<text class="label" x="95" y="203" text-anchor="middle">Boîte initiale</text>
+<polyline class="guide" points="221.40 168.60 348.60 168.60 348.60 41.40 221.40 41.40 221.40 168.60" />
+<polygon class="plane" points="221.40 168.60 348.60 168.60 348.60 41.40 221.40 41.40" />
+<polygon class="cell" points="284.80 168.60 318.88 41.40 221.40 41.40 221.40 168.60" stroke-width="1.7"/>
+<polyline class="cut" points="284.80 168.60 318.88 41.40" stroke-width="1.8"/>
+<polyline class="guide" points="285.00 105.00 316.43 113.42" />
+<circle class="dot" cx="316.43" cy="113.42" r="2.8"/>
+<circle class="dot" cx="285.00" cy="105.00" r="3.7"/>
+<text class="label" x="285" y="203" text-anchor="middle">Première coupe</text>
+<polyline class="guide" points="411.40 168.60 538.60 168.60 538.60 41.40 411.40 41.40 411.40 168.60" />
+<polygon class="plane" points="474.80 168.60 508.88 41.40 411.40 41.40 411.40 168.60" />
+<polygon class="cell" points="482.17 141.10 508.88 41.40 411.40 41.40 411.40 121.35" stroke-width="1.7"/>
+<polyline class="cut" points="538.60 156.85 411.40 121.35" stroke-width="1.8"/>
+<polyline class="guide" points="475.00 105.00 457.34 168.27" />
+<circle class="dot" cx="457.34" cy="168.27" r="2.8"/>
+<circle class="dot" cx="475.00" cy="105.00" r="3.7"/>
+<text class="label" x="475" y="203" text-anchor="middle">Deuxième coupe</text>
+<polyline class="guide" points="601.40 168.60 728.60 168.60 728.60 41.40 601.40 41.40 601.40 168.60" />
+<polygon class="cell" points="668.24 71.14 641.70 76.47 629.30 129.13 672.17 141.10 686.89 86.16" stroke-width="1.7"/>
+<circle class="dot" cx="665.00" cy="105.00" r="3.7"/>
+<text class="label" x="665" y="203" text-anchor="middle">Cellule finale</text>
+</svg>

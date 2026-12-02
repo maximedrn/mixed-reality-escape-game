@@ -1,0 +1,118 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 273" width="760" height="273" role="img" aria-labelledby="title desc">
+<title id="title">Une pierre sur les facettes de la voûte</title>
+<desc id="desc">La même pierre est dessinée en plan, puis divisée par les triangles de la coque gothique. Les morceaux sont projetés suivant la hauteur interpolée de chaque triangle, avec une profondeur verticale sous la coque.</desc>
+<style>
+:root { color-scheme:light dark; --bg:#ffffff; --ink:#1e293b; --muted:#475569; --grid:#cbd5e1; --plane:#2563eb; --stone:#0f766e; --point:#b45309; }
+@media (prefers-color-scheme:dark) { :root { --bg:#151b23; --ink:#e6edf3; --muted:#9ba9ba; --grid:#354454; --plane:#75a7db; --stone:#64c9a4; --point:#e7a242; } }
+.bg { fill:#151b23; fill:var(--bg); }
+text { fill:#e6edf3; fill:var(--ink); font-family:system-ui,sans-serif; font-size:14px; }
+.label { font-size:14px; font-weight:650; }
+.note { fill:#9ba9ba; fill:var(--muted); font-size:13px; }
+.grid { fill:none; stroke:#354454; stroke:var(--grid); }
+.guide { fill:none; stroke:#9ba9ba; stroke:var(--muted); stroke-dasharray:4 4; }
+.plane { fill:#75a7db; stroke:#75a7db; fill:var(--plane); stroke:var(--plane); fill-opacity:.12; }
+.coque { fill:#75a7db; stroke:#75a7db; fill:var(--plane); stroke:var(--plane); fill-opacity:.08; }
+.shell { fill:none; stroke:#75a7db; stroke:var(--plane); }
+.cell { fill:#64c9a4; stroke:#64c9a4; fill:var(--stone); stroke:var(--stone); fill-opacity:.12; }
+.bev { fill:#64c9a4; stroke:#64c9a4; fill:var(--stone); stroke:var(--stone); fill-opacity:.12; }
+.front { fill:#64c9a4; stroke:#64c9a4; fill:var(--stone); stroke:var(--stone); fill-opacity:.27; }
+.focus { fill:#e7a242; stroke:#e7a242; fill:var(--point); stroke:var(--point); fill-opacity:.28; }
+.edge { fill:none; stroke:#64c9a4; stroke:var(--stone); }
+.cut { fill:none; stroke:#e7a242; stroke:var(--point); }
+.dot { fill:#e7a242; fill:var(--point); }
+.vertex { fill:#64c9a4; fill:var(--stone); }
+</style>
+<rect class="bg" width="760" height="273" rx="9"/>
+<polyline class="grid" points="42.00 213.00 42.00 30.00" />
+<polyline class="grid" points="42.00 213.00 225.00 213.00" />
+<polyline class="grid" points="103.00 213.00 103.00 30.00" />
+<polyline class="grid" points="42.00 152.00 225.00 152.00" />
+<polyline class="grid" points="164.00 213.00 164.00 30.00" />
+<polyline class="grid" points="42.00 91.00 225.00 91.00" />
+<polyline class="grid" points="225.00 213.00 225.00 30.00" />
+<polyline class="grid" points="42.00 30.00 225.00 30.00" />
+<polygon class="front" points="102.98 137.03 116.35 158.99 155.59 161.30 174.42 142.83 160.70 96.82 121.93 96.97 103.20 116.59" stroke-width="1.6"/>
+<polyline class="cut" points="42.00 213.00 103.00 152.00 164.00 91.00" stroke-dasharray="4 4"/>
+<circle class="dot" cx="144.01" cy="127.03" r="3"/>
+<text class="label" x="130" y="245" text-anchor="middle">Pierre en plan</text>
+<polygon class="plane" points="346.00 152.00 346.00 91.00 285.00 91.00" />
+<polygon class="bev" points="346.00 137.07 346.00 137.03 345.98 137.03" stroke-width=".8"/>
+<polygon class="bev" points="345.98 137.03 346.00 137.03 346.00 135.02" stroke-width=".8"/>
+<polygon class="plane" points="407.00 213.00 407.00 152.00 346.00 152.00" />
+<polygon class="front" points="402.84 152.00 359.38 152.00 361.48 155.45 397.18 157.55" stroke-width=".8"/>
+<polygon class="bev" points="355.09 152.00 359.35 158.99 361.48 155.45 359.38 152.00" stroke-width=".8"/>
+<polygon class="bev" points="397.18 157.55 361.48 155.45 359.35 158.99 398.59 161.30" stroke-width=".8"/>
+<polygon class="bev" points="397.18 157.55 398.59 161.30 407.00 153.05 407.00 152.00 402.84 152.00" stroke-width=".8"/>
+<polygon class="plane" points="346.00 152.00 407.00 152.00 407.00 91.00" />
+<polygon class="front" points="407.00 147.92 407.00 120.68 400.98 100.49 397.50 100.50 354.31 143.69 359.38 152.00 402.84 152.00" stroke-width=".8"/>
+<polygon class="bev" points="351.65 146.35 355.09 152.00 359.38 152.00 354.31 143.69" stroke-width=".8"/>
+<polygon class="bev" points="407.00 147.92 402.84 152.00 407.00 152.00" stroke-width=".8"/>
+<polygon class="bev" points="403.70 96.82 400.98 100.49 407.00 120.68 407.00 107.87" stroke-width=".8"/>
+<polygon class="bev" points="397.50 100.50 400.98 100.49 403.70 96.82 401.17 96.83" stroke-width=".8"/>
+<polygon class="plane" points="346.00 152.00 407.00 91.00 346.00 91.00" />
+<polygon class="front" points="366.50 100.63 349.84 118.08 349.65 136.03 354.31 143.69 397.50 100.50" stroke-width=".8"/>
+<polygon class="bev" points="346.00 137.03 346.00 137.07 351.65 146.35 354.31 143.69 349.65 136.03" stroke-width=".8"/>
+<polygon class="bev" points="366.50 100.63 397.50 100.50 401.17 96.83 364.93 96.97" stroke-width=".8"/>
+<polygon class="bev" points="346.20 116.59 349.84 118.08 366.50 100.63 364.93 96.97" stroke-width=".8"/>
+<polygon class="bev" points="346.20 116.59 346.00 135.02 346.00 137.03 349.65 136.03 349.84 118.08" stroke-width=".8"/>
+<polygon class="plane" points="407.00 213.00 468.00 152.00 407.00 152.00" />
+<polygon class="bev" points="407.00 153.05 408.07 152.00 407.00 152.00" stroke-width=".8"/>
+<polygon class="plane" points="407.00 152.00 468.00 152.00 407.00 91.00" />
+<polygon class="front" points="407.00 147.92 413.28 141.76 407.00 120.68" stroke-width=".8"/>
+<polygon class="bev" points="417.42 142.83 413.28 141.76 407.00 147.92 407.00 152.00 408.07 152.00" stroke-width=".8"/>
+<polygon class="bev" points="407.00 120.68 413.28 141.76 417.42 142.83 407.00 107.87" stroke-width=".8"/>
+<polyline class="cut" points="285.00 213.00 346.00 152.00 407.00 91.00" stroke-dasharray="4 4"/>
+<polyline class="edge" points="345.98 137.03 359.35 158.99 398.59 161.30 417.42 142.83 403.70 96.82 364.93 96.97 346.20 116.59 345.98 137.03" stroke-width="1.4"/>
+<text class="label" x="373" y="245" text-anchor="middle">Découpage par facette</text>
+<polygon class="coque" points="601.12 119.67 541.76 103.12 481.28 58.32" stroke-width="1"/>
+<polygon class="coque" points="720.96 76.24 661.60 112.08 601.12 119.67" stroke-width="1"/>
+<polygon class="coque" points="601.12 119.67 661.60 112.08 602.24 147.92" stroke-width="1"/>
+<polygon class="coque" points="601.12 119.67 602.24 147.92 541.76 103.12" stroke-width="1"/>
+<polygon class="coque" points="720.96 76.24 722.08 209.27 661.60 112.08" stroke-width="1"/>
+<polygon class="coque" points="661.60 112.08 722.08 209.27 602.24 147.92" stroke-width="1"/>
+<polygon class="bev" points="586.59 115.62 586.55 115.62 586.53 115.59" stroke-width="1.2" style="fill-opacity:.32"/>
+<polygon class="bev" points="586.53 115.59 586.55 115.62 584.60 115.06" stroke-width="1.2" style="fill-opacity:.32"/>
+<polygon class="front" points="657.48 115.37 614.39 120.78 619.83 118.49 657.26 112.81" stroke-width="1.2" style="fill-opacity:.32"/>
+<polyline class="edge" points="657.48 115.37 619.83 118.49" stroke-width=".55" opacity=".65"/>
+<polygon class="bev" points="610.14 118.54 621.16 113.90 619.83 118.49 614.39 120.78" stroke-width="1.2" style="fill-opacity:.32"/>
+<polyline class="edge" points="610.14 118.54 619.83 118.49" stroke-width=".55" opacity=".65"/>
+<polygon class="bev" points="657.26 112.81 619.83 118.49 621.16 113.90 662.31 107.66" stroke-width="1.2" style="fill-opacity:.32"/>
+<polyline class="edge" points="657.26 112.81 621.16 113.90" stroke-width=".55" opacity=".65"/>
+<polygon class="bev" points="657.26 112.81 662.31 107.66 662.62 111.47 661.60 112.65 657.48 115.37" stroke-width="1.2" style="fill-opacity:.32"/>
+<polyline class="edge" points="657.26 112.81 662.62 111.47" stroke-width=".55" opacity=".65"/>
+<polyline class="edge" points="657.26 112.81 661.60 112.65" stroke-width=".55" opacity=".65"/>
+<polygon class="front" points="657.63 117.25 631.12 133.25 605.51 145.87 602.07 146.29 601.27 126.29 614.39 120.78 657.48 115.37" stroke-width="1.2" style="fill-opacity:.32"/>
+<polyline class="edge" points="657.63 117.25 605.51 145.87" stroke-width=".55" opacity=".65"/>
+<polyline class="edge" points="657.63 117.25 602.07 146.29" stroke-width=".55" opacity=".65"/>
+<polyline class="edge" points="657.63 117.25 601.27 126.29" stroke-width=".55" opacity=".65"/>
+<polyline class="edge" points="657.63 117.25 614.39 120.78" stroke-width=".55" opacity=".65"/>
+<polygon class="bev" points="601.22 122.29 610.14 118.54 614.39 120.78 601.27 126.29" stroke-width="1.2" style="fill-opacity:.32"/>
+<polyline class="edge" points="601.22 122.29 614.39 120.78" stroke-width=".55" opacity=".65"/>
+<polygon class="bev" points="657.63 117.25 657.48 115.37 661.60 112.65" stroke-width="1.2" style="fill-opacity:.32"/>
+<polygon class="bev" points="604.63 144.91 605.51 145.87 631.12 133.25 618.66 138.01" stroke-width="1.2" style="fill-opacity:.32"/>
+<polyline class="edge" points="604.63 144.91 631.12 133.25" stroke-width=".55" opacity=".65"/>
+<polygon class="bev" points="602.07 146.29 605.51 145.87 604.63 144.91 602.13 145.22" stroke-width="1.2" style="fill-opacity:.32"/>
+<polyline class="edge" points="602.07 146.29 604.63 144.91" stroke-width=".55" opacity=".65"/>
+<polygon class="front" points="571.46 123.56 571.92 116.06 589.19 120.79 601.27 126.29 602.07 146.29" stroke-width="1.2" style="fill-opacity:.32"/>
+<polyline class="edge" points="571.46 123.56 589.19 120.79" stroke-width=".55" opacity=".65"/>
+<polyline class="edge" points="571.46 123.56 601.27 126.29" stroke-width=".55" opacity=".65"/>
+<polygon class="bev" points="586.55 115.62 586.59 115.62 601.22 122.29 601.27 126.29 589.19 120.79" stroke-width="1.2" style="fill-opacity:.32"/>
+<polyline class="edge" points="586.55 115.62 601.22 122.29" stroke-width=".55" opacity=".65"/>
+<polyline class="edge" points="586.55 115.62 601.27 126.29" stroke-width=".55" opacity=".65"/>
+<polygon class="bev" points="571.46 123.56 602.07 146.29 602.13 145.22 566.34 118.64" stroke-width="1.2" style="fill-opacity:.32"/>
+<polyline class="edge" points="571.46 123.56 602.13 145.22" stroke-width=".55" opacity=".65"/>
+<polygon class="bev" points="566.86 110.21 571.92 116.06 571.46 123.56 566.34 118.64" stroke-width="1.2" style="fill-opacity:.32"/>
+<polyline class="edge" points="566.86 110.21 571.46 123.56" stroke-width=".55" opacity=".65"/>
+<polygon class="bev" points="566.86 110.21 584.60 115.06 586.55 115.62 589.19 120.79 571.92 116.06" stroke-width="1.2" style="fill-opacity:.32"/>
+<polyline class="edge" points="566.86 110.21 586.55 115.62" stroke-width=".55" opacity=".65"/>
+<polyline class="edge" points="566.86 110.21 589.19 120.79" stroke-width=".55" opacity=".65"/>
+<polygon class="bev" points="662.62 111.47 662.66 113.78 661.60 112.65" stroke-width="1.2" style="fill-opacity:.32"/>
+<polygon class="front" points="657.63 117.25 657.86 130.88 631.12 133.25" stroke-width="1.2" style="fill-opacity:.32"/>
+<polygon class="bev" points="663.01 134.08 657.86 130.88 657.63 117.25 661.60 112.65 662.66 113.78" stroke-width="1.2" style="fill-opacity:.32"/>
+<polyline class="edge" points="663.01 134.08 657.63 117.25" stroke-width=".55" opacity=".65"/>
+<polyline class="edge" points="663.01 134.08 661.60 112.65" stroke-width=".55" opacity=".65"/>
+<polygon class="bev" points="631.12 133.25 657.86 130.88 663.01 134.08 618.66 138.01" stroke-width="1.2" style="fill-opacity:.32"/>
+<polyline class="edge" points="631.12 133.25 663.01 134.08" stroke-width=".55" opacity=".65"/>
+<polyline class="cut" points="601.12 119.67 602.24 147.92" stroke-width="1.7" stroke-dasharray="4 4"/>
+<text class="label" x="600" y="245" text-anchor="middle">Projection sous la voûte</text>
+</svg>

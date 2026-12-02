@@ -22,6 +22,7 @@ Le déroulement détaillé est dans la [roadmap](roadmap.md).
 - [Architecture](architecture.md) — les trois catégories d'objets et le recalage.
 - [Schéma SQLite](database/README.md) — configuration, classement, statistiques et données initiales.
 - [Environnement](environment/README.md) — la salle virtuelle et sa direction artistique.
+- [Génération procédurale de l'environnement](environment/procedural/README.md) — géométrie, voûtes, maçonnerie et placement.
 - [Assets d'environnement](environment/assets.md) — architecture, mobilier, rangement et éclairage fixe.
 - [Gameplay](gameplay/README.md) — règles générales.
 - [Items](gameplay/items/README.md) — catalogue, spécifications et physique.
