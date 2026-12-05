@@ -6,6 +6,8 @@ namespace RoomGeneration
     public sealed class RoomData
     {
         public string Name;
+        public Vector3? PlayerStart;
+        public InteractionZoneData[] InteractionZones = Array.Empty<InteractionZoneData>();
         public RoomSurfaceData Floor;
         public RoomSurfaceData Ceiling;
         public WallData[] Walls = Array.Empty<WallData>();
@@ -40,8 +42,17 @@ namespace RoomGeneration
         public string[] Labels = Array.Empty<string>();
     }
 
+    public sealed class InteractionZoneData
+    {
+        public Vector3 Center;
+        public Vector3 Size;
+        public Vector3 RotationDegrees;
+        public string[] Labels = Array.Empty<string>();
+    }
+
     public sealed class FurnitureData
     {
+        public InteractionZoneData[] InteractionZones = Array.Empty<InteractionZoneData>();
         public Vector3 Center;
         public Vector3 RotationDegrees;
         public Vector3 Size;

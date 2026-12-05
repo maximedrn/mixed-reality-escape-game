@@ -10,12 +10,14 @@ namespace RoomGeneration
 
     public static class RoomValidator
     {
-        private const float Tolerance = 0.0001f;
+        private const float Tolerance = Database.Geometry.InputTolerance;
 
         public static void Validate(RoomData room)
         {
             if (room == null) throw Invalid("room", "is required");
             if (string.IsNullOrWhiteSpace(room.Name)) throw Invalid("name", "is required");
+            if (room.PlayerStart is Vector3 start) RequireFinite(start, "playerStart");
+            ValidateZones(room.InteractionZones, "interactionZones");
             ValidateSurface(room.Floor, "floor");
             ValidateSurface(room.Ceiling, "ceiling");
             if (room.Ceiling.Contour[0].y - room.Floor.Contour[0].y <= Tolerance)
@@ -65,6 +67,23 @@ namespace RoomGeneration
                 RequirePositive(item.Size.x, field + ".size.x");
                 RequirePositive(item.Size.y, field + ".size.y");
                 RequirePositive(item.Size.z, field + ".size.z");
+                ValidateZones(item.InteractionZones, field + ".interactionZones");
+            }
+        }
+
+        private static void ValidateZones(InteractionZoneData[] zones, string field)
+        {
+            if (zones == null) throw Invalid(field, "must be an array");
+            for (int i = 0; i < zones.Length; i++)
+            {
+                InteractionZoneData zone = zones[i];
+                string item = $"{field}[{i}]";
+                if (zone == null) throw Invalid(item, "must be a zone");
+                RequireFinite(zone.Center, item + ".center");
+                RequireFinite(zone.RotationDegrees, item + ".rotationDegrees");
+                RequirePositive(zone.Size.x, item + ".size.x");
+                RequirePositive(zone.Size.y, item + ".size.y");
+                RequirePositive(zone.Size.z, item + ".size.z");
             }
         }
 

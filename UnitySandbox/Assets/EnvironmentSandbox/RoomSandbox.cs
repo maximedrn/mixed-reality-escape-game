@@ -10,20 +10,20 @@ namespace EnvironmentSandbox
     internal sealed class RoomSandbox : MonoBehaviour
     {
         private const string ScenePath = "Assets/Scenes/SampleScene.unity";
-        private EnvironmentSpawner spawner;
+        private const string RoomFile = "rectangle.json";
         private readonly ProceduralGenerator generator = new();
+        private EnvironmentSpawner spawner;
         private SandboxFps player;
-        private Material material;
-        private RoomData room;
-        private GameObject debugRoot;
-        private GameObject physicsRoot;
-        private bool showSpawnerExample;
+        private GameObject lightingRoot;
+        private Light daylight;
+        private Color originalDaylightColor;
+        private float originalDaylightIntensity;
+        private string roomName;
         private string loadError;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         private static void Bootstrap()
         {
-            // Remove a previous subscription when entering Play Mode without a domain reload.
             SceneManager.sceneLoaded -= OnSceneLoaded;
             SceneManager.sceneLoaded += OnSceneLoaded;
             for (int i = 0; i < SceneManager.sceneCount; i++) Install(SceneManager.GetSceneAt(i));
@@ -44,55 +44,47 @@ namespace EnvironmentSandbox
 
         private void Awake()
         {
-            material = Resources.Load<Material>(SpawnerExample.MaterialId);
-            if (!material)
-            {
-                loadError = $"Missing sandbox material '{SpawnerExample.MaterialId}'.";
-                Debug.LogError(loadError, this);
-                return;
-            }
-
             var playerObject = new GameObject("Sandbox Player");
-            SceneManager.MoveGameObjectToScene(playerObject, gameObject.scene);
             playerObject.transform.SetParent(transform, false);
             player = playerObject.AddComponent<SandboxFps>();
-            player.Configure(FindCamera());
-            spawner = new EnvironmentSpawner(transform);
-            LoadRoom("rectangle.json");
-        }
-
-        private Camera FindCamera()
-        {
+            Camera camera = null;
             foreach (GameObject root in gameObject.scene.GetRootGameObjects())
-                if (root.CompareTag("MainCamera") && root.TryGetComponent(out Camera camera)) return camera;
-
-            var fallback = new GameObject("Sandbox Camera");
-            SceneManager.MoveGameObjectToScene(fallback, gameObject.scene);
-            fallback.AddComponent<AudioListener>();
-            return fallback.AddComponent<Camera>();
+            {
+                if (root.CompareTag("MainCamera") && root.TryGetComponent(out Camera sceneCamera))
+                    camera = sceneCamera;
+                if (root.TryGetComponent(out Light light) && light.type == LightType.Directional)
+                    daylight = light;
+            }
+            if (!camera)
+            {
+                var fallback = new GameObject("Sandbox Camera");
+                fallback.AddComponent<AudioListener>();
+                camera = fallback.AddComponent<Camera>();
+            }
+            player.Configure(camera);
+            if (daylight)
+            {
+                originalDaylightColor = daylight.color;
+                originalDaylightIntensity = daylight.intensity;
+                daylight.color = Database.Preview.DaylightColor;
+                daylight.intensity = Database.Preview.DaylightIntensity;
+            }
+            spawner = new EnvironmentSpawner(transform);
+            LoadRoom();
         }
 
         private void Update()
         {
-            Keyboard keyboard = Keyboard.current;
-            if (keyboard == null || spawner == null) return;
-            if (keyboard.f1Key.wasPressedThisFrame) LoadRoom("rectangle.json");
-            else if (keyboard.f2Key.wasPressedThisFrame) LoadRoom("polygon.json");
-            if (room != null && keyboard.f3Key.wasPressedThisFrame)
-            {
-                bool show = !showSpawnerExample;
-                Spawn(room, show);
-                showSpawnerExample = show;
-            }
+            if (Keyboard.current?.f1Key.wasPressedThisFrame == true) LoadRoom();
         }
 
-        private void LoadRoom(string fileName)
+        private void LoadRoom()
         {
-            RoomData nextRoom;
+            RoomData room;
             try
             {
-                string path = Path.Combine(Application.streamingAssetsPath, "Rooms", fileName);
-                nextRoom = RoomLoader.Load(path);
+                room = RoomLoader.Load(Path.Combine(Application.streamingAssetsPath, "Rooms", RoomFile));
+                spawner.Spawn(generator.Generate(room));
             }
             catch (Exception error) when (error is IOException or FormatException or RoomValidationException)
             {
@@ -101,44 +93,57 @@ namespace EnvironmentSandbox
                 return;
             }
 
-            Spawn(nextRoom, showSpawnerExample);
-            Remove(debugRoot);
-            Remove(physicsRoot);
-            debugRoot = RoomDebugView.Draw(nextRoom, transform, material);
-            physicsRoot = SandboxPhysics.Create(nextRoom, transform, material);
-            room = nextRoom;
+            roomName = room.Name;
             loadError = null;
-            player.ResetPose(new Vector3(0, room.Floor.Contour[0].y + 0.08f, 1.3f), 180f);
+            Vector3 center = (room.Floor.Contour[0] + room.Floor.Contour[2]) * 0.5f;
+            Vector3 forward = room.Floor.Contour[0] - room.Floor.Contour[3];
+            float yaw = Mathf.Atan2(forward.x, forward.z) * Mathf.Rad2Deg;
+            player.ResetPose((room.PlayerStart ?? center) + Vector3.up * Database.Preview.SpawnLift, yaw);
+            SetPreviewLighting(room, center);
         }
 
-        private void Spawn(RoomData data, bool showExample)
+        private void SetPreviewLighting(RoomData room, Vector3 center)
         {
-            EnvironmentData output = showExample
-                ? SpawnerExample.Create(data.Floor.Contour[0].y)
-                : generator.Generate(data);
-            spawner.Spawn(output);
-        }
+            if (lightingRoot)
+            {
+                lightingRoot.SetActive(false);
+                Destroy(lightingRoot);
+            }
 
-        private static void Remove(GameObject root)
-        {
-            if (!root) return;
-            root.SetActive(false);
-            root.transform.SetParent(null, false);
-            Destroy(root);
+            lightingRoot = new GameObject("Preview Lights");
+            lightingRoot.transform.SetParent(transform, false);
+            foreach (WallData wall in room.Walls)
+            {
+                Vector3 normal = Vector3.Cross((wall.End - wall.Start).normalized, Vector3.up);
+                if (Vector3.Dot(normal, center - wall.Start) < 0) normal = -normal;
+                var lamp = new GameObject("Wall Light").AddComponent<Light>();
+                lamp.transform.SetParent(lightingRoot.transform, false);
+                lamp.transform.localPosition = Vector3.Lerp(wall.Start, wall.End, Database.Preview.WallLightOffset)
+                    + normal * Database.Preview.WallLightInset + Vector3.up * (wall.Height * Database.Preview.WallLightHeight);
+                lamp.type = LightType.Point;
+                lamp.range = Database.Preview.WallLightRange;
+                lamp.intensity = Database.Preview.WallLightIntensity;
+                lamp.color = Database.Preview.WallLightColor;
+            }
         }
 
         private void OnGUI()
         {
-            string roomName = room?.Name ?? "Room unavailable";
-            string fixture = showSpawnerExample ? "on" : "off";
-            GUILayout.BeginArea(new Rect(14, 14, Screen.width - 28, 155));
-            GUILayout.Label($"{roomName}    |    Spawner demo: {fixture}");
-            GUILayout.Label("Click Game view to look   •   WASD / ZQSD / arrows to move   •   Esc to release");
-            GUILayout.Label("F1 rectangle   •   F2 concave room   •   F3 spawner demo");
+            GUILayout.BeginArea(new Rect(14, 14, Screen.width - 28, 110));
+            GUILayout.Label(roomName ?? "Room unavailable");
+            GUILayout.Label("Click to look   •   WASD / ZQSD / arrows to move   •   Esc to release   •   F1 regenerate");
             if (!string.IsNullOrEmpty(loadError)) GUILayout.Label(loadError);
             GUILayout.EndArea();
         }
 
-        private void OnDestroy() => spawner?.Clear();
+        private void OnDestroy()
+        {
+            if (daylight)
+            {
+                daylight.color = originalDaylightColor;
+                daylight.intensity = originalDaylightIntensity;
+            }
+            spawner?.Clear();
+        }
     }
 }

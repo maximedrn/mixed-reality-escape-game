@@ -6,154 +6,116 @@ using Object = UnityEngine.Object;
 
 namespace RoomGeneration
 {
-    // Call from Unity's main thread. The caller owns this spawner and calls Clear on teardown.
+    // One spawner owns a room and its runtime resources. Call Clear on teardown.
     public sealed class EnvironmentSpawner
     {
-        public const string RootName = "GeneratedEnvironment";
-
+        private const string RootName = "GeneratedEnvironment";
         private readonly Transform parent;
         private GameObject root;
         private List<Mesh> meshes = new();
+        private Dictionary<string, Material> materials = new();
 
         public EnvironmentSpawner(Transform parent = null) => this.parent = parent;
 
-        public GameObject Spawn(EnvironmentData environment)
+        public GameObject Spawn(GeneratedMeshData[] data)
         {
-            if (environment == null) throw new ArgumentNullException(nameof(environment));
-            if (environment.Meshes == null || environment.Instances == null)
-                throw new ArgumentException("Mesh and instance arrays are required.", nameof(environment));
+            if (data == null) throw new ArgumentNullException(nameof(data));
+            Shader shader = Resources.Load<Shader>(Database.Materials.ShaderResource);
+            if (!shader) throw new InvalidOperationException($"Missing shader '{Database.Materials.ShaderResource}'.");
 
             var nextRoot = new GameObject(RootName);
             nextRoot.SetActive(false);
             nextRoot.transform.SetParent(parent, false);
-            var nextMeshes = new List<Mesh>(environment.Meshes.Length);
+            var nextMeshes = new List<Mesh>(data.Length);
+            var nextMaterials = new Dictionary<string, Material>();
             try
             {
-                foreach (GeneratedMeshData data in environment.Meshes)
-                    SpawnMesh(data, nextRoot.transform, nextMeshes);
-                foreach (AssetInstanceData data in environment.Instances)
-                    SpawnAsset(data, nextRoot.transform);
+                foreach (GeneratedMeshData piece in data)
+                {
+                    string finish = piece.Finish ?? Database.Materials.StoneFinish;
+                    if (!nextMaterials.TryGetValue(finish, out Material material))
+                    {
+                        material = new Material(shader) { name = finish };
+                        nextMaterials.Add(finish, material);
+                    }
+                    SpawnMesh(piece, FindGroup(nextRoot.transform, piece.Group), material, nextMeshes);
+                }
             }
             catch
             {
-                Release(nextRoot, nextMeshes);
+                Release(nextRoot, nextMeshes, nextMaterials);
                 throw;
             }
 
             Clear();
             root = nextRoot;
             meshes = nextMeshes;
+            materials = nextMaterials;
             root.SetActive(true);
             return root;
         }
 
         public void Clear()
         {
-            Release(root, meshes);
+            Release(root, meshes, materials);
             root = null;
             meshes.Clear();
+            materials.Clear();
         }
 
-        private static void SpawnMesh(GeneratedMeshData data, Transform parent, List<Mesh> ownedMeshes)
+        private static Transform FindGroup(Transform root, string path)
         {
-            ValidateMesh(data);
-            Material material = LoadResource<Material>(data.MaterialId);
+            foreach (string segment in path.Split('/'))
+            {
+                Transform group = root.Find(segment);
+                if (!group)
+                {
+                    group = new GameObject(segment).transform;
+                    group.SetParent(root, false);
+                }
+                root = group;
+            }
+            return root;
+        }
+
+        private static void SpawnMesh(GeneratedMeshData data, Transform parent, Material material, List<Mesh> meshes)
+        {
             var mesh = new Mesh { name = data.Name };
-            ownedMeshes.Add(mesh);
+            meshes.Add(mesh);
             if (data.Vertices.Length > ushort.MaxValue) mesh.indexFormat = IndexFormat.UInt32;
             mesh.vertices = data.Vertices;
             mesh.triangles = data.Triangles;
-            if (data.Normals.Length == 0) mesh.RecalculateNormals();
-            else mesh.normals = data.Normals;
-            if (data.UVs.Length > 0) mesh.uv = data.UVs;
+            mesh.colors = data.Colors;
+            mesh.RecalculateNormals();
             mesh.RecalculateBounds();
 
-            var instance = new GameObject(data.Name);
-            ApplyTransform(instance.transform, parent, data.Transform);
-            instance.AddComponent<MeshFilter>().sharedMesh = mesh;
-            instance.AddComponent<MeshRenderer>().sharedMaterial = material;
-            if (data.Collision != MeshCollision.None)
+            var piece = new GameObject(data.Name);
+            piece.transform.SetParent(parent, false);
+            piece.transform.SetLocalPositionAndRotation(data.Position, data.Rotation);
+            piece.AddComponent<MeshFilter>().sharedMesh = mesh;
+            piece.AddComponent<MeshRenderer>().sharedMaterial = material;
+
+            if (data.Collision == MeshCollision.Surface)
+                piece.AddComponent<MeshCollider>().sharedMesh = mesh;
+            else if (data.Collision == MeshCollision.FloorBox)
             {
-                var collider = instance.AddComponent<MeshCollider>();
-                collider.convex = data.Collision == MeshCollision.ConvexMesh;
-                collider.sharedMesh = mesh;
+                var collider = piece.AddComponent<BoxCollider>();
+                collider.center = Vector3.down * (data.BoxSize.y * 0.5f);
+                collider.size = data.BoxSize;
             }
         }
 
-        private static void SpawnAsset(AssetInstanceData data, Transform parent)
+        private static void Release(GameObject root, List<Mesh> meshes, Dictionary<string, Material> materials)
         {
-            if (data == null) throw new ArgumentException("An asset instance is null.");
-            ValidateTransform(data.Transform, data.AssetId);
-            GameObject prefab = LoadResource<GameObject>(data.AssetId);
-            GameObject instance = Object.Instantiate(prefab, parent, false);
-            instance.name = prefab.name;
-            ApplyTransform(instance.transform, parent, data.Transform);
-        }
-
-        private static T LoadResource<T>(string id) where T : Object
-        {
-            T resource = string.IsNullOrWhiteSpace(id) ? null : Resources.Load<T>(id);
-            if (!resource) throw new InvalidOperationException($"Missing Resources {typeof(T).Name} '{id}'.");
-            return resource;
-        }
-
-        private static void ApplyTransform(Transform target, Transform parent, ObjectTransform pose)
-        {
-            target.SetParent(parent, false);
-            target.SetLocalPositionAndRotation(pose.Position, pose.Rotation);
-            target.localScale = pose.Scale;
-        }
-
-        private static void ValidateMesh(GeneratedMeshData data)
-        {
-            if (data == null || string.IsNullOrWhiteSpace(data.Name))
-                throw new ArgumentException("Each mesh needs a name.");
-            int count = data.Vertices?.Length ?? 0;
-            if (count < 3 || data.Triangles == null || data.Triangles.Length == 0 || data.Triangles.Length % 3 != 0)
-                throw new ArgumentException($"Mesh '{data.Name}' requires vertices and triangle index triplets.");
-            foreach (int index in data.Triangles)
-                if (index < 0 || index >= count)
-                    throw new ArgumentException($"Mesh '{data.Name}' has an out-of-range index {index}.");
-            foreach (Vector3 vertex in data.Vertices)
-                if (!IsFinite(vertex)) throw new ArgumentException($"Mesh '{data.Name}' has a non-finite vertex.");
-
-            if (data.Normals == null || (data.Normals.Length != 0 && data.Normals.Length != count) ||
-                data.UVs == null || (data.UVs.Length != 0 && data.UVs.Length != count))
-                throw new ArgumentException($"Mesh '{data.Name}' needs zero or one normal and UV per vertex.");
-            foreach (Vector3 normal in data.Normals)
-                if (!IsFinite(normal)) throw new ArgumentException($"Mesh '{data.Name}' has a non-finite normal.");
-            foreach (Vector2 uv in data.UVs)
-                if (!float.IsFinite(uv.x) || !float.IsFinite(uv.y))
-                    throw new ArgumentException($"Mesh '{data.Name}' has a non-finite UV.");
-            if (data.Collision != MeshCollision.None && data.Collision != MeshCollision.StaticMesh &&
-                data.Collision != MeshCollision.ConvexMesh)
-                throw new ArgumentException($"Mesh '{data.Name}' has an unsupported collision mode.");
-            ValidateTransform(data.Transform, data.Name);
-        }
-
-        private static void ValidateTransform(ObjectTransform pose, string name)
-        {
-            Quaternion rotation = pose.Rotation;
-            float magnitudeSquared = Quaternion.Dot(rotation, rotation);
-            if (!IsFinite(pose.Position) || !IsFinite(pose.Scale) ||
-                pose.Scale.x == 0 || pose.Scale.y == 0 || pose.Scale.z == 0 ||
-                !float.IsFinite(magnitudeSquared) || Mathf.Abs(magnitudeSquared - 1) > 0.001f)
-                throw new ArgumentException($"'{name}' requires a finite transform, nonzero scale and unit rotation.");
-        }
-
-        private static bool IsFinite(Vector3 v) => float.IsFinite(v.x) && float.IsFinite(v.y) && float.IsFinite(v.z);
-
-        private static void Release(GameObject previousRoot, List<Mesh> previousMeshes)
-        {
-            if (previousRoot)
+            if (root)
             {
-                previousRoot.SetActive(false);
-                // Detach before delayed runtime destruction so only one root remains under the owner.
-                previousRoot.transform.SetParent(null, false);
-                previousRoot.name = RootName + " (retired)";
-                Destroy(previousRoot);
+                root.SetActive(false);
+                root.transform.SetParent(null, false);
+                root.name = RootName + " (retired)";
+                Destroy(root);
             }
-            foreach (Mesh mesh in previousMeshes) Destroy(mesh);
+            foreach (Mesh mesh in meshes) Destroy(mesh);
+            foreach (Material material in materials.Values) Destroy(material);
         }
 
         private static void Destroy(Object target)

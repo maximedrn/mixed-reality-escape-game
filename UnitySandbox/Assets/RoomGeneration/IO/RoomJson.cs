@@ -39,6 +39,8 @@ namespace RoomGeneration
             return new RoomData
             {
                 Name = ReadString(Require(root, "name")),
+                PlayerStart = root["playerStart"] is JToken start ? ReadVector(start) : null,
+                InteractionZones = ReadZones(root),
                 Floor = ReadSurface(Require(root, "floor")),
                 Ceiling = ReadSurface(Require(root, "ceiling")),
                 Walls = ReadArray(Require(root, "walls"), ReadWall),
@@ -75,10 +77,22 @@ namespace RoomGeneration
         private static FurnitureData ReadFurniture(JToken token) => new()
         {
             Center = ReadVector(Require(token, "center")),
+            InteractionZones = ReadZones(token),
             RotationDegrees = ReadVector(Require(token, "rotationDegrees")),
             Size = ReadVector(Require(token, "size")),
             Labels = ReadLabels(token)
         };
+
+        private static InteractionZoneData[] ReadZones(JToken token) =>
+            token["interactionZones"] is JToken zones
+                ? ReadArray(zones, zone => new InteractionZoneData
+                {
+                    Center = ReadVector(Require(zone, "center")),
+                    Size = ReadVector(Require(zone, "size")),
+                    RotationDegrees = zone["rotationDegrees"] is JToken rotation ? ReadVector(rotation) : Vector3.zero,
+                    Labels = ReadLabels(zone)
+                })
+                : Array.Empty<InteractionZoneData>();
 
         private static Vector3 ReadVector(JToken token) => new(
             ReadNumber(Require(token, "x")), ReadNumber(Require(token, "y")), ReadNumber(Require(token, "z")));
