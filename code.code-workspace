@@ -2,8 +2,7 @@
   "folders": [
     {"name": "root", "path": "."},
     {"name": "unity", "path": "Unity"},
-    {"name": "sandbox", "path": "UnitySandbox"},
-    {"name": "tools", "path": "tools"},
+    {"name": "tools", "path": "tools"}
   ],
   "settings": {
     "flake8.importStrategy": "fromEnvironment",

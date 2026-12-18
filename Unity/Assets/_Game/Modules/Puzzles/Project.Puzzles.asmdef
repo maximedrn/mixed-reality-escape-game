@@ -1,8 +1,0 @@
-{
-  "name": "Project.Puzzles",
-  "rootNamespace": "Project.Puzzles",
-  "references": [
-    "Project.Core",
-    "Project.Interactions"
-  ]
-}
