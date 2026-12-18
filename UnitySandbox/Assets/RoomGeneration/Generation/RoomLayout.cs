@@ -149,8 +149,8 @@ namespace RoomGeneration
             for (int z = 0; z <= Divisions; z++)
             for (int x = 0; x <= Divisions; x++)
             {
-                float acrossX = Arch(Mathf.Abs(2f * x / Divisions - 1f));
-                float acrossZ = Arch(Mathf.Abs(2f * z / Divisions - 1f));
+                float acrossX = Database.Ceiling.ArchHeight(Mathf.Abs(2f * x / Divisions - 1f));
+                float acrossZ = Database.Ceiling.ArchHeight(Mathf.Abs(2f * z / Divisions - 1f));
                 // The maximum of the two barrels switches on the normalized diagonals.
                 float height = type switch
                 {
@@ -160,12 +160,6 @@ namespace RoomGeneration
                 };
                 heights[x, z] = room.Height + rise * height;
             }
-        }
-
-        private static float Arch(float t)
-        {
-            float d = 2f * Database.Ceiling.Sharpness;
-            return Mathf.Sqrt(Mathf.Max(0f, (1f - t) * (1f + t + 2f * d) / (1f + 2f * d)));
         }
 
         private bool RisingDiagonal(int x, int z) => Type != CeilingType.GothicVault || x + z != Divisions - 1;

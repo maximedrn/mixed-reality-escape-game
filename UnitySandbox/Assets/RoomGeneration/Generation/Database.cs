@@ -45,6 +45,13 @@ namespace RoomGeneration
             public const float MinimumColor = 0.86f;
             public const float MaximumColor = 1.15f;
             public const bool Ribs = true;
+
+            public static float ArchHeight(float distanceFromCenter)
+            {
+                float d = 2f * Sharpness;
+                return Mathf.Sqrt(Mathf.Max(0f, (1f - distanceFromCenter) *
+                    (1f + distanceFromCenter + 2f * d) / (1f + 2f * d)));
+            }
         }
 
         public static class Architecture

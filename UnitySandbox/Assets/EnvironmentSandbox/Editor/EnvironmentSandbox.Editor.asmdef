@@ -1,0 +1,5 @@
+{
+  "name": "EnvironmentSandbox.Editor",
+  "references": [],
+  "includePlatforms": ["Editor"]
+}

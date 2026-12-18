@@ -2,6 +2,9 @@
   "name": "Project.Spatial",
   "rootNamespace": "Project.Spatial",
   "references": [
-    "Project.Core"
+    "Project.Core",
+    "Oculus.VR",
+    "meta.xr.mrutilitykit",
+    "UnityEngine.UI"
   ]
 }
