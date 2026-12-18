@@ -1,0 +1,71 @@
+name = "look_under_table"
+capture = "../capture/raw/bend_down_right_1"
+start = 134
+stop = 241
+loop = true
+min_stance_width_m = 0.33532403
+floor_y_m = -0.625
+
+gaze_elevation_deg = 0.0
+
+[smoothing]
+position_hz = 2.5
+rotation_hz = 2.4
+
+[[smoothing_overrides]]
+bone = "Head"
+rotation_hz = 1.8
+
+# Preserve the common stance across the three overlapping trims.
+[[constraints]]
+bone = "LeftFoot"
+lock_position = true
+planted_yaw_deg = -11.407674
+
+[[constraints]]
+bone = "RightFoot"
+lock_position = true
+planted_yaw_deg = 10.592326
+
+# Rebase the descent’s stance centre and foot headings to this trim’s capture frame.
+[[constraints]]
+bone = "Hips"
+max_distance_m = 0.009
+rotation_deg = { z = [-7.0, 3.0] }
+distance_center_m = [0.05969888, 0.584, 0.07365894]
+
+[[constraints]]
+bone = "Spine"
+rotation_deg = { x = [8.0, 76.0] }
+
+[[constraints]]
+bone = "Spine1"
+rotation_deg = { x = [9.0, 9.0] }
+
+[[constraints]]
+bone = "Spine2"
+rotation_deg = { x = [6.0, 6.0] }
+
+# Keep the long left arm outside the supporting leg.
+[[constraints]]
+bone = "LeftArm"
+rotation_deg = { x = [-11.0, 0.0] }
+
+[pelvis]
+max_adjustment_m = 0.23
+
+[[transitions]]
+target = "look_under_table"
+exit_window_s = [3.2, 3.533333]
+entry_window_s = [0.2, 0.5333]
+duration_s = 0.3
+
+[[transitions]]
+target = "bend_up"
+exit_window_s = [2.7, 3.03]
+entry_window_s = [0.33333, 0.6666]
+duration_s = 0.3
+
+[final_pose]
+left_arm_guide = 0.45
+right_arm_guide = 0.45

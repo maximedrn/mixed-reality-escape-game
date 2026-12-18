@@ -1,0 +1,117 @@
+name = "turn_left"
+capture = "../capture/raw/turn_left_2"
+start = 43
+stop = 172
+floor_y_m = -0.65
+min_stance_width_m = 0.33
+
+[turn]
+angle_deg = 90.0
+playback_rate = 0.8
+settle_s = 0.32
+
+[smoothing]
+position_hz = 3.2
+rotation_hz = 2.8
+
+[[smoothing_overrides]]
+bone = "Head"
+rotation_hz = 2.0
+
+[[smoothing_overrides]]
+bone = "LeftUpLeg"
+position_hz = 1.0
+
+[[smoothing_overrides]]
+bone = "RightUpLeg"
+position_hz = 1.0
+
+[[constraints]]
+bone = "Spine"
+rotation_deg = { x = [10.0, 27.0] }
+
+[[constraints]]
+bone = "Spine1"
+rotation_deg = { x = [8.0, 24.0] }
+
+[[constraints]]
+bone = "Spine2"
+rotation_deg = { x = [5.0, 24.0] }
+
+[[constraints]]
+bone = "Neck"
+rotation_deg = { x = [-10.0, 9.0] }
+
+# Keep the hanging arm pose close to the approved idle.
+[[constraints]]
+bone = "LeftShoulder"
+rotation_deg = { x = [-2.0, 2.0], y = [-1.0, 1.0], z = [-2.0, 2.0] }
+
+[[constraints]]
+bone = "RightShoulder"
+rotation_deg = { x = [-2.0, 2.0], y = [-1.0, 1.0], z = [-2.0, 2.0] }
+
+[[constraints]]
+bone = "LeftArm"
+rotation_deg = { x = [-11.0, -8.0], y = [-10.0, -7.0], z = [-1.0, 2.0] }
+
+[[constraints]]
+bone = "RightArm"
+rotation_deg = { x = [-11.0, -8.0], y = [7.0, 10.0], z = [0.0, 3.0] }
+
+[[constraints]]
+bone = "LeftForeArm"
+rotation_deg = { x = [-4.0, -1.0], y = [4.0, 6.0], z = [11.0, 14.0] }
+
+[[constraints]]
+bone = "RightForeArm"
+rotation_deg = { x = [9.0, 12.0], y = [-2.0, 0.0], z = [-6.0, -4.0] }
+
+[[constraints]]
+bone = "LeftFoot"
+interval_s = [0.00000, 2.25000]
+lock_position = true
+planted_yaw_deg = -33.0
+plant_blend_s = [0, 0.19]
+
+[[constraints]]
+bone = "RightFoot"
+interval_s = [0.00000, 0.62500]
+lock_position = true
+planted_yaw_deg = -34.0
+plant_blend_s = [0, 0.21]
+
+[[constraints]]
+bone = "RightFoot"
+interval_s = [1.87500, 3.62500]
+lock_position = true
+planted_yaw_deg = -16.0
+plant_blend_s = [0.19, 0.20]
+
+[[constraints]]
+bone = "LeftFoot"
+interval_s = [2.79166, 4.62500]
+lock_position = true
+planted_yaw_deg = 34.0
+plant_blend_s = [0.19, 0.19]
+
+[[constraints]]
+bone = "RightFoot"
+interval_s = [4.29166, 5.36666]
+lock_position = true
+planted_yaw_deg = 68.0
+plant_blend_s = [0.20, 0]
+
+[[constraints]]
+bone = "LeftFoot"
+interval_s = [5.16666, 5.36666]
+lock_position = true
+planted_yaw_deg = 99.0
+plant_blend_s = [0.18, 0]
+
+[pelvis]
+max_adjustment_m = 0.075
+
+[final_pose]
+left_arm_guide = 0.2
+right_arm_guide = 0.2

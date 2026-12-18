@@ -1,0 +1,87 @@
+name = "stunned"
+capture = "../capture/raw/stunned_4"
+start = 8
+stop = 144
+floor_y_m = -0.69
+min_stance_width_m = 0.27
+loop = true
+
+[smoothing]
+position_hz = 3.2
+rotation_hz = 1.8
+
+[[smoothing_overrides]]
+bone = "Head"
+rotation_hz = 1.7
+
+[[smoothing_overrides]]
+bone = "LeftUpLeg"
+position_hz = 1.0
+
+[[smoothing_overrides]]
+bone = "RightUpLeg"
+position_hz = 1.0
+
+[[constraints]]
+bone = "Spine"
+rotation_deg = { x = [16.0, 27.0] }
+
+[[constraints]]
+bone = "Spine1"
+rotation_deg = { x = [10.0, 24.0] }
+
+[[constraints]]
+bone = "Spine2"
+rotation_deg = { x = [7.0, 24.0] }
+
+# Keep the hanging arm pose close to the approved idle.
+[[constraints]]
+bone = "LeftShoulder"
+rotation_deg = { x = [-2.0, 2.0], y = [-1.0, 1.0], z = [-2.0, 2.0] }
+
+[[constraints]]
+bone = "RightShoulder"
+rotation_deg = { x = [-2.0, 2.0], y = [-1.0, 1.0], z = [-2.0, 2.0] }
+
+[[constraints]]
+bone = "LeftArm"
+rotation_deg = { x = [-11.0, -8.0], y = [-10.0, -7.0], z = [-1.0, 2.0] }
+
+[[constraints]]
+bone = "RightArm"
+rotation_deg = { x = [-11.0, -8.0], y = [7.0, 10.0], z = [0.0, 3.0] }
+
+[[constraints]]
+bone = "LeftForeArm"
+rotation_deg = { x = [-4.0, -1.0], y = [4.0, 6.0], z = [11.0, 14.0] }
+
+[[constraints]]
+bone = "RightForeArm"
+rotation_deg = { x = [9.0, 12.0], y = [-2.0, 0.0], z = [-6.0, -4.0] }
+
+[[constraints]]
+bone = "LeftFoot"
+lock_position = true
+planted_yaw_deg = -21.0
+
+[[constraints]]
+bone = "RightFoot"
+lock_position = true
+planted_yaw_deg = -26.0
+
+[[constraints]]
+bone = "Hips"
+lock_position = true
+
+[pelvis]
+max_adjustment_m = 0.075
+
+[[transitions]]
+target = "stunned"
+entry_window_s = [0.0, 0.6]
+exit_window_s = [3.65, 4.52]
+duration_s = 0.30
+
+[final_pose]
+left_arm_guide = 0.2
+right_arm_guide = 0.2

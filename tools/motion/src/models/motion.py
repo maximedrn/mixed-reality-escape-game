@@ -46,7 +46,7 @@ class ClipInfo(FrozenModel):
     name: str = Field(min_length=1)
     fps: int = Field(gt=0, le=MAX_FPS)
     loop: bool
-    in_place: Literal[True]
+    in_place: bool
 
 
 class CoordinateValue(StrEnum):

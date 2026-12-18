@@ -1,0 +1,19 @@
+name = "curtain_open_left"
+capture = "../capture/raw/curtain_open_left_2"
+start = 17
+stop = 157
+min_stance_width_m = 0.32
+
+[smoothing]
+position_hz = 3.2
+rotation_hz = 3.0
+
+[final_pose]
+lock_feet = true
+left_grip = 0.0
+right_grip = 1.0
+right_grip_timing_s = [0.9666666666666667, 1.2666666666666666, 3.533333333333333, 3.933333333333333]
+left_side_m = 0.205
+crossing_depth_m = 0.249
+right_arm_bridge_s = [[1.50, 1.866667], [3.1333333333333333, 3.4]]
+left_arm_guide = 0.7

@@ -1,0 +1,85 @@
+name = "walk_stop"
+capture = "../capture/raw/walk_stop_1"
+start = 58
+stop = 132
+floor_y_m = -0.65
+min_stance_width_m = 0.305
+
+[smoothing]
+position_hz = 3.2
+rotation_hz = 2.8
+
+[[smoothing_overrides]]
+bone = "Head"
+rotation_hz = 2.0
+
+[[smoothing_overrides]]
+bone = "LeftUpLeg"
+position_hz = 1.0
+
+[[smoothing_overrides]]
+bone = "RightUpLeg"
+position_hz = 1.0
+
+[[constraints]]
+bone = "Spine"
+rotation_deg = { x = [10.0, 27.0] }
+
+[[constraints]]
+bone = "Spine1"
+rotation_deg = { x = [8.0, 24.0] }
+
+[[constraints]]
+bone = "Spine2"
+rotation_deg = { x = [5.0, 24.0] }
+
+# Keep the hanging arm pose close to the approved idle.
+[[constraints]]
+bone = "LeftShoulder"
+rotation_deg = { x = [-2.0, 2.0], y = [-1.0, 1.0], z = [-2.0, 2.0] }
+
+[[constraints]]
+bone = "RightShoulder"
+rotation_deg = { x = [-2.0, 2.0], y = [-1.0, 1.0], z = [-2.0, 2.0] }
+
+[[constraints]]
+bone = "LeftArm"
+rotation_deg = { x = [-11.0, -8.0], y = [-10.0, -7.0], z = [-1.0, 2.0] }
+
+[[constraints]]
+bone = "RightArm"
+rotation_deg = { x = [-11.0, -8.0], y = [7.0, 10.0], z = [0.0, 3.0] }
+
+[[constraints]]
+bone = "LeftForeArm"
+rotation_deg = { x = [-4.0, -1.0], y = [4.0, 6.0], z = [11.0, 14.0] }
+
+[[constraints]]
+bone = "RightForeArm"
+rotation_deg = { x = [9.0, 12.0], y = [-2.0, 0.0], z = [-6.0, -4.0] }
+
+# Hold the left support through the last right step.
+[[constraints]]
+bone = "LeftFoot"
+lock_position = true
+# Match the left support in the approved walk after planar alignment.
+planted_yaw_deg = -29.85817
+
+[[constraints]]
+bone = "RightFoot"
+interval_s = [1.066667, 2.4666]
+lock_position = true
+planted_yaw_deg = -24.0
+
+# Hold the pelvis once the weight transfer has settled.
+[[constraints]]
+bone = "Hips"
+interval_s = [1.933333, 2.4666]
+lock_position = true
+
+[pelvis]
+max_adjustment_m = 0.06
+
+[final_pose]
+left_arm_guide = 0.2
+right_arm_guide = 0.2

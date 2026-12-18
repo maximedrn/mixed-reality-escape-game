@@ -1,0 +1,57 @@
+name = "idle"
+capture = "../capture/raw/idle_3"
+start = 146
+stop = 387
+loop = true
+
+[smoothing]
+position_hz = 2.0
+rotation_hz = 2.4
+
+[[smoothing_overrides]]
+bone = "Head"
+rotation_hz = 1.8
+
+[[constraints]]
+bone = "LeftFoot"
+lock_position = true
+
+[[constraints]]
+bone = "RightFoot"
+lock_position = true
+
+[[constraints]]
+bone = "Hips"
+max_distance_m = 0.005
+
+# Follow the forward bend of the A01 reference pose.
+[[constraints]]
+bone = "Spine"
+rotation_deg = { x = [10.0, 24.0] }
+
+[[constraints]]
+bone = "Spine1"
+rotation_deg = { x = [8.0, 24.0] }
+
+[[constraints]]
+bone = "Spine2"
+rotation_deg = { x = [5.0, 24.0] }
+
+# Keep the relaxed left hand clear of the thigh.
+[[constraints]]
+bone = "LeftArm"
+rotation_deg = { x = [-15.0, 0.0] }
+
+[pelvis]
+max_adjustment_m = 0.045
+
+[[transitions]]
+target = "idle"
+exit_window_s = [7.2, 8.0]
+entry_window_s = [0.0, 0.5]
+duration_s = 0.367
+
+[final_pose]
+lock_feet = true
+left_arm_guide = 0.2
+right_arm_guide = 0.2

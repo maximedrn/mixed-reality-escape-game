@@ -1,0 +1,101 @@
+name = "idle_exhausted"
+capture = "../capture/raw/idle_exhausted_5"
+start = 18
+# End as the torso recovers, before the arms swing back.
+stop = 166
+
+[smoothing]
+position_hz = 3.0
+rotation_hz = 3.0
+
+[[smoothing_overrides]]
+bone = "Head"
+rotation_hz = 2.4
+
+# Hold the grounded lower-body pose from the first frame in the in-place clip.
+[[constraints]]
+bone = "Hips"
+lock_position = true
+rotation_deg = { x = [0.0, 0.0], y = [-0.0118, -0.0118], z = [-4.0359, -4.0359] }
+
+[[constraints]]
+bone = "LeftUpLeg"
+rotation_deg = { x = [-10.2553, -10.2553], y = [-17.7337, -17.7337], z = [-11.9370, -11.9370] }
+
+[[constraints]]
+bone = "LeftLeg"
+rotation_deg = { x = [44.9271, 44.9271], y = [1.0684, 1.0684], z = [3.5611, 3.5611] }
+
+[[constraints]]
+bone = "LeftFoot"
+lock_position = true
+rotation_deg = { x = [-20.2723, -20.2723], y = [15.8233, 15.8233], z = [-10.8677, -10.8677] }
+
+[[constraints]]
+bone = "LeftToeBase"
+rotation_deg = { x = [0.0, 0.0], y = [0.0, 0.0], z = [0.0, 0.0] }
+
+[[constraints]]
+bone = "RightUpLeg"
+rotation_deg = { x = [-4.6061, -4.6061], y = [12.1862, 12.1862], z = [10.2757, 10.2757] }
+
+[[constraints]]
+bone = "RightLeg"
+rotation_deg = { x = [39.3689, 39.3689], y = [-0.7453, -0.7453], z = [-3.2041, -3.2041] }
+
+[[constraints]]
+bone = "RightFoot"
+lock_position = true
+rotation_deg = { x = [-18.5134, -18.5134], y = [33.5499, 33.5499], z = [-4.6402, -4.6402] }
+
+[[constraints]]
+bone = "RightToeBase"
+rotation_deg = { x = [0.0, 0.0], y = [0.0, 0.0], z = [0.0, 0.0] }
+
+[[constraints]]
+bone = "Spine"
+rotation_deg = { x = [10.0, 27.0] }
+
+[[constraints]]
+bone = "Spine1"
+rotation_deg = { x = [8.0, 24.0] }
+
+[[constraints]]
+bone = "Spine2"
+rotation_deg = { x = [5.0, 24.0] }
+
+[[constraints]]
+bone = "LeftArm"
+rotation_deg = { x = [-14.0, 0.0] }
+
+[[constraints]]
+bone = "RightArm"
+rotation_deg = { x = [-14.0, 0.0] }
+
+# Keep the arms by the body with centres from the first corrected pose.
+[[constraints]]
+bone = "LeftForeArm"
+max_distance_m = 0.010
+distance_center_m = [0.131977, 0.661653, -0.021577]
+
+[[constraints]]
+bone = "RightForeArm"
+max_distance_m = 0.010
+distance_center_m = [-0.110055, 0.664017, -0.017201]
+
+[[constraints]]
+bone = "LeftHand"
+max_distance_m = 0.002
+distance_center_m = [0.111149, 0.464595, -0.022582]
+
+[[constraints]]
+bone = "RightHand"
+max_distance_m = 0.002
+distance_center_m = [-0.141651, 0.468307, -0.038147]
+
+[pelvis]
+max_adjustment_m = 0.09
+
+[final_pose]
+left_arm_guide = 0.45
+right_arm_guide = 0.45

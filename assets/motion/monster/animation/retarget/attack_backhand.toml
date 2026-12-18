@@ -1,0 +1,18 @@
+name = "attack_backhand"
+capture = "../capture/raw/attack_backhand_3"
+start = 22
+stop = 171
+min_stance_width_m = 0.335
+
+[smoothing]
+position_hz = 3.2
+rotation_hz = 3.0
+
+[final_pose]
+lock_feet = true
+left_side_m = 0.205
+crossing_depth_m = 0.225
+right_cross_body_reach = true
+grip_pose = "fist"
+right_grip = 1.0
+left_arm_guide = 0.7

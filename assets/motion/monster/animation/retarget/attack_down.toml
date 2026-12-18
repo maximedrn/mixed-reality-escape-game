@@ -1,0 +1,21 @@
+name = "attack_down"
+capture = "../capture/raw/attack_down_6"
+start = 55
+stop = 175
+min_stance_width_m = 0.37
+
+[smoothing]
+position_hz = 3.2
+rotation_hz = 3.0
+
+[final_pose]
+lock_feet = true
+right_windup_s = [[0.50, 1.69]]
+# Smooth the strike past the planted thigh, the follow-through and the recovery.
+right_arm_bridge_s = [[1.40, 2.07], [2.37, 2.67], [3.23, 3.55]]
+arm_clearance_m = 0.17
+left_side_m = 0.232
+right_side_m = 0.25
+crossing_depth_m = 0.21
+left_arm_guide = 0.7
+right_arm_guide = 0.85

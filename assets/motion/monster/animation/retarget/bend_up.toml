@@ -1,0 +1,58 @@
+name = "bend_up"
+capture = "../capture/raw/bend_down_right_1"
+start = 208
+stop = 320
+min_stance_width_m = 0.33439769
+floor_y_m = -0.625
+
+gaze_elevation_deg = 0.0
+
+[smoothing]
+position_hz = 2.5
+rotation_hz = 2.4
+
+[[smoothing_overrides]]
+bone = "Head"
+rotation_hz = 1.8
+
+# Preserve the common stance across the three overlapping trims.
+[[constraints]]
+bone = "LeftFoot"
+lock_position = true
+planted_yaw_deg = -11.388223
+
+[[constraints]]
+bone = "RightFoot"
+lock_position = true
+planted_yaw_deg = 10.611777
+
+# Rebase the descent’s stance centre and foot headings to this trim’s capture frame.
+[[constraints]]
+bone = "Hips"
+max_distance_m = 0.009
+rotation_deg = { z = [-7.0, 3.0] }
+distance_center_m = [0.06474989, 0.584, 0.08443065]
+
+[[constraints]]
+bone = "Spine"
+rotation_deg = { x = [8.0, 76.0] }
+
+[[constraints]]
+bone = "Spine1"
+rotation_deg = { x = [9.0, 9.0] }
+
+[[constraints]]
+bone = "Spine2"
+rotation_deg = { x = [6.0, 6.0] }
+
+# Keep the long left arm outside the supporting leg.
+[[constraints]]
+bone = "LeftArm"
+rotation_deg = { x = [-11.0, 0.0] }
+
+[pelvis]
+max_adjustment_m = 0.23
+
+[final_pose]
+left_arm_guide = 0.2
+right_arm_guide = 0.2

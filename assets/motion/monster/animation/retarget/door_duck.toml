@@ -1,0 +1,12 @@
+name = "door_duck"
+capture = "../capture/raw/door_walk_3"
+start = 0
+stop = 53
+
+min_stance_width_m = 0.305
+
+[smoothing]
+position_hz = 2.8
+rotation_hz = 2.8
+
+[final_pose]

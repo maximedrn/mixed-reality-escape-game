@@ -1,0 +1,79 @@
+name = "arm_attack"
+capture = "../capture/raw/attack_up_4"
+start = 19
+stop = 139
+floor_y_m = -0.69
+min_stance_width_m = 0.258
+
+[smoothing]
+position_hz = 3.2
+rotation_hz = 3.8
+
+[[smoothing_overrides]]
+bone = "Head"
+rotation_hz = 2.0
+
+[[smoothing_overrides]]
+bone = "LeftUpLeg"
+position_hz = 1.0
+
+[[smoothing_overrides]]
+bone = "RightUpLeg"
+position_hz = 1.0
+
+[[constraints]]
+bone = "Spine"
+rotation_deg = { x = [10.0, 27.0] }
+
+[[constraints]]
+bone = "Spine1"
+rotation_deg = { x = [8.0, 24.0] }
+
+[[constraints]]
+bone = "Spine2"
+rotation_deg = { x = [5.0, 24.0] }
+
+[[constraints]]
+bone = "RightArm"
+rotation_deg = { x = [6.0, 115.0], y = [-40.0, 70.0], z = [-20.0, 110.0] }
+
+[[constraints]]
+bone = "RightForeArm"
+rotation_deg = { z = [-10.0, 110.0] }
+
+[[constraints]]
+bone = "RightShoulder"
+rotation_deg = { z = [-8.0, 4.0] }
+
+# Keep the hanging arm pose close to the approved idle.
+[[constraints]]
+bone = "LeftShoulder"
+rotation_deg = { x = [-2.0, 2.0], y = [-1.0, 1.0], z = [-2.0, 2.0] }
+
+[[constraints]]
+bone = "LeftArm"
+rotation_deg = { x = [-11.0, -8.0], y = [-10.0, -7.0], z = [-1.0, 2.0] }
+
+[[constraints]]
+bone = "LeftForeArm"
+rotation_deg = { x = [-4.0, -1.0], y = [4.0, 6.0], z = [11.0, 14.0] }
+
+[[constraints]]
+bone = "LeftFoot"
+lock_position = true
+planted_yaw_deg = -21.0
+
+[[constraints]]
+bone = "RightFoot"
+lock_position = true
+planted_yaw_deg = -26.0
+
+[[constraints]]
+bone = "Hips"
+lock_position = true
+
+[pelvis]
+max_adjustment_m = 0.075
+
+[final_pose]
+left_arm_guide = 0.2

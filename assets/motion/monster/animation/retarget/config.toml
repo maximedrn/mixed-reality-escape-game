@@ -1,0 +1,47 @@
+model = "../../models/rigged.glb"
+output = "../../../../../tools/mocap-retarget/generated/selected-actions"
+fps = 30
+floor_y_m = -0.69
+doorway_profile = "doorway_profile.toml"
+
+clip_configs = [
+    "idle.toml",
+    "idle_exhausted.toml",
+    "limp_walk.toml",
+    "walk_start.toml",
+    "walk_stop.toml",
+    "turn_left.toml",
+    "turn_right.toml",
+    "alert.toml",
+    "look_around.toml",
+    "look_down.toml",
+    "bend_down.toml",
+    "bend_up.toml",
+    "door_duck.toml",
+    "door_walk.toml",
+    "door_stand.toml",
+    "arm_attack.toml",
+    "hit_reaction.toml",
+    "stunned.toml",
+    "stun_recovery.toml",
+    "target_lost.toml",
+    "look_under_table.toml",
+    "attack_backhand.toml",
+    "attack_down.toml",
+    "attack_final.toml",
+    "barrel_open.toml",
+    "chest_open.toml",
+    "curtain_open_left.toml",
+    "curtain_open_right.toml",
+    "locker_open.toml",
+    "bend_down_left.toml",
+]
+
+[cleanup]
+source_fps = 30
+axes = [2, -1, -3]
+rigid = false
+
+[[sequences]]
+name = "table_inspection"
+clips = ["bend_down", "look_under_table", "bend_up"]

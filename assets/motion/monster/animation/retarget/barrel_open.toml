@@ -1,0 +1,17 @@
+name = "barrel_open"
+capture = "../capture/raw/barrel_open_2"
+start = 8
+stop = 253
+min_stance_width_m = 0.325
+
+[smoothing]
+position_hz = 3.2
+rotation_hz = 3.0
+
+[final_pose]
+lock_feet = true
+left_grip = 0.0
+right_grip = 1.0
+# Hold the lid through the descent and let go as the wrist withdraws.
+right_grip_timing_s = [0.6333333333333333, 0.9666666666666667, 7.566666666666666, 7.933333333333334]
+left_arm_guide = 0.7

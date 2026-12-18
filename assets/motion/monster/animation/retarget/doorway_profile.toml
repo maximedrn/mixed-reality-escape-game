@@ -1,0 +1,87 @@
+# Shared rig-space corrections for the doorway sequence.
+leveled_floor_y_m = 0.14
+hip_heights_m = [0.600, 0.465, 0.600]
+stance_width_m = 0.372
+knee_outward_deg = 42
+foot_lift_m = [0.039, 0.043]
+swing_source_frames = [[52, 89], [94, 153]]
+duck_frames = 61
+rise_frames = 67
+root_advance_m = 0.42
+root_advance_source_frames = [61, 160]
+root_advance_lead_frames = 6
+
+# Clear early/late support plateaus in the same camera calibration.
+[calibration_plateaus]
+door_walk_1 = [[10, 52], [148, 178]]
+door_walk_2 = [[10, 82], [188, 203]]
+door_walk_3 = [[10, 49], [156, 169]]
+door_walk_4 = [[0, 20], [123, 151]]
+
+[joints.Hips]
+standing_deg = [0, 0, -3]
+crouching_deg = [0, -13, -4]
+swing_deg = [0, 4, 2]
+capture_deg = [0, 3, 1]
+
+[joints.Spine]
+standing_deg = [11, 0, 1]
+crouching_deg = [40, 0, 2]
+swing_deg = [1, 1, 1]
+capture_deg = [0, 1, 2]
+
+[joints.Spine1]
+standing_deg = [8, 0, 0]
+crouching_deg = [26, 0, 0]
+swing_deg = [1, 0, 0]
+
+[joints.Spine2]
+standing_deg = [6, 0, 0]
+crouching_deg = [19, 0, 0]
+
+# Counter the torso lean so the face follows the crossing direction.
+[joints.Neck]
+standing_deg = [0, 0, -1]
+crouching_deg = [-27, 0, 0]
+swing_deg = [1, -2, 0]
+capture_deg = [2, 1, 1]
+
+[joints.Head]
+standing_deg = [-20, -3, 0]
+crouching_deg = [-54, 8, -13]
+swing_deg = [-2, -3, 2]
+capture_deg = [3, 1, 2]
+
+[joints.LeftShoulder]
+standing_deg = [0, 0, 0]
+crouching_deg = [0, 0, 2]
+swing_deg = [0, 0, 1]
+
+[joints.RightShoulder]
+standing_deg = [0, 0, 0]
+crouching_deg = [0, 0, 2]
+swing_deg = [0, 0, -1]
+
+[joints.LeftArm]
+standing_deg = [-15, -8, 1]
+crouching_deg = [-7, -27, -6]
+swing_deg = [-3, -2, 1]
+capture_deg = [3, 2, 2]
+
+[joints.RightArm]
+standing_deg = [-17, 10, 3]
+crouching_deg = [-8, 28, 12]
+swing_deg = [3, 1, 2]
+capture_deg = [2, 2, 2]
+
+[joints.LeftForeArm]
+standing_deg = [-3, 5, 14]
+crouching_deg = [-6, 7, 17]
+swing_deg = [-2, 1, 1]
+capture_deg = [2, 1, 1]
+
+[joints.RightForeArm]
+standing_deg = [12, -1, -5]
+crouching_deg = [9, 0, -8]
+swing_deg = [1, 0, 1]
+capture_deg = [2, 1, 1]

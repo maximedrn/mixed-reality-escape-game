@@ -1,0 +1,12 @@
+name = "door_walk"
+capture = "../capture/raw/door_walk_3"
+start = 52
+stop = 156
+
+min_stance_width_m = 0.305
+
+[smoothing]
+position_hz = 2.8
+rotation_hz = 2.8
+
+[final_pose]

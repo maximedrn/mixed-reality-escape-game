@@ -1,0 +1,14 @@
+name = "door_stand"
+capture = "../capture/raw/door_walk_3"
+# The captured rise began during the second step. The doorway profile uses
+# this range to time recovery once both feet are planted after A14.
+start = 92
+stop = 154
+
+min_stance_width_m = 0.305
+
+[smoothing]
+position_hz = 2.8
+rotation_hz = 2.8
+
+[final_pose]
