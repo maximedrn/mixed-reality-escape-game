@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using Settings = RoomGeneration.Database.Floor;
 
-namespace RoomGeneration
+namespace RoomGeneration.Architecture.Structure
 {
     internal static class Floor
     {

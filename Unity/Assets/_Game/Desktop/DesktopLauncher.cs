@@ -10,8 +10,7 @@ namespace Tohannic.Desktop
         public static void Initialize()
         {
             RoomGeometry room = RoomJsonSource.Load(Path.Combine(Application.streamingAssetsPath, "room.json"));
-            var environment = new GameObject("Generated Environment");
-            environment.AddComponent<ProceduralRoomGenerator>().Generate(room);
+            EnvironmentGenerator.Generate(room);
 
             GameObject player = new GameObject("Player");
             player.transform.position = room.Spawn + (Vector3.up * 0.05f);

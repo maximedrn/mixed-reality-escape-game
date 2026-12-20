@@ -1,10 +1,11 @@
 using System;
 using System.Collections.Generic;
+using RoomGeneration.Architecture.Structure;
 using UnityEngine;
 
-namespace RoomGeneration
+namespace RoomGeneration.Architecture
 {
-    public sealed class ProceduralRoomGenerator : MonoBehaviour
+    internal sealed class ArchitectureGenerator : MonoBehaviour
     {
         private readonly HashSet<Mesh> _meshes = new();
         private EnvironmentMaterials _materials;

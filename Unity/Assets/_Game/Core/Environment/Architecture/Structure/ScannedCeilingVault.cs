@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using Settings = RoomGeneration.Database.Vault;
 
-namespace RoomGeneration
+namespace RoomGeneration.Architecture.Structure
 {
     internal static class ScannedCeilingVault
     {
