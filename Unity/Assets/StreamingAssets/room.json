@@ -1,0 +1,13 @@
+{
+  "name": "Salle d'alchimie",
+  "type": "room",
+  "floor": [[0, 0], [12, 0], [12, 11], [0, 11]],
+  "height": 2.8,
+  "spawn": [1.5, 1.2],
+  "openings": [
+    {"type": "door", "wall": 0, "offset": 1.0, "width": 1.0, "bottom": 0, "height": 2.1}
+  ],
+  "obstacles": [
+    {"id": "table-1", "type": "table", "position": [3.8, 2.0], "size": [1.2, 0.8, 0.7], "rotation": 15}
+  ]
+}
