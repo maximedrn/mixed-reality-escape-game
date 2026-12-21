@@ -1,68 +1,30 @@
 using System.Collections.Generic;
 using RoomGeneration.Architecture.Furniture;
+using RoomGeneration.Objects;
 using UnityEngine;
 
 namespace RoomGeneration.Architecture.Decoration
 {
     internal static class DecorationGenerator
     {
-        private const int Attempts = 24;
-        private const float WallClearance = Database.Walls.StoneDepth + 0.02f;
-        private const float SurfaceMargin = 0.06f;
         private const float ContactTolerance = 0.001f;
-        private const float FloorAreaPerObject = 19f;
-        private const float WallLengthPerObject = 6f;
-        private const int ObjectsPerSupport = 5;
-
-        private enum Mode
-        {
-            Floor,
-            AgainstWall,
-            OnWall,
-            Surface,
-        }
-
-        private static readonly (string Name, Mode Mode, int Weight, int Limit)[] _selection =
-        {
-            ("Stool", Mode.Floor, 4, 3),
-            ("Chair_1", Mode.Floor, 3, 2),
-            ("BookStand", Mode.Floor, 2, 1),
-            ("Bag", Mode.Floor, 2, 2),
-            ("Shelf_Arch", Mode.AgainstWall, 4, 2),
-            ("Barrel", Mode.AgainstWall, 4, 3),
-            ("Crate_Wooden", Mode.AgainstWall, 3, 3),
-            ("Crate_Metal", Mode.AgainstWall, 1, 1),
-            ("Shelf_Simple", Mode.OnWall, 4, 3),
-            ("Lantern_Wall", Mode.OnWall, 4, 3),
-            ("Torch_Metal", Mode.OnWall, 4, 3),
-            ("BookGroup_Medium_1", Mode.Surface, 3, 3),
-            ("Book_Stack_1", Mode.Surface, 3, 4),
-            ("Book_5", Mode.Surface, 2, 3),
-            ("SmallBottles_1", Mode.Surface, 5, 6),
-            ("Potion_4", Mode.Surface, 4, 5),
-            ("Candle_1", Mode.Surface, 3, 4),
-            ("Scroll_2", Mode.Surface, 2, 3),
-            ("mdvl_interiors_cauldron_01", Mode.Surface, 3, 1),
-        };
 
         // Everything is in room coordinates. A support's pose is centered on its top face.
-        internal static void Generate(RoomGeometry room, Transform parent, IReadOnlyList<Bounds> reserved, int seed)
+        internal static void Generate(
+            RoomGeometry room,
+            Transform parent,
+            IReadOnlyList<Bounds> reserved,
+            ObjectCatalog catalog,
+            int seed
+        )
         {
-            var library = Resources.Load<GameObject>("Decoration");
-            if (!library)
-            {
-                return;
-            }
-
+            ObjectCatalog.DecorationSettings settings = catalog.Decoration;
+            float wallClearance = Database.Walls.StoneDepth + settings.WallPadding;
             var random = new System.Random(seed);
-            var models = new List<Model>();
-            foreach (var entry in _selection)
+            int[] remaining = new int[catalog.Definitions.Length];
+            for (int i = 0; i < remaining.Length; i++)
             {
-                Transform source = library.transform.Find(entry.Name);
-                if (source)
-                {
-                    models.Add(new Model(source, ModelBounds.Measure(source), entry.Mode, entry.Weight, entry.Limit));
-                }
+                remaining[i] = catalog.Definitions[i].Placement?.MaxCount ?? 0;
             }
 
             PlaneGeometry floor = room.Floors[0];
@@ -92,19 +54,30 @@ namespace RoomGeneration.Architecture.Decoration
                         point,
                         Vector3.zero,
                         Quaternion.identity,
-                        WallClearance + DecorationPassages.PlayerRadius
+                        wallClearance + DecorationPassages.PlayerRadius
                     ),
                 occupied
             );
             var exclusion = new List<Bounds>(reserved);
-            exclusion.Add(new Bounds(room.Spawn + (Vector3.up * 0.9f), new Vector3(1.5f, 1.8f, 1.5f)));
+            float playerHeight = DecorationPassages.PlayerHeight;
+            exclusion.Add(
+                new Bounds(
+                    room.Spawn + (Vector3.up * (playerHeight * 0.5f)),
+                    new Vector3(settings.SpawnClearance, playerHeight, settings.SpawnClearance)
+                )
+            );
             foreach (WallGeometry wall in room.Walls)
             {
                 foreach (PlaneGeometry door in wall.Doors)
                 {
-                    Vector3 size = new(door.Rect.width + 0.8f, door.Rect.height, 1.6f);
+                    Vector3 size = new(
+                        door.Rect.width + settings.DoorExtraWidth,
+                        door.Rect.height,
+                        settings.DoorClearanceDepth
+                    );
                     Vector3 center =
-                        door.ToRoom(door.Rect.center) + (wall.Surface.Frame.rotation * Vector3.forward * 0.8f);
+                        door.ToRoom(door.Rect.center)
+                        + (wall.Surface.Frame.rotation * Vector3.forward * (settings.DoorClearanceDepth * 0.5f));
                     exclusion.Add(EnclosingBounds(new Pose(center, wall.Surface.Frame.rotation), size));
                     passages.ProtectAccess(center);
                 }
@@ -119,7 +92,7 @@ namespace RoomGeneration.Architecture.Decoration
 
                 Vector3 top =
                     furniture.Frame.position + (furniture.Frame.rotation * Vector3.up * (furniture.Size.y * 0.5f));
-                if (ProtectTableApproach(furniture, passages))
+                if (ProtectTableApproach(furniture, passages, settings.TableApproachPadding))
                 {
                     supports.Add(
                         new Support(
@@ -134,11 +107,19 @@ namespace RoomGeneration.Architecture.Decoration
             group.transform.SetParent(parent, false);
 
             float area = footprint.width * footprint.height;
-            var structure = Draw(models, Mode.Floor, Quota(area, FloorAreaPerObject, 8), random);
-            structure.AddRange(Draw(models, Mode.AgainstWall, Quota(perimeter, WallLengthPerObject, 8), random));
-            structure.AddRange(Draw(models, Mode.OnWall, Quota(perimeter, WallLengthPerObject, 8), random));
+            var structure = Draw(
+                catalog,
+                remaining,
+                PlacementMode.Floor,
+                Quota(area, settings.FloorAreaPerObject, settings.MaxPerStructureMode),
+                random
+            );
+            int wallQuota = Quota(perimeter, settings.WallLengthPerObject, settings.MaxPerStructureMode);
+            structure.AddRange(Draw(catalog, remaining, PlacementMode.AgainstWall, wallQuota, random));
+            structure.AddRange(Draw(catalog, remaining, PlacementMode.OnWall, wallQuota, random));
             Place(structure);
-            Place(Draw(models, Mode.Surface, Mathf.Min(supports.Count * ObjectsPerSupport, 24), random));
+            int surfaceQuota = Mathf.Min(supports.Count * settings.ObjectsPerSupport, settings.MaxSurfaceObjects);
+            Place(Draw(catalog, remaining, PlacementMode.Surface, surfaceQuota, random));
 
             void Place(List<Model> batch)
             {
@@ -147,14 +128,16 @@ namespace RoomGeneration.Architecture.Decoration
                 foreach (Model model in batch)
                 {
                     Vector3 size = model.Bounds.size;
-                    bool onSurface = model.Mode == Mode.Surface;
-                    for (int attempt = 0; attempt < Attempts; attempt++)
+                    bool onSurface = model.Mode == PlacementMode.Surface;
+                    for (int attempt = 0; attempt < settings.Attempts; attempt++)
                     {
-                        int support = onSurface ? (nextSupport + (attempt / 4)) % supports.Count : 0;
+                        int support = onSurface
+                            ? (nextSupport + (attempt / settings.AttemptsPerSupport)) % supports.Count
+                            : 0;
                         Pose pose;
                         bool found = onSurface
-                            ? TrySurfacePose(model, supports[support], random, out pose)
-                            : TryPose(model, room.Walls, footprint, floorHeight, random, out pose);
+                            ? TrySurfacePose(model, supports[support], settings.SurfaceMargin, random, out pose)
+                            : TryPose(model, room, footprint, settings, random, out pose);
                         if (!found)
                         {
                             continue;
@@ -164,7 +147,7 @@ namespace RoomGeneration.Architecture.Decoration
                         if (
                             box.min.y < floorHeight - ContactTolerance
                             || box.max.y > wallHeight + ContactTolerance
-                            || !InsideWalls(room.Walls, pose.position, size * 0.5f, pose.rotation, WallClearance)
+                            || !InsideWalls(room.Walls, pose.position, size * 0.5f, pose.rotation, wallClearance)
                             || Overlaps(box, occupied)
                             || Overlaps(box, exclusion)
                         )
@@ -184,10 +167,14 @@ namespace RoomGeneration.Architecture.Decoration
                             nextSupport = support + 1;
                         }
 
-                        if (model.Source.name == "Shelf_Simple")
+                        if (model.Definition.Placement.ProvidesSurface)
                         {
                             Vector3 front = pose.rotation * Vector3.forward;
-                            if (passages.ProtectAccess(pose.position + (front * ((size.z * 0.5f) + 0.65f))))
+                            if (
+                                passages.ProtectAccess(
+                                    pose.position + (front * ((size.z * 0.5f) + settings.ShelfApproachDistance))
+                                )
+                            )
                             {
                                 supports.Add(
                                     new Support(
@@ -206,48 +193,55 @@ namespace RoomGeneration.Architecture.Decoration
 
         private static bool TryPose(
             Model model,
-            List<WallGeometry> walls,
+            RoomGeometry room,
             Rect floor,
-            float floorHeight,
+            ObjectCatalog.DecorationSettings settings,
             System.Random random,
             out Pose pose
         )
         {
             Vector3 half = model.Bounds.extents;
-            if (model.Mode == Mode.Floor)
+            if (model.Mode == PlacementMode.Floor)
             {
                 Vector3 center = new(
                     Range(random, floor.xMin, floor.xMax),
-                    floorHeight + half.y,
+                    room.Floors[0].Frame.position.y + half.y,
                     Range(random, floor.yMin, floor.yMax)
                 );
                 pose = new Pose(center, Quaternion.Euler(0f, Range(random, 0f, 360f), 0f));
                 return true;
             }
 
-            PlaneGeometry wall = walls[random.Next(walls.Count)].Surface;
-            float left = wall.Rect.xMin + half.x + WallClearance;
-            float right = wall.Rect.xMax - half.x - WallClearance;
-            float bottom = wall.Rect.yMin + (model.Mode == Mode.OnWall ? 1.12f : 0f);
-            float top = Mathf.Min(wall.Rect.yMax - (2f * half.y), wall.Rect.yMin + 1.8f);
+            PlaneGeometry wall = room.Walls[random.Next(room.Walls.Count)].Surface;
+            float wallClearance = Database.Walls.StoneDepth + settings.WallPadding;
+            float left = wall.Rect.xMin + half.x + wallClearance;
+            float right = wall.Rect.xMax - half.x - wallClearance;
+            float bottom = wall.Rect.yMin + (model.Mode == PlacementMode.OnWall ? settings.WallMountMin : 0f);
+            float top = Mathf.Min(wall.Rect.yMax - (2f * half.y), wall.Rect.yMin + settings.WallMountMax);
             pose = default;
             if (left > right || bottom > top)
             {
                 return false;
             }
 
-            float y = model.Mode == Mode.OnWall ? Range(random, bottom, top) : bottom;
+            float y = model.Mode == PlacementMode.OnWall ? Range(random, bottom, top) : bottom;
             pose = new Pose(
-                wall.ToRoom(new Vector3(Range(random, left, right), y + half.y, WallClearance + half.z)),
+                wall.ToRoom(new Vector3(Range(random, left, right), y + half.y, wallClearance + half.z)),
                 wall.Frame.rotation
             );
             return true;
         }
 
-        private static bool TrySurfacePose(Model model, Support support, System.Random random, out Pose pose)
+        private static bool TrySurfacePose(
+            Model model,
+            Support support,
+            float margin,
+            System.Random random,
+            out Pose pose
+        )
         {
             Vector3 half = model.Bounds.extents;
-            Vector2 space = (support.Size * 0.5f) - new Vector2(half.x + SurfaceMargin, half.z + SurfaceMargin);
+            Vector2 space = (support.Size * 0.5f) - new Vector2(half.x + margin, half.z + margin);
             pose = default;
             if (space.x < 0f || space.y < 0f)
             {
@@ -266,10 +260,10 @@ namespace RoomGeneration.Architecture.Decoration
             item.transform.SetLocalPositionAndRotation(pose.position, pose.rotation);
             item.AddComponent<BoxCollider>().size = model.Bounds.size;
 
-            Transform visual = Object.Instantiate(model.Source.gameObject, item.transform, false).transform;
+            Transform visual = ObjectSpawner.Spawn(model.Source, model.Definition, item.transform, item);
             visual.localPosition = -model.Bounds.center;
 
-            if (model.Source.name is "Torch_Metal" or "Lantern_Wall")
+            if (model.Definition.Placement.WarmLight)
             {
                 var lamp = new GameObject("Warm light");
                 lamp.transform.SetParent(item.transform, false);
@@ -287,52 +281,73 @@ namespace RoomGeneration.Architecture.Decoration
             }
         }
 
-        private static List<Model> Draw(List<Model> models, Mode mode, int count, System.Random random)
+        private static List<Model> Draw(
+            ObjectCatalog catalog,
+            int[] remaining,
+            PlacementMode mode,
+            int count,
+            System.Random random
+        )
         {
             var batch = new List<Model>(count);
             for (int i = 0; i < count; i++)
             {
-                int total = 0;
-                foreach (Model model in models)
+                double total = 0;
+                for (int index = 0; index < remaining.Length; index++)
                 {
-                    if (model.Mode == mode && model.Remaining > 0)
+                    if (Eligible(index))
                     {
-                        total += model.Weight;
+                        total += catalog.Definitions[index].Placement.Weight;
                     }
                 }
 
-                if (total == 0)
+                if (total <= 0)
                 {
                     break;
                 }
 
-                int choice = random.Next(total);
-                foreach (Model model in models)
+                double choice = random.NextDouble() * total;
+                for (int index = 0; index < remaining.Length; index++)
                 {
-                    if (model.Mode != mode || model.Remaining == 0)
+                    if (!Eligible(index))
                     {
                         continue;
                     }
 
-                    choice -= model.Weight;
+                    ObjectDefinition definition = catalog.Definitions[index];
+                    choice -= definition.Placement.Weight;
                     if (choice >= 0)
                     {
                         continue;
                     }
 
-                    model.Remaining--;
-                    batch.Add(model);
+                    remaining[index]--;
+                    string[] variants = definition.Models;
+                    int first = variants.Length == 1 ? 0 : random.Next(variants.Length);
+                    for (int model = 0; model < variants.Length; model++)
+                    {
+                        var (asset, bounds) = catalog.FindModel(variants[(first + model) % variants.Length]);
+                        if (asset)
+                        {
+                            batch.Add(new Model(definition, asset, bounds, mode));
+                            break;
+                        }
+                    }
+
                     break;
                 }
             }
 
             return batch;
+
+            bool Eligible(int index) =>
+                remaining[index] > 0 && System.Array.IndexOf(catalog.Definitions[index].Placement.Modes, mode) >= 0;
         }
 
-        private static bool ProtectTableApproach(FurnitureVolume table, DecorationPassages passages)
+        private static bool ProtectTableApproach(FurnitureVolume table, DecorationPassages passages, float padding)
         {
             Vector3 half = EnclosingBounds(table.Frame, table.Size).extents;
-            const float distance = DecorationPassages.PlayerRadius + 0.35f;
+            float distance = DecorationPassages.PlayerRadius + padding;
             var sides = new[]
             {
                 new Vector3(half.x + distance, 0f, 0f),
@@ -415,27 +430,25 @@ namespace RoomGeneration.Architecture.Decoration
         }
 
         private static int Quota(float measure, float perObject, int limit) =>
-            Mathf.Clamp(Mathf.RoundToInt(measure / perObject), 1, limit);
+            Mathf.Min(limit, Mathf.Max(1, Mathf.RoundToInt(measure / perObject)));
 
         private static float Range(System.Random random, float min, float max) =>
             Mathf.Lerp(min, max, (float)random.NextDouble());
 
         private sealed class Model
         {
-            public readonly Transform Source;
-            public readonly Bounds Bounds;
-            public readonly Mode Mode;
-            public readonly int Weight;
-            public int Remaining;
+            public ObjectDefinition Definition { get; }
+            public GameObject Source { get; }
+            public Bounds Bounds { get; }
+            public PlacementMode Mode { get; }
             public float Footprint => Bounds.size.x * Bounds.size.z;
 
-            public Model(Transform source, Bounds bounds, Mode mode, int weight, int limit)
+            public Model(ObjectDefinition definition, GameObject source, Bounds bounds, PlacementMode mode)
             {
+                Definition = definition;
                 Source = source;
                 Bounds = bounds;
                 Mode = mode;
-                Weight = weight;
-                Remaining = limit;
             }
         }
 

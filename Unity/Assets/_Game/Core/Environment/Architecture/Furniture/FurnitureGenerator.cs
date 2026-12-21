@@ -1,13 +1,19 @@
+using System;
+using System.Collections.Generic;
+using RoomGeneration.Objects;
 using UnityEngine;
+using Object = UnityEngine.Object;
 
 namespace RoomGeneration.Architecture.Furniture
 {
     internal static class FurnitureGenerator
     {
-        private static readonly string[] _tableModels = { "Table_Large", "Workbench" };
-        private static readonly string[] _storageModels = { "Bookcase_2", "Cabinet", "Nightstand_Shelf" };
-
-        public static void Generate(RoomGeometry room, Transform parent, Material fallbackMaterial)
+        public static void Generate(
+            RoomGeometry room,
+            Transform parent,
+            Material fallbackMaterial,
+            ObjectCatalog catalog
+        )
         {
             if (room.Furniture.Count == 0)
             {
@@ -16,7 +22,6 @@ namespace RoomGeneration.Architecture.Furniture
 
             var group = new GameObject("Furniture");
             group.transform.SetParent(parent, false);
-            var library = Resources.Load<GameObject>("Furniture");
             var random = new System.Random();
 
             foreach (FurnitureVolume volume in room.Furniture)
@@ -26,7 +31,7 @@ namespace RoomGeneration.Architecture.Furniture
                 item.transform.SetLocalPositionAndRotation(volume.Frame.position, volume.Frame.rotation);
                 item.AddComponent<BoxCollider>().size = volume.Size;
 
-                if (!library || !PlaceModel(volume, item.transform, library.transform, random))
+                if (!PlaceModel(volume, item.transform, catalog, random))
                 {
                     GameObject box = GameObject.CreatePrimitive(PrimitiveType.Cube);
                     box.name = "Volume";
@@ -43,36 +48,36 @@ namespace RoomGeneration.Architecture.Furniture
         private static bool PlaceModel(
             FurnitureVolume volume,
             Transform parent,
-            Transform library,
+            ObjectCatalog catalog,
             System.Random random
         )
         {
-            string[] names = volume.Type switch
+            var variants = new List<string>();
+            string type = volume.Type.ToString();
+            foreach (ObjectDefinition definition in catalog.Definitions)
             {
-                FurnitureType.Table => _tableModels,
-                FurnitureType.Storage => _storageModels,
-                _ => null,
-            };
-            if (names == null)
+                if (string.Equals(definition.FurnitureType, type, StringComparison.OrdinalIgnoreCase))
+                {
+                    variants.AddRange(definition.Models);
+                }
+            }
+
+            if (variants.Count == 0)
             {
                 return false;
             }
 
-            int first = random.Next(names.Length);
-            for (int i = 0; i < names.Length; i++)
+            int first = random.Next(variants.Count);
+            for (int i = 0; i < variants.Count; i++)
             {
-                Transform source = library.Find(names[(first + i) % names.Length]);
-                if (!source)
+                string variant = variants[(first + i) % variants.Count];
+                (GameObject model, Bounds bounds) = catalog.FindModel(variant);
+                if (!model)
                 {
                     continue;
                 }
 
-                Bounds bounds = ModelBounds.Measure(source);
                 Vector3 size = bounds.size;
-                if (Mathf.Min(size.x, size.y, size.z) <= 0.0001f)
-                {
-                    continue;
-                }
 
                 // Scale in the scan axes while preserving the model's authored rotation.
                 var visual = new GameObject("Visual");
@@ -81,8 +86,7 @@ namespace RoomGeneration.Architecture.Furniture
                 visual.transform.localScale = scale;
                 visual.transform.localPosition = -Vector3.Scale(bounds.center, scale);
 
-                GameObject model = Object.Instantiate(source.gameObject, visual.transform, false);
-                model.transform.localPosition = Vector3.zero;
+                Object.Instantiate(model, visual.transform, false).transform.localPosition = Vector3.zero;
                 return true;
             }
 

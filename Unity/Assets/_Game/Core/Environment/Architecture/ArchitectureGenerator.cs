@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using RoomGeneration.Architecture.Furniture;
 using RoomGeneration.Architecture.Structure;
+using RoomGeneration.Objects;
 using UnityEngine;
 
 namespace RoomGeneration.Architecture
@@ -11,7 +12,7 @@ namespace RoomGeneration.Architecture
         private readonly HashSet<Mesh> _meshes = new();
         private EnvironmentMaterials _materials;
 
-        public void Generate(RoomGeometry room)
+        public void Generate(RoomGeometry room, ObjectCatalog catalog)
         {
             if (room.Floors.Count == 0 || room.Walls.Count == 0 || room.Ceilings.Count == 0)
             {
@@ -66,7 +67,7 @@ namespace RoomGeneration.Architecture
                 Spawn("Floor tiles", floor.Frame, Floor.Create(panels, floor.Rect), _materials.Floor);
             }
 
-            FurnitureGenerator.Generate(room, transform, _materials.Door);
+            FurnitureGenerator.Generate(room, transform, _materials.Door, catalog);
         }
 
         private void AddDoor(PlaneGeometry wall, PlaneGeometry door)

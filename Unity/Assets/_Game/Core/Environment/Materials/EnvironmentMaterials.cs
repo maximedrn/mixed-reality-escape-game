@@ -4,12 +4,12 @@ namespace RoomGeneration
 {
     internal sealed class EnvironmentMaterials
     {
-        public readonly Material Mortar;
-        public readonly Material Stone;
-        public readonly Material Floor;
-        public readonly Material Vault;
-        public readonly Material Ribs;
-        public readonly Material Door;
+        public Material Mortar { get; }
+        public Material Stone { get; }
+        public Material Floor { get; }
+        public Material Vault { get; }
+        public Material Ribs { get; }
+        public Material Door { get; }
 
         public EnvironmentMaterials()
         {

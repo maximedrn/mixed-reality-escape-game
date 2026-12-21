@@ -120,7 +120,6 @@ dotnet_diagnostic.S2486.severity = warning
 
 
 dotnet_diagnostic.SA1316.severity = none
-dotnet_diagnostic.SA1401.severity = none
 dotnet_diagnostic.SA1402.severity = none
 dotnet_diagnostic.S3887.severity = none
 dotnet_diagnostic.S2234.severity = none

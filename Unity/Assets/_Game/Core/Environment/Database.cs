@@ -35,11 +35,6 @@ namespace RoomGeneration
             public const float RibDepth = 0.28f;
         }
 
-        public static class Decoration
-        {
-            public const int Seed = 4813;
-        }
-
         public static class Colors
         {
             public static readonly Color Mortar = new(0.012f, 0.007f, 0.0045f);

@@ -7,11 +7,11 @@ namespace RoomGeneration
     // All poses are relative to the generated room root, in meters.
     public sealed class RoomGeometry
     {
-        public readonly List<PlaneGeometry> Floors = new();
-        public readonly List<PlaneGeometry> Ceilings = new();
-        public readonly List<WallGeometry> Walls = new();
-        public readonly List<FurnitureVolume> Furniture = new();
-        public Vector3 Spawn;
+        public List<PlaneGeometry> Floors { get; } = new();
+        public List<PlaneGeometry> Ceilings { get; } = new();
+        public List<WallGeometry> Walls { get; } = new();
+        public List<FurnitureVolume> Furniture { get; } = new();
+        public Vector3 Spawn { get; set; }
     }
 
     public readonly struct FurnitureVolume
@@ -33,10 +33,10 @@ namespace RoomGeneration
 
     public sealed class PlaneGeometry
     {
-        public readonly string Name;
-        public readonly Pose Frame;
-        public readonly Rect Rect;
-        public readonly Vector2[] Boundary;
+        public string Name { get; }
+        public Pose Frame { get; }
+        public Rect Rect { get; }
+        public Vector2[] Boundary { get; }
 
         public PlaneGeometry(string name, Pose frame, Rect rect, Vector2[] boundary)
         {
@@ -63,8 +63,8 @@ namespace RoomGeneration
 
     public sealed class WallGeometry
     {
-        public readonly PlaneGeometry Surface;
-        public readonly List<PlaneGeometry> Doors = new();
+        public PlaneGeometry Surface { get; }
+        public List<PlaneGeometry> Doors { get; } = new();
 
         public WallGeometry(PlaneGeometry surface) => Surface = surface;
     }
