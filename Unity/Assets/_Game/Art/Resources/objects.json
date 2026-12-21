@@ -18,6 +18,10 @@
     "tableApproachPadding": 0.35,
     "shelfApproachDistance": 0.65
   },
+  "physics": {
+    "noiseCoefficient": 1.0,
+    "minImpactSpeed": 0.25
+  },
   "objects": [
     {
       "id": "table",
@@ -158,7 +162,8 @@
         "maxCount": 3
       },
       "item": {
-        "capabilities": ["Grabbable"]
+        "capabilities": ["Grabbable"],
+        "mass": 0.6
       }
     },
     {
@@ -179,7 +184,9 @@
         "maxCount": 5
       },
       "item": {
-        "capabilities": ["Grabbable", "Breakable"]
+        "capabilities": ["Grabbable", "Breakable"],
+        "mass": 0.25,
+        "breakThreshold": 3.0
       }
     },
     {

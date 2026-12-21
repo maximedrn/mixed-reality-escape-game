@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using RoomGeneration.Architecture.Furniture;
+using RoomGeneration.Items;
 using RoomGeneration.Objects;
 using UnityEngine;
 
@@ -160,7 +161,7 @@ namespace RoomGeneration.Architecture.Decoration
                             continue;
                         }
 
-                        Spawn(model, pose, group.transform);
+                        Spawn(model, pose, group.transform, catalog.Physics);
                         occupied.Add(box);
                         if (onSurface)
                         {
@@ -253,14 +254,14 @@ namespace RoomGeneration.Architecture.Decoration
             return true;
         }
 
-        private static void Spawn(Model model, Pose pose, Transform parent)
+        private static void Spawn(Model model, Pose pose, Transform parent, ItemPhysicsSettings physics)
         {
             var item = new GameObject(model.Source.name);
             item.transform.SetParent(parent, false);
             item.transform.SetLocalPositionAndRotation(pose.position, pose.rotation);
             item.AddComponent<BoxCollider>().size = model.Bounds.size;
 
-            Transform visual = ObjectSpawner.Spawn(model.Source, model.Definition, item.transform, item);
+            Transform visual = ObjectSpawner.Spawn(model.Source, model.Definition, item.transform, item, physics);
             visual.localPosition = -model.Bounds.center;
 
             if (model.Definition.Placement.WarmLight)

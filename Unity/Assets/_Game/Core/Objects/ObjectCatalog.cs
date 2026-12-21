@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Converters;
+using RoomGeneration.Items;
 using UnityEngine;
 
 namespace RoomGeneration.Objects
@@ -16,6 +17,9 @@ namespace RoomGeneration.Objects
         [JsonProperty("decoration")]
         public DecorationSettings Decoration { get; private set; }
 
+        [JsonProperty("physics")]
+        public ItemPhysicsSettings Physics { get; private set; }
+
         public static ObjectCatalog Load()
         {
             var json = Resources.Load<TextAsset>("objects");
@@ -28,12 +32,13 @@ namespace RoomGeneration.Objects
                 json,
                 new StringEnumConverter { AllowIntegerValues = false }
             );
-            if (catalog?.Definitions == null || catalog.Decoration == null)
+            if (catalog?.Definitions == null || catalog.Decoration == null || catalog.Physics == null)
             {
-                throw new JsonSerializationException("objects.json requires 'objects' and 'decoration'.");
+                throw new JsonSerializationException("objects.json requires 'objects', 'decoration' and 'physics'.");
             }
 
             catalog.Decoration.Validate();
+            catalog.Physics.Validate();
             var ids = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
             foreach (ObjectDefinition definition in catalog.Definitions)
             {

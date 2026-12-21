@@ -10,8 +10,15 @@ namespace RoomGeneration.Items
         [JsonIgnore]
         public ItemCapabilities Capabilities { get; }
 
+        public float? Mass { get; }
+        public float? BreakThreshold { get; }
+
         [JsonConstructor]
-        internal ItemDefinition([JsonProperty("capabilities")] ItemCapabilities[] capabilities)
+        internal ItemDefinition(
+            [JsonProperty("capabilities")] ItemCapabilities[] capabilities,
+            float? mass,
+            float? breakThreshold
+        )
         {
             foreach (ItemCapabilities capability in capabilities ?? System.Array.Empty<ItemCapabilities>())
             {
@@ -24,6 +31,25 @@ namespace RoomGeneration.Items
 
                 Capabilities |= capability;
             }
+
+            if (
+                (Capabilities.HasFlag(ItemCapabilities.Grabbable) && !mass.HasValue)
+                || (mass.HasValue && (!float.IsFinite(mass.Value) || mass.Value <= 0f))
+            )
+            {
+                throw new JsonSerializationException("Mobile items require a finite, positive mass.");
+            }
+
+            if (
+                (Capabilities.HasFlag(ItemCapabilities.Breakable) && !breakThreshold.HasValue)
+                || (breakThreshold.HasValue && (!float.IsFinite(breakThreshold.Value) || breakThreshold.Value < 0f))
+            )
+            {
+                throw new JsonSerializationException("Breakable items require a finite, nonnegative breakThreshold.");
+            }
+
+            Mass = mass;
+            BreakThreshold = breakThreshold;
         }
     }
 }
