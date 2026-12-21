@@ -1,5 +1,6 @@
 using System.IO;
 using RoomGeneration;
+using RoomGeneration.Items.Interactions;
 using Tohannic.Desktop.Player;
 using UnityEngine;
 
@@ -11,6 +12,7 @@ namespace Tohannic.Desktop
         {
             RoomGeometry room = RoomJsonSource.Load(Path.Combine(Application.streamingAssetsPath, "room.json"));
             EnvironmentGenerator.Generate(room);
+            InteractionDemo.Create(room.Spawn + new Vector3(1.7f, 0f, 2.7f));
 
             GameObject player = new GameObject("Player");
             player.transform.position = room.Spawn + (Vector3.up * 0.05f);

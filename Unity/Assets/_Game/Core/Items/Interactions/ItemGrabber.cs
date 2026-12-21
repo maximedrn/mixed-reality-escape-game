@@ -26,6 +26,7 @@ namespace RoomGeneration.Items.Interactions
         public bool CanGrab(ItemInstance item) =>
             isActiveAndEnabled
             && !HeldItem
+            && (!TryGetComponent(out ItemManipulator manipulator) || !manipulator.IsInteracting)
             && item
             && item.isActiveAndEnabled
             && !item.IsHeld

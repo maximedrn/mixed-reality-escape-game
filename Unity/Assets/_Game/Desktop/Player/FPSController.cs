@@ -28,6 +28,14 @@ namespace Tohannic.Desktop.Player
         private float _verticalSpeed;
 
         public bool CanUseItemControls { get; private set; }
+        public bool IsManipulationMode { get; private set; }
+
+        public void SetManipulationMode(bool enabled)
+        {
+            IsManipulationMode = enabled;
+            CanUseItemControls = false;
+            SetCursorLocked(!enabled);
+        }
 
         private void Awake()
         {
@@ -42,7 +50,7 @@ namespace Tohannic.Desktop.Player
 
         private void OnEnable()
         {
-            SetCursorLocked(true);
+            SetCursorLocked(!IsManipulationMode);
         }
 
         private void OnDisable()
@@ -54,16 +62,20 @@ namespace Tohannic.Desktop.Player
         private void Update()
         {
             bool wasLocked = Cursor.lockState == CursorLockMode.Locked;
-            if (Keyboard.current?.escapeKey.wasPressedThisFrame == true)
+            if (!IsManipulationMode && Keyboard.current?.escapeKey.wasPressedThisFrame == true)
             {
                 SetCursorLocked(false);
             }
-            else if (Cursor.lockState != CursorLockMode.Locked && Mouse.current?.leftButton.wasPressedThisFrame == true)
+            else if (
+                !IsManipulationMode
+                && Cursor.lockState != CursorLockMode.Locked
+                && Mouse.current?.leftButton.wasPressedThisFrame == true
+            )
             {
                 SetCursorLocked(true);
             }
 
-            bool cursorLocked = Cursor.lockState == CursorLockMode.Locked;
+            bool cursorLocked = !IsManipulationMode && Cursor.lockState == CursorLockMode.Locked;
             CanUseItemControls = wasLocked && cursorLocked;
             if (cursorLocked)
             {
