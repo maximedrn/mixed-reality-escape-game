@@ -31,6 +31,7 @@ namespace Tohannic.Desktop
             camera.fieldOfView = 75f;
             cameraObject.AddComponent<AudioListener>();
             player.AddComponent<FPSController>();
+            player.AddComponent<DesktopItemController>();
         }
     }
 }

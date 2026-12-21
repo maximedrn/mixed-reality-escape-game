@@ -27,6 +27,8 @@ namespace Tohannic.Desktop.Player
         private float _pitch;
         private float _verticalSpeed;
 
+        public bool CanUseItemControls { get; private set; }
+
         private void Awake()
         {
             _controller = GetComponent<CharacterController>();
@@ -45,11 +47,13 @@ namespace Tohannic.Desktop.Player
 
         private void OnDisable()
         {
+            CanUseItemControls = false;
             SetCursorLocked(false);
         }
 
         private void Update()
         {
+            bool wasLocked = Cursor.lockState == CursorLockMode.Locked;
             if (Keyboard.current?.escapeKey.wasPressedThisFrame == true)
             {
                 SetCursorLocked(false);
@@ -60,6 +64,7 @@ namespace Tohannic.Desktop.Player
             }
 
             bool cursorLocked = Cursor.lockState == CursorLockMode.Locked;
+            CanUseItemControls = wasLocked && cursorLocked;
             if (cursorLocked)
             {
                 // Mouse delta is already measured per frame.
