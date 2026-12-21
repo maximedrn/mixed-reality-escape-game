@@ -2,6 +2,7 @@ using System;
 using System.IO;
 using Newtonsoft.Json;
 using RoomGeneration;
+using RoomGeneration.Architecture.Furniture;
 using UnityEngine;
 
 namespace Tohannic.Desktop
@@ -81,7 +82,45 @@ namespace Tohannic.Desktop
                 wall.Doors.Add(PlaneGeometry.Rectangle("Door", frame, new Rect(0f, 0f, opening.Width, opening.Height)));
             }
 
+            foreach (Obstacle obstacle in file.Obstacles ?? Array.Empty<Obstacle>())
+            {
+                FurnitureType? type = obstacle?.Type?.Trim().ToUpperInvariant() switch
+                {
+                    "TABLE" => FurnitureType.Table,
+                    "STORAGE" => FurnitureType.Storage,
+                    _ => null,
+                };
+                if (!type.HasValue)
+                {
+                    Debug.LogWarning($"Ignoring unsupported room obstacle type '{obstacle?.Type ?? "(missing)"}'.");
+                    continue;
+                }
+
+                string name = string.IsNullOrWhiteSpace(obstacle.Id) ? type.Value.ToString() : obstacle.Id;
+                float[] size = obstacle.Size;
+                if (
+                    size == null
+                    || size.Length != 3
+                    || !Positive(size[0])
+                    || !Positive(size[1])
+                    || !Positive(size[2])
+                    || !float.IsFinite(obstacle.Rotation)
+                )
+                {
+                    throw new FormatException(
+                        $"Room obstacle '{name}' requires three positive dimensions and a finite rotation."
+                    );
+                }
+
+                Vector3 dimensions = new(size[0], size[1], size[2]);
+                Vector3 center = FloorPoint(obstacle.Position) + (Vector3.up * (dimensions.y * 0.5f));
+                Pose frame = new(center, Quaternion.Euler(0f, obstacle.Rotation, 0f));
+                room.Furniture.Add(new FurnitureVolume(name, type.Value, frame, dimensions));
+            }
+
             return room;
+
+            static bool Positive(float value) => float.IsFinite(value) && value > 0f;
         }
 
         private static Vector3 FloorPoint(float[] point)
@@ -115,6 +154,16 @@ namespace Tohannic.Desktop
             public float Height { get; set; }
             public float[] Spawn { get; set; }
             public Opening[] Openings { get; set; }
+            public Obstacle[] Obstacles { get; set; }
+        }
+
+        private sealed class Obstacle
+        {
+            public string Id { get; set; }
+            public string Type { get; set; }
+            public float[] Position { get; set; }
+            public float[] Size { get; set; }
+            public float Rotation { get; set; }
         }
 
         private sealed class Opening

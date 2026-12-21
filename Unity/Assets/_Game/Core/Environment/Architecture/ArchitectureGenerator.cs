@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using RoomGeneration.Architecture.Furniture;
 using RoomGeneration.Architecture.Structure;
 using UnityEngine;
 
@@ -64,6 +65,8 @@ namespace RoomGeneration.Architecture
                 Spawn("Floor joints", bed, backing, _materials.Mortar);
                 Spawn("Floor tiles", floor.Frame, Floor.Create(panels, floor.Rect), _materials.Floor);
             }
+
+            FurnitureGenerator.Generate(room, transform, _materials.Door);
         }
 
         private void AddDoor(PlaneGeometry wall, PlaneGeometry door)

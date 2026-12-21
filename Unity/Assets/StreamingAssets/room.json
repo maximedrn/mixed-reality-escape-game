@@ -8,6 +8,11 @@
     {"type": "door", "wall": 0, "offset": 1.0, "width": 1.0, "bottom": 0, "height": 2.1}
   ],
   "obstacles": [
-    {"id": "table-1", "type": "table", "position": [3.8, 2.0], "size": [1.2, 0.8, 0.7], "rotation": 15}
+    {"id": "table-1", "type": "table", "position": [3.8, 2.0], "size": [1.2, 0.8, 0.7], "rotation": 15},
+    {"id": "table-2", "type": "table", "position": [7.6, 3.8], "size": [2.05, 0.94, 1.05], "rotation": -28},
+    {"id": "table-3", "type": "table", "position": [5.1, 7.6], "size": [1.5, 0.73, 0.85], "rotation": 62},
+    {"id": "storage-1", "type": "storage", "position": [1.25, 5.25], "size": [0.92, 1.55, 0.47], "rotation": 90},
+    {"id": "storage-2", "type": "storage", "position": [8.6, 9.75], "size": [1.8, 2.1, 0.6], "rotation": 180},
+    {"id": "storage-3", "type": "storage", "position": [10.6, 6.1], "size": [1.18, 0.92, 0.6], "rotation": -90}
   ]
 }
