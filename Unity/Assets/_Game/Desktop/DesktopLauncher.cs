@@ -10,7 +10,7 @@ namespace Tohannic.Desktop
 {
     public static class DesktopLauncher
     {
-        public static void Initialize()
+        public static void Initialize(DifficultyProfile monsterDifficulty)
         {
             RoomGeometry room = RoomJsonSource.Load(Path.Combine(Application.streamingAssetsPath, "room.json"));
             EnvironmentGenerator.Generate(room);
@@ -42,9 +42,13 @@ namespace Tohannic.Desktop
                 room.Spawn + Vector3.right,
                 player.transform,
                 cameraObject.transform,
-                controller
+                controller,
+                monsterDifficulty
             );
-            cameraObject.AddComponent<DesktopMonsterCommand>().Initialize(monster);
+            if (monster)
+            {
+                cameraObject.AddComponent<DesktopMonsterCommand>().Initialize(monster);
+            }
         }
     }
 }

@@ -1,4 +1,5 @@
 using RoomGeneration;
+using Tohannic.Core.Monster;
 using Tohannic.Desktop;
 using UnityEngine;
 
@@ -16,6 +17,9 @@ namespace Tohannic
         [SerializeField]
         private Mode _mode = Mode.Desktop;
 
+        [SerializeField]
+        private DifficultyLevel _difficulty = DifficultyLevel.Normal;
+
         private void Awake()
         {
             if (Application.platform == RuntimePlatform.Android || _mode == Mode.VR)
@@ -24,7 +28,7 @@ namespace Tohannic
             }
 
             EnvironmentLighting.Create();
-            DesktopLauncher.Initialize();
+            DesktopLauncher.Initialize(DifficultyProfile.Create(_difficulty));
         }
     }
 }

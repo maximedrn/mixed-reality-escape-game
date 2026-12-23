@@ -41,9 +41,15 @@ namespace Tohannic.Core.Monster
             Vector3 preferredSpawn,
             Transform player,
             Transform playerPoint,
-            Collider playerBody
+            Collider playerBody,
+            DifficultyProfile difficulty
         )
         {
+            if (difficulty == null)
+            {
+                return null;
+            }
+
             const float bakeClearance = 0.06f;
             MonsterNavigation navigation = MonsterNavigation.Bake(scene, Radius + bakeClearance, Height);
             if (navigation == null || !navigation.Graph.TryProject(preferredSpawn, 1f, 0.2f, out _, out Vector3 spawn))
@@ -79,7 +85,7 @@ namespace Tohannic.Core.Monster
             eye.SetParent(root.transform, false);
             eye.localPosition = Vector3.up * (Height - 0.15f);
             monster.Perception = root.AddComponent<MonsterPerception>();
-            monster.Perception.Initialize(eye, player, playerPoint);
+            monster.Perception.Initialize(eye, player, playerPoint, difficulty);
             monster.Memory = root.AddComponent<MonsterMemory>();
             monster.Memory.Initialize(navigation);
             monster.Combat = root.AddComponent<MonsterCombat>();

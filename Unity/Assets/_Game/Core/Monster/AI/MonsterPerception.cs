@@ -10,7 +10,7 @@ namespace Tohannic.Core.Monster
         private const float MinDirectionDistance = 0.00001f;
 
         [SerializeField]
-        private DifficultyProfile _difficulty = new();
+        private DifficultyProfile _difficulty;
 
         private RaycastHit[] _hits = new RaycastHit[8];
         private Transform _eye;
@@ -27,8 +27,14 @@ namespace Tohannic.Core.Monster
 
         public event Action<Observation> Observed;
 
-        internal void Initialize(Transform eye, Transform playerRoot, Transform playerPoint)
+        internal void Initialize(
+            Transform eye,
+            Transform playerRoot,
+            Transform playerPoint,
+            DifficultyProfile difficulty
+        )
         {
+            _difficulty = difficulty;
             _eye = eye;
             _playerRoot = playerRoot;
             _playerPoint = playerPoint;
