@@ -82,6 +82,26 @@ namespace Tohannic.Core.Monster
         [Min(0.1f)]
         private float _chaseSpeed = 1.85f;
 
+        [SerializeField]
+        [Min(0f)]
+        private float _impactThresholdMultiplier = 1f;
+
+        [SerializeField]
+        [Range(0.05f, 1f)]
+        private float _slowSpeedMultiplier = 0.55f;
+
+        [SerializeField]
+        [Min(0.01f)]
+        private float _slowDurationMultiplier = 1f;
+
+        [SerializeField]
+        [Min(0.01f)]
+        private float _stunDurationMultiplier = 1f;
+
+        [SerializeField]
+        [Min(0f)]
+        private float _recoveryDuration = 0.35f;
+
         public float VisionFov => _visionFov;
         public float InvestigateDistance => Mathf.Max(ChaseDistance, _investigateDistance);
         public float ChaseDistance => Mathf.Max(AttackDistance, _chaseDistance);
@@ -101,5 +121,10 @@ namespace Tohannic.Core.Monster
         public float InvestigateSpeed => _investigateSpeed;
         public float SearchSpeed => _searchSpeed;
         public float ChaseSpeed => _chaseSpeed;
+        public float ImpactThresholdMultiplier => _impactThresholdMultiplier;
+        public float SlowSpeedMultiplier => _slowSpeedMultiplier;
+        public float SlowDurationMultiplier => _slowDurationMultiplier;
+        public float StunDurationMultiplier => _stunDurationMultiplier;
+        public float RecoveryDuration => _recoveryDuration;
     }
 }

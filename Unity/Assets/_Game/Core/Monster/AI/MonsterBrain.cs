@@ -12,6 +12,9 @@ namespace Tohannic.Core.Monster
         Search,
         Chase,
         TargetLost,
+        HitReaction,
+        Stunned,
+        Recover,
     }
 
     [DisallowMultipleComponent]
@@ -19,6 +22,7 @@ namespace Tohannic.Core.Monster
     {
         private const float DecisionInterval = 0.15f;
         private const float AlertDuration = 0.35f;
+        private const float HitReactionDuration = 0.18f;
         private const float TargetLostDuration = 0.2f;
         private const float RetargetDistance = 0.6f;
         private const float BlockedRetryInterval = 0.75f;
@@ -42,8 +46,13 @@ namespace Tohannic.Core.Monster
         private Vector3? _chaseGoal;
         private double _lastSightAt;
         private double _retryChaseAt;
+        private MonsterState _interruptedState;
+        private double _interruptedEndsAt;
+        private float _stunDuration;
 
         public MonsterState State => _state;
+        internal bool InterruptsMovement =>
+            isActiveAndEnabled && _state is MonsterState.HitReaction or MonsterState.Stunned or MonsterState.Recover;
 
         private MonsterPerception Perception => _monster.Perception;
         private MonsterMemory Memory => _monster.Memory;
@@ -54,6 +63,21 @@ namespace Tohannic.Core.Monster
         {
             _monster = monster;
             _navigation = navigation;
+        }
+
+        internal void InterruptForImpact(float stunDuration)
+        {
+            if (!isActiveAndEnabled || InterruptsMovement)
+            {
+                return;
+            }
+
+            _interruptedState = _state;
+            _interruptedEndsAt = _stateEndsAt;
+            _stunDuration = stunDuration;
+            _monster.StopMoving();
+            _state = MonsterState.HitReaction;
+            _stateEndsAt = Time.timeAsDouble + HitReactionDuration;
         }
 
         private void OnEnable()
@@ -88,6 +112,12 @@ namespace Tohannic.Core.Monster
             }
 
             double now = Time.timeAsDouble;
+            if (InterruptsMovement)
+            {
+                UpdateImpactReaction(now);
+                return;
+            }
+
             if (now < _nextDecisionAt)
             {
                 return;
@@ -129,6 +159,87 @@ namespace Tohannic.Core.Monster
                     TargetLost(now);
                     break;
             }
+        }
+
+        private void UpdateImpactReaction(double now)
+        {
+            if (now < _stateEndsAt)
+            {
+                return;
+            }
+
+            switch (_state)
+            {
+                case MonsterState.HitReaction when _stunDuration > 0f:
+                    _state = MonsterState.Stunned;
+                    _stateEndsAt = now + _stunDuration;
+                    break;
+                case MonsterState.HitReaction:
+                case MonsterState.Stunned:
+                    _state = MonsterState.Recover;
+                    _stateEndsAt = now + Difficulty.RecoveryDuration;
+                    break;
+                case MonsterState.Recover:
+                    ResumeAfterImpact(now);
+                    break;
+            }
+        }
+
+        private void ResumeAfterImpact(double now)
+        {
+            if (
+                Perception.IsPlayerVisible
+                && Perception.CurrentVisualObservation is Observation sight
+                && sight.VisualBand is VisualBand.Chase or VisualBand.Attack
+            )
+            {
+                StartChase(now, sight);
+                return;
+            }
+
+            Track? priority = BestTrack();
+            if (
+                _interruptedState == MonsterState.Search
+                && FollowedTrack is Track searched
+                && priority is Track best
+                && best.Kind == searched.Kind
+                && best.LastSeenAt <= _trackTimestamp
+            )
+            {
+                if (now < _interruptedEndsAt)
+                {
+                    _state = MonsterState.Search;
+                    _stateEndsAt = _interruptedEndsAt;
+                    return;
+                }
+
+                Discard(searched);
+                priority = BestTrack();
+            }
+
+            if (
+                !Perception.IsPlayerVisible
+                && _interruptedState is MonsterState.Chase or MonsterState.TargetLost
+                && Memory.VisualTrack is Track visual
+                && _chaseGoal is Vector3 lastGoal
+            )
+            {
+                StartSearch(now, visual, lastGoal);
+                return;
+            }
+
+            if (priority is Track track)
+            {
+                if (Memory.TryEstimateDestination(track.Kind, out Vector3 destination))
+                {
+                    StartInvestigation(now, track, destination);
+                    return;
+                }
+
+                Discard(track);
+            }
+
+            ReturnToPatrol();
         }
 
         private void Patrol(double now)

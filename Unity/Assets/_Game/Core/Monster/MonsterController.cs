@@ -27,6 +27,7 @@ namespace Tohannic.Core.Monster
 
         private MonsterNavigation _navigation;
         private MonsterMovement _movement;
+        private MonsterItemReactions _itemReactions;
         private float? _moveSpeed;
 
         public MoveStatus Status { get; private set; }
@@ -81,6 +82,8 @@ namespace Tohannic.Core.Monster
             monster.Memory.Initialize(navigation);
             monster.Brain = root.AddComponent<MonsterBrain>();
             monster.Brain.Initialize(monster, navigation);
+            monster._itemReactions = root.AddComponent<MonsterItemReactions>();
+            monster._itemReactions.Initialize(monster);
             return monster;
         }
 
@@ -88,6 +91,11 @@ namespace Tohannic.Core.Monster
 
         internal bool SetDestination(Vector3 destination, float? speed)
         {
+            if (Brain && Brain.InterruptsMovement)
+            {
+                return false;
+            }
+
             if (!_navigation.TryFindPath(transform.position, destination))
             {
                 Status = MoveStatus.Unreachable;
@@ -108,7 +116,8 @@ namespace Tohannic.Core.Monster
         {
             if (Status == MoveStatus.Moving)
             {
-                Status = _movement.Follow(_navigation.Path, _moveSpeed ?? _speed, _turnSpeed, Time.deltaTime);
+                float effectiveSpeed = (_moveSpeed ?? _speed) * _itemReactions.SpeedMultiplier;
+                Status = _movement.Follow(_navigation.Path, effectiveSpeed, _turnSpeed, Time.deltaTime);
             }
         }
 
