@@ -103,7 +103,9 @@ namespace RoomGeneration.Architecture
                 }
 
                 GameObject piece = GameObject.CreatePrimitive(PrimitiveType.Cube);
-                Destroy(piece.GetComponent<BoxCollider>());
+                BoxCollider collider = piece.GetComponent<BoxCollider>();
+                collider.enabled = false;
+                Destroy(collider);
                 piece.name = "Door frame";
                 piece.transform.SetParent(transform, false);
                 piece.transform.SetLocalPositionAndRotation(

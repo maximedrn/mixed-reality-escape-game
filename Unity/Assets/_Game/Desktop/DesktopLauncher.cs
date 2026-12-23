@@ -1,8 +1,10 @@
 using System.IO;
 using RoomGeneration;
 using RoomGeneration.Items.Interactions;
+using Tohannic.Core.Monster;
 using Tohannic.Desktop.Player;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
 namespace Tohannic.Desktop
 {
@@ -13,6 +15,11 @@ namespace Tohannic.Desktop
             RoomGeometry room = RoomJsonSource.Load(Path.Combine(Application.streamingAssetsPath, "room.json"));
             EnvironmentGenerator.Generate(room);
             InteractionDemo.Create(room.Spawn + new Vector3(1.7f, 0f, 2.7f));
+
+            MonsterController monster = MonsterController.Create(
+                SceneManager.GetActiveScene(),
+                room.Spawn + Vector3.right
+            );
 
             GameObject player = new GameObject("Player");
             player.transform.position = room.Spawn + (Vector3.up * 0.05f);
@@ -32,6 +39,7 @@ namespace Tohannic.Desktop
             camera.nearClipPlane = 0.05f;
             camera.fieldOfView = 75f;
             cameraObject.AddComponent<AudioListener>();
+            cameraObject.AddComponent<DesktopMonsterCommand>().Initialize(monster);
             player.AddComponent<FPSController>();
             player.AddComponent<DesktopItemController>();
         }

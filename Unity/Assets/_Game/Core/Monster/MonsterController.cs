@@ -1,0 +1,130 @@
+using UnityEngine;
+using UnityEngine.SceneManagement;
+
+namespace Tohannic.Core.Monster
+{
+    public sealed class MonsterController : MonoBehaviour
+    {
+        public enum MoveStatus
+        {
+            Idle,
+            Moving,
+            Arrived,
+            Unreachable,
+            Blocked,
+        }
+
+        private const float Radius = 0.26f;
+        private const float Height = 1.65f;
+
+        [SerializeField]
+        [Min(0.1f)]
+        private float _speed = 2f;
+
+        [SerializeField]
+        [Min(0f)]
+        private float _turnSpeed = 360f;
+
+        private MonsterNavigation _navigation;
+        private MonsterMovement _movement;
+
+        public MoveStatus Status { get; private set; }
+
+        public static MonsterController Create(Scene scene, Vector3 preferredSpawn)
+        {
+            const float bakeClearance = 0.06f;
+            MonsterNavigation navigation = MonsterNavigation.Bake(scene, Radius + bakeClearance, Height);
+            if (navigation == null || !navigation.Graph.TryProject(preferredSpawn, 1f, 0.2f, out _, out Vector3 spawn))
+            {
+                Debug.LogWarning("Monster has no navigable spawn in this room.");
+                return null;
+            }
+
+            var root = new GameObject("Monster");
+            SceneManager.MoveGameObjectToScene(root, scene);
+            root.transform.position = spawn;
+            var body = root.AddComponent<CharacterController>();
+            body.radius = Radius;
+            body.height = Height;
+            body.center = new Vector3(0f, Height / 2f, 0f);
+            body.stepOffset = 0.1f;
+            body.skinWidth = 0.025f;
+
+            GameObject visual = GameObject.CreatePrimitive(PrimitiveType.Capsule);
+            visual.name = "Capsule";
+            Collider visualCollider = visual.GetComponent<Collider>();
+            visualCollider.enabled = false;
+            Destroy(visualCollider);
+            visual.transform.SetParent(root.transform, false);
+            visual.transform.localPosition = body.center;
+            visual.transform.localScale = new Vector3(2f * Radius, Height / 2f, 2f * Radius);
+
+            var monster = root.AddComponent<MonsterController>();
+            monster._movement = new MonsterMovement(body);
+            monster._navigation = navigation;
+            return monster;
+        }
+
+        public bool SetDestination(Vector3 destination)
+        {
+            if (!_navigation.TryFindPath(transform.position, destination))
+            {
+                Status = MoveStatus.Unreachable;
+                return false;
+            }
+
+            _movement.Begin();
+            Status = MoveStatus.Moving;
+            return true;
+        }
+
+        private void Update()
+        {
+            if (Status == MoveStatus.Moving)
+            {
+                Status = _movement.Follow(_navigation.Path, _speed, _turnSpeed, Time.deltaTime);
+            }
+        }
+
+        private void OnDrawGizmosSelected()
+        {
+            if (_navigation == null)
+            {
+                return;
+            }
+
+            var triangles = _navigation.Graph.Triangles;
+            Gizmos.color = new Color(0.1f, 0.8f, 1f, 0.4f);
+            foreach (var triangle in triangles)
+            {
+                DrawTriangle(triangle, 0.025f);
+            }
+
+            Gizmos.color = new Color(1f, 0.65f, 0.1f);
+            foreach (int index in _navigation.Corridor)
+            {
+                DrawTriangle(triangles[index], 0.045f);
+            }
+
+            Gizmos.color = Color.green;
+            var path = _navigation.Path;
+            Vector3 lift = Vector3.up * 0.07f;
+            for (int i = 0; i < path.Count; i++)
+            {
+                Gizmos.DrawSphere(path[i] + lift, 0.035f);
+                if (i > 0)
+                {
+                    Gizmos.DrawLine(path[i - 1] + lift, path[i] + lift);
+                }
+            }
+        }
+
+        private static void DrawTriangle(NavMeshGraph.Triangle triangle, float height)
+        {
+            Vector3 lift = Vector3.up * height;
+            Gizmos.DrawLine(triangle.A + lift, triangle.B + lift);
+            Gizmos.DrawLine(triangle.B + lift, triangle.C + lift);
+            Gizmos.DrawLine(triangle.C + lift, triangle.A + lift);
+        }
+    }
+}
