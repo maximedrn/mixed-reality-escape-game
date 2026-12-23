@@ -23,6 +23,8 @@ namespace Tohannic.Core.Monster
         public bool IsPlayerVisible { get; private set; }
         public Observation? CurrentVisualObservation { get; private set; }
 
+        internal DifficultyProfile Difficulty => _difficulty;
+
         public event Action<Observation> Observed;
 
         internal void Initialize(Transform eye, Transform playerRoot, Transform playerPoint)

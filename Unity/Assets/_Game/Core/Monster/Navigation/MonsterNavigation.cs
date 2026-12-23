@@ -14,6 +14,7 @@ namespace Tohannic.Core.Monster
         private const float HeightTolerance = 0.17f;
 
         private readonly List<int> _corridor = new();
+        private readonly List<int> _probeCorridor = new();
         private readonly List<NavMeshGraph.Portal> _portals = new();
         private readonly List<Vector3> _path = new();
 
@@ -85,6 +86,22 @@ namespace Tohannic.Core.Monster
                 instance.Remove();
                 Object.Destroy(data);
             }
+        }
+
+        public bool TryProjectReachable(Vector3 start, Vector3 candidate, out Vector3 destination)
+        {
+            destination = default;
+            if (
+                !Graph.TryProject(start, StartTolerance, HeightTolerance, out int from, out _)
+                || !Graph.TryProject(candidate, GoalTolerance, HeightTolerance, out int to, out Vector3 projected)
+                || !AStar.TryFind(Graph, from, to, _probeCorridor)
+            )
+            {
+                return false;
+            }
+
+            destination = projected;
+            return true;
         }
 
         public bool TryFindPath(Vector3 start, Vector3 goal)

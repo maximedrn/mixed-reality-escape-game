@@ -38,6 +38,22 @@ namespace Tohannic.Core.Monster
         [Min(0f)]
         private float _hearingThreshold = 0.75f;
 
+        [SerializeField]
+        [Min(0f)]
+        private float _visualMemoryDuration = 5f;
+
+        [SerializeField]
+        [Min(0f)]
+        private float _noiseMemoryDuration = 3f;
+
+        [SerializeField]
+        [Min(0.01f)]
+        private float _investigateDistanceEstimate = 3f;
+
+        [SerializeField]
+        [Min(0f)]
+        private float _searchRadius = 2f;
+
         public float VisionFov => _visionFov;
         public float InvestigateDistance => Mathf.Max(ChaseDistance, _investigateDistance);
         public float ChaseDistance => Mathf.Max(AttackDistance, _chaseDistance);
@@ -46,5 +62,9 @@ namespace Tohannic.Core.Monster
         public float VisionLoseDelay => _visionLoseDelay;
         public float HearingRange => _hearingRange;
         public float HearingThreshold => _hearingThreshold;
+        public float VisualMemoryDuration => _visualMemoryDuration;
+        public float NoiseMemoryDuration => _noiseMemoryDuration;
+        public float InvestigateDistanceEstimate => _investigateDistanceEstimate;
+        public float SearchRadius => _searchRadius;
     }
 }

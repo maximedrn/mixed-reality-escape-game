@@ -30,6 +30,7 @@ namespace Tohannic.Core.Monster
 
         public MoveStatus Status { get; private set; }
         public MonsterPerception Perception { get; private set; }
+        public MonsterMemory Memory { get; private set; }
 
         public static MonsterController Create(
             Scene scene,
@@ -74,6 +75,8 @@ namespace Tohannic.Core.Monster
             eye.localPosition = Vector3.up * (Height - 0.15f);
             monster.Perception = root.AddComponent<MonsterPerception>();
             monster.Perception.Initialize(eye, player, playerPoint);
+            monster.Memory = root.AddComponent<MonsterMemory>();
+            monster.Memory.Initialize(navigation);
             return monster;
         }
 
