@@ -34,6 +34,12 @@ namespace Tohannic.Core.Monster
             _playerPoint = playerPoint;
         }
 
+        internal bool HasConfirmedAttackSight() =>
+            IsPlayerVisible
+            && CurrentVisualObservation?.VisualBand == VisualBand.Attack
+            && TrySeePlayer(out _, out VisualBand currentBand)
+            && currentBand == VisualBand.Attack;
+
         private void OnEnable() => GameEvents.Noise += Hear;
 
         private void OnDisable()

@@ -34,12 +34,14 @@ namespace Tohannic.Core.Monster
         public MonsterPerception Perception { get; private set; }
         public MonsterMemory Memory { get; private set; }
         public MonsterBrain Brain { get; private set; }
+        public MonsterCombat Combat { get; private set; }
 
         public static MonsterController Create(
             Scene scene,
             Vector3 preferredSpawn,
             Transform player,
-            Transform playerPoint
+            Transform playerPoint,
+            Collider playerBody
         )
         {
             const float bakeClearance = 0.06f;
@@ -80,6 +82,8 @@ namespace Tohannic.Core.Monster
             monster.Perception.Initialize(eye, player, playerPoint);
             monster.Memory = root.AddComponent<MonsterMemory>();
             monster.Memory.Initialize(navigation);
+            monster.Combat = root.AddComponent<MonsterCombat>();
+            monster.Combat.Initialize(monster.Perception, body, player, playerBody);
             monster.Brain = root.AddComponent<MonsterBrain>();
             monster.Brain.Initialize(monster, navigation);
             monster._itemReactions = root.AddComponent<MonsterItemReactions>();

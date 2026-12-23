@@ -102,6 +102,22 @@ namespace Tohannic.Core.Monster
         [Min(0f)]
         private float _recoveryDuration = 0.35f;
 
+        [SerializeField]
+        [Min(0.01f)]
+        private float _attackRange = 0.85f;
+
+        [SerializeField]
+        [Min(0f)]
+        private float _attackCooldown = 1.2f;
+
+        [SerializeField]
+        [Min(0.01f)]
+        private float _attackDuration = 0.65f;
+
+        [SerializeField]
+        [Min(0f)]
+        private float _attackImpactTime = 0.28f;
+
         public float VisionFov => _visionFov;
         public float InvestigateDistance => Mathf.Max(ChaseDistance, _investigateDistance);
         public float ChaseDistance => Mathf.Max(AttackDistance, _chaseDistance);
@@ -126,5 +142,9 @@ namespace Tohannic.Core.Monster
         public float SlowDurationMultiplier => _slowDurationMultiplier;
         public float StunDurationMultiplier => _stunDurationMultiplier;
         public float RecoveryDuration => _recoveryDuration;
+        public float AttackRange => _attackRange;
+        public float AttackCooldown => _attackCooldown;
+        public float AttackDuration => _attackDuration;
+        public float AttackImpactTime => Mathf.Min(_attackImpactTime, _attackDuration);
     }
 }

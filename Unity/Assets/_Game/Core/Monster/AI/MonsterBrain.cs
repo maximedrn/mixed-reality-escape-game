@@ -15,6 +15,7 @@ namespace Tohannic.Core.Monster
         HitReaction,
         Stunned,
         Recover,
+        Attack,
     }
 
     [DisallowMultipleComponent]
@@ -49,10 +50,14 @@ namespace Tohannic.Core.Monster
         private MonsterState _interruptedState;
         private double _interruptedEndsAt;
         private float _stunDuration;
+        private double _attackImpactAt;
 
         public MonsterState State => _state;
-        internal bool InterruptsMovement =>
-            isActiveAndEnabled && _state is MonsterState.HitReaction or MonsterState.Stunned or MonsterState.Recover;
+        internal bool InterruptsMovement => isActiveAndEnabled && (_state == MonsterState.Attack || IsReactingToImpact);
+
+        private bool IsReactingToImpact =>
+            _state is MonsterState.HitReaction or MonsterState.Stunned or MonsterState.Recover;
+        private MonsterCombat Combat => _monster.Combat;
 
         private MonsterPerception Perception => _monster.Perception;
         private MonsterMemory Memory => _monster.Memory;
@@ -67,9 +72,18 @@ namespace Tohannic.Core.Monster
 
         internal void InterruptForImpact(float stunDuration)
         {
-            if (!isActiveAndEnabled || InterruptsMovement)
+            if (
+                !isActiveAndEnabled
+                || IsReactingToImpact
+                || (Combat.HasCapturedPlayer && _state != MonsterState.Attack)
+            )
             {
                 return;
+            }
+
+            if (_state == MonsterState.Attack)
+            {
+                Combat.CancelAttack();
             }
 
             _interruptedState = _state;
@@ -95,6 +109,7 @@ namespace Tohannic.Core.Monster
         {
             if (_monster)
             {
+                Combat.CancelAttack();
                 _monster.StopMoving();
             }
         }
@@ -112,13 +127,19 @@ namespace Tohannic.Core.Monster
             }
 
             double now = Time.timeAsDouble;
-            if (InterruptsMovement)
+            if (_state == MonsterState.Attack)
+            {
+                UpdateAttack(now);
+                return;
+            }
+
+            if (IsReactingToImpact)
             {
                 UpdateImpactReaction(now);
                 return;
             }
 
-            if (now < _nextDecisionAt)
+            if (Combat.HasCapturedPlayer || now < _nextDecisionAt)
             {
                 return;
             }
@@ -187,6 +208,12 @@ namespace Tohannic.Core.Monster
 
         private void ResumeAfterImpact(double now)
         {
+            if (Combat.HasCapturedPlayer)
+            {
+                ReturnToPatrol();
+                return;
+            }
+
             if (
                 Perception.IsPlayerVisible
                 && Perception.CurrentVisualObservation is Observation sight
@@ -219,7 +246,7 @@ namespace Tohannic.Core.Monster
 
             if (
                 !Perception.IsPlayerVisible
-                && _interruptedState is MonsterState.Chase or MonsterState.TargetLost
+                && _interruptedState is MonsterState.Chase or MonsterState.TargetLost or MonsterState.Attack
                 && Memory.VisualTrack is Track visual
                 && _chaseGoal is Vector3 lastGoal
             )
@@ -460,6 +487,15 @@ namespace Tohannic.Core.Monster
                 return;
             }
 
+            if (Combat.TryBeginAttack(now))
+            {
+                _monster.StopMoving();
+                _state = MonsterState.Attack;
+                _stateEndsAt = now + Difficulty.AttackDuration;
+                _attackImpactAt = now + Difficulty.AttackImpactTime;
+                return;
+            }
+
             if (!Memory.TryEstimateDestination(StimulusKind.Vision, out Vector3 destination))
             {
                 return;
@@ -475,6 +511,33 @@ namespace Tohannic.Core.Monster
                 _chaseGoal = destination;
                 _retryChaseAt = now + BlockedRetryInterval;
                 _monster.SetDestination(destination, Difficulty.ChaseSpeed);
+            }
+        }
+
+        private void UpdateAttack(double now)
+        {
+            if (Combat.HasPendingImpact && now >= _attackImpactAt)
+            {
+                Combat.ApplyAttackImpact();
+            }
+
+            if (_state != MonsterState.Attack || now < _stateEndsAt)
+            {
+                return;
+            }
+
+            if (Combat.HasCapturedPlayer)
+            {
+                ReturnToPatrol();
+            }
+            else if (Perception.IsPlayerVisible && Perception.CurrentVisualObservation is Observation sight)
+            {
+                StartChase(now, sight);
+            }
+            else
+            {
+                _state = MonsterState.TargetLost;
+                _stateEndsAt = now + TargetLostDuration;
             }
         }
 

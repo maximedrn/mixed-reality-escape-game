@@ -41,7 +41,8 @@ namespace Tohannic.Desktop
                 SceneManager.GetActiveScene(),
                 room.Spawn + Vector3.right,
                 player.transform,
-                cameraObject.transform
+                cameraObject.transform,
+                controller
             );
             cameraObject.AddComponent<DesktopMonsterCommand>().Initialize(monster);
         }
