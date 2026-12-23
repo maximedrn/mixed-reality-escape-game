@@ -36,6 +36,7 @@ namespace RoomGeneration.Items.Interactions
         private bool _allowWhileHeld = true;
 
         private bool _referenceCaptured;
+        private DetachablePart _detachment;
 
         public InteractionPrimitive Primitive => _primitive;
         public Transform Target => _target;
@@ -48,6 +49,11 @@ namespace RoomGeneration.Items.Interactions
                     return _pivot;
                 }
 
+                if (_detachment != null)
+                {
+                    return _detachment.OriginalParent;
+                }
+
                 return _target ? _target.parent : null;
             }
         }
@@ -55,15 +61,34 @@ namespace RoomGeneration.Items.Interactions
         public Vector2 Limits => _limits;
         public float FreeRadius => _freeRadius;
         public bool AllowWhileHeld => _allowWhileHeld;
-        public ItemInstance Item => GetComponentInParent<ItemInstance>();
+        public ItemInstance Item => _detachment != null ? _detachment.Item : GetComponentInParent<ItemInstance>();
         public ItemManipulator Manipulator { get; internal set; }
         public float Value { get; internal set; }
+        internal DetachablePart Detachment => _detachment;
         internal Pose ReferencePose { get; private set; }
+        internal bool IsAvailable
+        {
+            get
+            {
+                if (!isActiveAndEnabled || !IsConfigured)
+                {
+                    return false;
+                }
+
+                ItemInstance item = Item;
+                return _detachment?.IsDetached == true || (item && item.isActiveAndEnabled && !item.IsBroken);
+            }
+        }
 
         public bool IsConfigured
         {
             get
             {
+                if (_detachment != null)
+                {
+                    return _target;
+                }
+
                 ItemInstance item = Item;
                 if (!item)
                 {
@@ -119,9 +144,10 @@ namespace RoomGeneration.Items.Interactions
         {
             if (Manipulator)
             {
-                Manipulator.End();
+                Manipulator.End(allowReattachment: false);
             }
 
+            InteractionGlow.Forget(this);
             _primitive = primitive;
             _target = target;
             _pivot = pivot;
@@ -130,12 +156,27 @@ namespace RoomGeneration.Items.Interactions
             _freeRadius = freeRadius;
             _allowWhileHeld = allowWhileHeld;
             _referenceCaptured = false;
+            _detachment = null;
             Value = 0f;
+            if (isActiveAndEnabled)
+            {
+                InteractionGlow.Register(this);
+            }
+        }
+
+        internal void EnableDetachment(
+            ItemInstance item,
+            BoxCollider collider,
+            DetachmentSettings settings,
+            ItemPhysicsSettings physics
+        )
+        {
+            _detachment = new DetachablePart(item, collider, settings, physics);
         }
 
         internal void CaptureReferencePose()
         {
-            if (_referenceCaptured || _primitive == InteractionPrimitive.Press)
+            if (_referenceCaptured || _primitive == InteractionPrimitive.Press || _detachment != null)
             {
                 return;
             }
@@ -148,12 +189,17 @@ namespace RoomGeneration.Items.Interactions
             _referenceCaptured = true;
         }
 
+        private void OnEnable() => InteractionGlow.Register(this);
+
         private void OnDisable()
         {
+            InteractionGlow.Forget(this);
             if (Manipulator)
             {
-                Manipulator.End();
+                Manipulator.End(allowReattachment: false);
             }
         }
+
+        private void OnDestroy() => _detachment?.DestroyBody();
     }
 }

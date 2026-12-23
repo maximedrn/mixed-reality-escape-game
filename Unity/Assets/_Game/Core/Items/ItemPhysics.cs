@@ -33,7 +33,7 @@ namespace RoomGeneration.Items
 
         private void OnCollisionEnter(Collision collision)
         {
-            if (_item.IsBroken || collision.contactCount == 0)
+            if (!isActiveAndEnabled || _item.IsBroken || collision.contactCount == 0)
             {
                 return;
             }
@@ -47,7 +47,7 @@ namespace RoomGeneration.Items
 
             ContactPoint contact = collision.GetContact(0);
             ItemPhysics other = otherBody ? otherBody.GetComponent<ItemPhysics>() : null;
-            if (other && !other._item.IsBroken)
+            if (other && other.isActiveAndEnabled && !other._item.IsBroken)
             {
                 ProcessItemCollision(other, contact);
                 return;

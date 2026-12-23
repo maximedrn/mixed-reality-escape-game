@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using RoomGeneration.Architecture.Furniture;
 using RoomGeneration.Architecture.Structure;
+using RoomGeneration.Materials;
 using RoomGeneration.Objects;
 using UnityEngine;
 

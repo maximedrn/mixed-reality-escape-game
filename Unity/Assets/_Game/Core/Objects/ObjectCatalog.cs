@@ -119,6 +119,36 @@ namespace RoomGeneration.Objects
             {
                 throw new JsonSerializationException($"Object '{definition.Id}' has invalid placement settings.");
             }
+
+            if (definition.Item?.FreeParts is not { } parts)
+            {
+                return;
+            }
+
+            foreach (var part in parts)
+            {
+                if (string.IsNullOrWhiteSpace(part?.Target))
+                {
+                    throw new JsonSerializationException(
+                        $"Object '{definition.Id}' requires a path for each free part."
+                    );
+                }
+
+                if (
+                    part.Detachment is { } detachment
+                    && (
+                        !float.IsFinite(detachment.SnapDistance)
+                        || detachment.SnapDistance < 0f
+                        || !float.IsFinite(detachment.SnapAngle)
+                        || detachment.SnapAngle is < 0f or > 180f
+                        || !float.IsFinite(detachment.Mass)
+                        || detachment.Mass <= 0f
+                    )
+                )
+                {
+                    throw new JsonSerializationException($"Object '{definition.Id}' has invalid detachment settings.");
+                }
+            }
         }
 
         internal sealed class DecorationSettings

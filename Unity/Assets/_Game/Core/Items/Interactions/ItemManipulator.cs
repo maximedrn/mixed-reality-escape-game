@@ -20,8 +20,7 @@ namespace RoomGeneration.Items.Interactions
                 || IsInteracting
                 || _grabber.HeldItem
                 || !point
-                || !point.isActiveAndEnabled
-                || !point.IsConfigured
+                || !point.IsAvailable
                 || point.Manipulator
             )
             {
@@ -29,7 +28,7 @@ namespace RoomGeneration.Items.Interactions
             }
 
             ItemInstance item = point.Item;
-            if (!item.isActiveAndEnabled || item.IsBroken || (item.IsHeld && !point.AllowWhileHeld))
+            if (item && item.IsHeld && !point.AllowWhileHeld)
             {
                 return false;
             }
@@ -37,11 +36,12 @@ namespace RoomGeneration.Items.Interactions
             point.CaptureReferencePose();
             point.Manipulator = this;
             ActivePoint = point;
+            point.Detachment?.Begin();
             if (point.Primitive == InteractionPrimitive.Press)
             {
                 item.NotifyActivation(point);
             }
-            else
+            else if (item)
             {
                 item.NotifyManipulationStarted(point);
             }
@@ -73,8 +73,21 @@ namespace RoomGeneration.Items.Interactions
                 return;
             }
 
-            target.SetPositionAndRotation(position, rotation);
-            point.Item.NotifyManipulated(point);
+            DetachablePart part = point.Detachment;
+            if (part != null)
+            {
+                part.SetPose(part.LimitPosition(position), rotation);
+            }
+            else
+            {
+                target.SetPositionAndRotation(position, rotation);
+            }
+
+            ItemInstance item = point.Item;
+            if (item)
+            {
+                item.NotifyManipulated(point);
+            }
         }
 
         public void Rotate(float angleDelta)
@@ -121,7 +134,7 @@ namespace RoomGeneration.Items.Interactions
             return true;
         }
 
-        public void End()
+        public void End(bool allowReattachment = true)
         {
             InteractionPoint point = ActivePoint;
             ActivePoint = null;
@@ -131,12 +144,13 @@ namespace RoomGeneration.Items.Interactions
             }
 
             point.Manipulator = null;
+            point.Detachment?.End(allowReattachment);
             if (point.Primitive != InteractionPrimitive.Press && point.Item)
             {
                 point.Item.NotifyManipulationEnded(point);
             }
         }
 
-        private void OnDisable() => End();
+        private void OnDisable() => End(allowReattachment: false);
     }
 }

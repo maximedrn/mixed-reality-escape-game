@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using RoomGeneration.Objects;
 using UnityEngine;
 
@@ -15,20 +16,41 @@ namespace RoomGeneration.Items.Interactions
             var station = new GameObject("Interaction Demo");
             station.transform.position = position;
             Transform root = station.transform;
-            Cube(root, "Support", new Vector3(0f, 0.5f, 0f), new Vector3(2.4f, 1f, 0.65f), _baseColor);
+            Cube(root, "Support", new Vector3(-0.3f, 0.5f, 0f), new Vector3(3f, 1f, 0.65f), _baseColor);
 
-            CreateFree(root);
+            ObjectCatalog catalog = ObjectCatalog.Load();
+            CreatePotion(root, catalog);
+            CreateFree(root, catalog.Physics);
             CreateRotate(root);
             CreateSlide(root);
             CreatePress(root);
 
+            Label(root, "POTION", -1.5f);
             Label(root, "FREE", -0.9f);
             Label(root, "ROTATE", -0.3f);
             Label(root, "SLIDE", 0.3f);
             Label(root, "PRESS", 0.9f);
         }
 
-        private static void CreateFree(Transform station)
+        private static void CreatePotion(Transform station, ObjectCatalog catalog)
+        {
+            ObjectDefinition definition = catalog.Definitions.FirstOrDefault(entry => entry.Id == "potion_4");
+            if (definition == null)
+            {
+                return;
+            }
+
+            var (model, bounds) = catalog.FindModel(definition.Models[0]);
+            if (model)
+            {
+                var potion = new GameObject("Demo potion");
+                potion.transform.SetParent(station, false);
+                potion.transform.localPosition = new Vector3(-1.5f, 1f + bounds.extents.y, -0.05f);
+                ObjectSpawner.Spawn(model, bounds, definition, potion, catalog.Physics);
+            }
+        }
+
+        private static void CreateFree(Transform station, ItemPhysicsSettings physics)
         {
             ItemInstance item = CreateItem(station, "Free (portable)", -0.9f, 1.12f, portable: true);
             Transform body = item.transform;
@@ -44,7 +66,7 @@ namespace RoomGeneration.Items.Interactions
             piece
                 .gameObject.AddComponent<InteractionPoint>()
                 .Initialize(InteractionPrimitive.Free, piece, freeRadius: 0.35f);
-            item.gameObject.AddComponent<ItemPhysics>().Initialize(item, ObjectCatalog.Load().Physics);
+            item.gameObject.AddComponent<ItemPhysics>().Initialize(item, physics);
         }
 
         private static void CreateRotate(Transform station)

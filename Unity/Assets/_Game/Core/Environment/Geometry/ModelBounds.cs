@@ -5,16 +5,27 @@ namespace RoomGeneration
 {
     internal static class ModelBounds
     {
-        public static Bounds Measure(Transform root)
+        public static Bounds Measure(Transform root, System.Predicate<Renderer> exclude = null)
         {
             Matrix4x4 toVisual =
                 Matrix4x4.TRS(Vector3.zero, root.localRotation, root.localScale) * root.worldToLocalMatrix;
+            return Measure(root, toVisual, exclude);
+        }
+
+        public static Bounds MeasureLocal(Transform root) => Measure(root, root.worldToLocalMatrix, null);
+
+        private static Bounds Measure(Transform root, Matrix4x4 toVisual, System.Predicate<Renderer> exclude)
+        {
             Vector3 min = Vector3.positiveInfinity;
             Vector3 max = Vector3.negativeInfinity;
             var vertices = new List<Vector3>();
             foreach (Renderer renderer in root.GetComponentsInChildren<Renderer>())
             {
-                if (!renderer.enabled || renderer is not (MeshRenderer or SkinnedMeshRenderer))
+                if (
+                    !renderer.enabled
+                    || renderer is not (MeshRenderer or SkinnedMeshRenderer)
+                    || exclude?.Invoke(renderer) == true
+                )
                 {
                     continue;
                 }

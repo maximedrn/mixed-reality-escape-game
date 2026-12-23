@@ -1,6 +1,6 @@
 using UnityEngine;
 
-namespace RoomGeneration
+namespace RoomGeneration.Materials
 {
     internal sealed class EnvironmentMaterials
     {

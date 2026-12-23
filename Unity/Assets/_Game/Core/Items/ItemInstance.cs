@@ -100,7 +100,7 @@ namespace RoomGeneration.Items
             {
                 if (point.Item == this && point.Manipulator)
                 {
-                    point.Manipulator.End();
+                    point.Manipulator.End(allowReattachment: false);
                 }
             }
         }

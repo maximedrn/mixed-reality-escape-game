@@ -186,7 +186,17 @@
       "item": {
         "capabilities": ["Grabbable", "Breakable"],
         "mass": 0.25,
-        "breakThreshold": 3.0
+        "breakThreshold": 3.0,
+        "freeParts": [
+          {
+            "target": "Cork",
+            "detachment": {
+              "snapDistance": 0.1,
+              "snapAngle": 20,
+              "mass": 0.02
+            }
+          }
+        ]
       }
     },
     {

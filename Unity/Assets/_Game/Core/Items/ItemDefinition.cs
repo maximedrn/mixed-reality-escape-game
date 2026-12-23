@@ -1,4 +1,5 @@
 using Newtonsoft.Json;
+using RoomGeneration.Items.Interactions;
 
 namespace RoomGeneration.Items
 {
@@ -12,12 +13,14 @@ namespace RoomGeneration.Items
 
         public float? Mass { get; }
         public float? BreakThreshold { get; }
+        internal FreePartDefinition[] FreeParts { get; }
 
         [JsonConstructor]
         internal ItemDefinition(
             [JsonProperty("capabilities")] ItemCapabilities[] capabilities,
             float? mass,
-            float? breakThreshold
+            float? breakThreshold,
+            [JsonProperty("freeParts")] FreePartDefinition[] freeParts = null
         )
         {
             foreach (ItemCapabilities capability in capabilities ?? System.Array.Empty<ItemCapabilities>())
@@ -50,6 +53,7 @@ namespace RoomGeneration.Items
 
             Mass = mass;
             BreakThreshold = breakThreshold;
+            FreeParts = freeParts;
         }
     }
 }

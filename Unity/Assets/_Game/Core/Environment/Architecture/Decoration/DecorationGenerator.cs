@@ -259,10 +259,7 @@ namespace RoomGeneration.Architecture.Decoration
             var item = new GameObject(model.Source.name);
             item.transform.SetParent(parent, false);
             item.transform.SetLocalPositionAndRotation(pose.position, pose.rotation);
-            item.AddComponent<BoxCollider>().size = model.Bounds.size;
-
-            Transform visual = ObjectSpawner.Spawn(model.Source, model.Definition, item.transform, item, physics);
-            visual.localPosition = -model.Bounds.center;
+            ObjectSpawner.Spawn(model.Source, model.Bounds, model.Definition, item, physics);
 
             if (model.Definition.Placement.WarmLight)
             {

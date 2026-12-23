@@ -110,6 +110,11 @@ namespace RoomGeneration.Items.Interactions
         {
             foreach (Collider itemCollider in item.GetComponentsInChildren<Collider>())
             {
+                if (itemCollider.TryGetComponent(out InteractionPoint point) && point.Detachment != null)
+                {
+                    continue;
+                }
+
                 foreach (Collider ownerCollider in _ownerColliders)
                 {
                     if (
