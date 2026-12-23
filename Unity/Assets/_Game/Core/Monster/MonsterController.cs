@@ -29,8 +29,14 @@ namespace Tohannic.Core.Monster
         private MonsterMovement _movement;
 
         public MoveStatus Status { get; private set; }
+        public MonsterPerception Perception { get; private set; }
 
-        public static MonsterController Create(Scene scene, Vector3 preferredSpawn)
+        public static MonsterController Create(
+            Scene scene,
+            Vector3 preferredSpawn,
+            Transform player,
+            Transform playerPoint
+        )
         {
             const float bakeClearance = 0.06f;
             MonsterNavigation navigation = MonsterNavigation.Bake(scene, Radius + bakeClearance, Height);
@@ -62,6 +68,12 @@ namespace Tohannic.Core.Monster
             var monster = root.AddComponent<MonsterController>();
             monster._movement = new MonsterMovement(body);
             monster._navigation = navigation;
+
+            var eye = new GameObject("Monster Eye").transform;
+            eye.SetParent(root.transform, false);
+            eye.localPosition = Vector3.up * (Height - 0.15f);
+            monster.Perception = root.AddComponent<MonsterPerception>();
+            monster.Perception.Initialize(eye, player, playerPoint);
             return monster;
         }
 
