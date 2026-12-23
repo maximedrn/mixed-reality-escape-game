@@ -110,7 +110,7 @@ namespace Tohannic.Desktop.Player
                 }
 
                 _fps.SetManipulationMode(enteringManipulation);
-                InteractionGlow.SetVisible(enteringManipulation);
+                InteractionGlow.SetPointsVisible(enteringManipulation);
                 return;
             }
 
@@ -396,7 +396,7 @@ namespace Tohannic.Desktop.Player
                 _fps.SetManipulationMode(false);
             }
 
-            InteractionGlow.SetVisible(false);
+            InteractionGlow.SetPointsVisible(false);
         }
     }
 }

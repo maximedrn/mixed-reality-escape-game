@@ -37,6 +37,7 @@ namespace RoomGeneration.Items.Interactions
 
         private bool _referenceCaptured;
         private DetachablePart _detachment;
+        private ItemInstance _glowItem;
 
         public InteractionPrimitive Primitive => _primitive;
         public Transform Target => _target;
@@ -65,6 +66,7 @@ namespace RoomGeneration.Items.Interactions
         public ItemManipulator Manipulator { get; internal set; }
         public float Value { get; internal set; }
         internal DetachablePart Detachment => _detachment;
+        internal ItemInstance ContainingItem => GetComponentInParent<ItemInstance>(true);
         internal Pose ReferencePose { get; private set; }
         internal bool IsAvailable
         {
@@ -147,7 +149,6 @@ namespace RoomGeneration.Items.Interactions
                 Manipulator.End(allowReattachment: false);
             }
 
-            InteractionGlow.Forget(this);
             _primitive = primitive;
             _target = target;
             _pivot = pivot;
@@ -158,10 +159,7 @@ namespace RoomGeneration.Items.Interactions
             _referenceCaptured = false;
             _detachment = null;
             Value = 0f;
-            if (isActiveAndEnabled)
-            {
-                InteractionGlow.Register(this);
-            }
+            RefreshGlow();
         }
 
         internal void EnableDetachment(
@@ -189,15 +187,30 @@ namespace RoomGeneration.Items.Interactions
             _referenceCaptured = true;
         }
 
-        private void OnEnable() => InteractionGlow.Register(this);
+        private void OnEnable() => RefreshGlow();
+
+        private void OnTransformParentChanged() => RefreshGlow();
 
         private void OnDisable()
         {
-            InteractionGlow.Forget(this);
             if (Manipulator)
             {
                 Manipulator.End(allowReattachment: false);
             }
+
+            RefreshGlow();
+        }
+
+        private void RefreshGlow()
+        {
+            ItemInstance item = ContainingItem;
+            if (_glowItem != item)
+            {
+                InteractionGlow.Refresh(_glowItem);
+                _glowItem = item;
+            }
+
+            InteractionGlow.Refresh(item);
         }
 
         private void OnDestroy() => _detachment?.DestroyBody();

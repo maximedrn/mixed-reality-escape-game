@@ -19,7 +19,7 @@ namespace RoomGeneration.Items
                 GetComponentsInChildren(_points);
                 foreach (InteractionPoint point in _points)
                 {
-                    if (point.isActiveAndEnabled && point.Item == this && point.IsConfigured)
+                    if (point.ContainingItem == this && point.IsAvailable)
                     {
                         capabilities |=
                             point.Primitive == InteractionPrimitive.Press
@@ -55,6 +55,7 @@ namespace RoomGeneration.Items
         internal void SetHolder(ItemGrabber holder)
         {
             Holder = holder;
+            InteractionGlow.RefreshAll();
             if (Holder)
             {
                 OnGrab?.Invoke(this);
@@ -76,6 +77,7 @@ namespace RoomGeneration.Items
             }
 
             IsBroken = true;
+            InteractionGlow.Refresh(this);
             EndInteractions();
             if (Holder)
             {
@@ -85,8 +87,13 @@ namespace RoomGeneration.Items
             OnBreak?.Invoke(this);
         }
 
+        private void OnEnable() => InteractionGlow.Register(this);
+
+        private void Start() => InteractionGlow.Refresh(this);
+
         private void OnDisable()
         {
+            InteractionGlow.Forget(this);
             EndInteractions();
             if (Holder)
             {

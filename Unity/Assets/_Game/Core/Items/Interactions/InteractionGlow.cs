@@ -1,132 +1,138 @@
 using System.Collections.Generic;
 using RoomGeneration.Materials;
 using UnityEngine;
-using UnityEngine.Rendering;
 
 namespace RoomGeneration.Items.Interactions
 {
     public static class InteractionGlow
     {
-        private static readonly Dictionary<
-            InteractionPoint,
-            List<(MeshRenderer Renderer, Material[] Original)>
-        > _points = new();
-        private static bool _visible;
+        private static readonly Dictionary<ItemInstance, List<MeshRenderer>> _items = new();
+        private static readonly List<MeshRenderer> _renderers = new();
+        private static readonly List<InteractionPoint> _points = new();
+        private static bool _pointsVisible;
+
+        internal static Dictionary<MeshRenderer, (Material Material, int SubMeshes, bool Local)> Renderers { get; } =
+            new();
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         private static void Reset()
         {
-            SetVisible(false);
+            _items.Clear();
+            _renderers.Clear();
             _points.Clear();
+            Renderers.Clear();
+            _pointsVisible = false;
         }
 
-        public static void SetVisible(bool visible)
+        public static void SetPointsVisible(bool visible)
         {
-            _visible = visible;
-            foreach (var (point, meshes) in _points)
+            if (_pointsVisible != visible)
             {
-                if (visible)
-                {
-                    Show(point, meshes);
-                }
-                else
-                {
-                    Hide(meshes);
-                }
+                _pointsVisible = visible;
+                RefreshAll();
             }
         }
 
-        internal static void Register(InteractionPoint point)
+        internal static void Register(ItemInstance item)
         {
-            if (!_points.TryGetValue(point, out var meshes))
-            {
-                meshes = new();
-                _points.Add(point, meshes);
-            }
+            _items.Add(item, new List<MeshRenderer>());
+            Refresh(item);
+        }
 
-            if (_visible)
+        internal static void Forget(ItemInstance item)
+        {
+            if (_items.Remove(item, out var glows))
             {
-                Show(point, meshes);
+                Clear(glows);
             }
         }
 
-        internal static void Forget(InteractionPoint point)
+        internal static void RefreshAll()
         {
-            if (_points.Remove(point, out var meshes))
+            foreach (ItemInstance item in _items.Keys)
             {
-                Hide(meshes);
+                Refresh(item);
             }
         }
 
-        private static void Show(InteractionPoint point, List<(MeshRenderer Renderer, Material[] Original)> meshes)
+        internal static void Refresh(ItemInstance item)
         {
-            if (!point.IsAvailable || meshes.Count > 0)
+            if (!item || !_items.TryGetValue(item, out var glows))
             {
                 return;
             }
 
-            Material material = InteractionMaterials.Glow;
-            Transform target = point.Target ? point.Target : point.transform;
-            foreach (MeshRenderer source in target.GetComponentsInChildren<MeshRenderer>(true))
+            Clear(glows);
+            Material global =
+                item.isActiveAndEnabled && !item.IsBroken ? InteractionMaterials.GlowFor(item.Capabilities) : null;
+            if (!global)
+            {
+                return;
+            }
+
+            item.GetComponentsInChildren(true, _renderers);
+            item.GetComponentsInChildren(true, _points);
+            foreach (MeshRenderer source in _renderers)
             {
                 if (
-                    !source.TryGetComponent(out MeshFilter filter)
+                    source.GetComponentInParent<ItemInstance>(true) != item
+                    || !source.TryGetComponent(out MeshFilter filter)
                     || !filter.sharedMesh
-                    || source.sharedMaterial == material
+                    || filter.sharedMesh.subMeshCount == 0
                 )
                 {
                     continue;
                 }
 
-                Mesh mesh = filter.sharedMesh;
-                if (mesh.subMeshCount == 1)
+                var (material, local) = GetMaterial(item, source.transform, global);
+                if (material)
                 {
-                    Material[] materials = source.sharedMaterials;
-                    var highlighted = new Material[materials.Length + 1];
-                    materials.CopyTo(highlighted, 0);
-                    highlighted[^1] = material;
-                    source.sharedMaterials = highlighted;
-                    meshes.Add((source, materials));
-                    continue;
+                    glows.Add(source);
+                    Renderers[source] = (material, filter.sharedMesh.subMeshCount, local);
                 }
-
-                // An extra material on a MeshRenderer only redraws its last submesh.
-                var child = new GameObject("Interaction Glow") { layer = source.gameObject.layer };
-                child.transform.SetParent(source.transform, false);
-                child.AddComponent<MeshFilter>().sharedMesh = mesh;
-                var overlay = child.AddComponent<MeshRenderer>();
-                overlay.shadowCastingMode = ShadowCastingMode.Off;
-                overlay.receiveShadows = false;
-                overlay.lightProbeUsage = LightProbeUsage.Off;
-                overlay.reflectionProbeUsage = ReflectionProbeUsage.Off;
-                var slots = new Material[mesh.subMeshCount];
-                System.Array.Fill(slots, material);
-                overlay.sharedMaterials = slots;
-                overlay.enabled = source.enabled && !source.forceRenderingOff;
-                meshes.Add((overlay, null));
             }
+
+            _renderers.Clear();
+            _points.Clear();
         }
 
-        private static void Hide(List<(MeshRenderer Renderer, Material[] Original)> meshes)
+        private static (Material Material, bool Local) GetMaterial(
+            ItemInstance item,
+            Transform renderer,
+            Material global
+        )
         {
-            foreach (var (renderer, original) in meshes)
+            bool unavailable = false;
+            foreach (InteractionPoint point in _points)
             {
-                if (!renderer)
+                Transform target = point.Target ? point.Target : point.transform;
+                if (point.ContainingItem != item || !renderer.IsChildOf(target) || !point.IsConfigured)
                 {
                     continue;
                 }
 
-                if (original != null)
+                ItemInstance owner = point.Item;
+                if (point.IsAvailable && (point.AllowWhileHeld || !owner || !owner.IsHeld))
                 {
-                    renderer.sharedMaterials = original;
+                    return _pointsVisible
+                        ? (InteractionMaterials.GlowFor(ItemCapabilities.Manipulable), true)
+                        : (global, false);
                 }
-                else
-                {
-                    renderer.enabled = false;
-                    Object.Destroy(renderer.gameObject);
-                }
+
+                unavailable = true;
             }
-            meshes.Clear();
+
+            return (unavailable ? null : global, false);
+        }
+
+        private static void Clear(List<MeshRenderer> glows)
+        {
+            foreach (MeshRenderer renderer in glows)
+            {
+                Renderers.Remove(renderer);
+            }
+
+            glows.Clear();
         }
     }
 }
