@@ -44,7 +44,7 @@ namespace Tohannic.Core.Monster
 
         [SerializeField]
         [Min(0f)]
-        private float _noiseMemoryDuration = 3f;
+        private float _noiseMemoryDuration = 7f;
 
         [SerializeField]
         [Min(0.01f)]
@@ -53,6 +53,34 @@ namespace Tohannic.Core.Monster
         [SerializeField]
         [Min(0f)]
         private float _searchRadius = 2f;
+
+        [SerializeField]
+        [Min(0f)]
+        private float _investigateDuration = 8f;
+
+        [SerializeField]
+        [Min(0f)]
+        private float _searchDuration = 5f;
+
+        [SerializeField]
+        [Min(0f)]
+        private float _chasePersistence = 1.2f;
+
+        [SerializeField]
+        [Min(0.1f)]
+        private float _patrolSpeed = 1.1f;
+
+        [SerializeField]
+        [Min(0.1f)]
+        private float _investigateSpeed = 1.35f;
+
+        [SerializeField]
+        [Min(0.1f)]
+        private float _searchSpeed = 1f;
+
+        [SerializeField]
+        [Min(0.1f)]
+        private float _chaseSpeed = 1.85f;
 
         public float VisionFov => _visionFov;
         public float InvestigateDistance => Mathf.Max(ChaseDistance, _investigateDistance);
@@ -66,5 +94,12 @@ namespace Tohannic.Core.Monster
         public float NoiseMemoryDuration => _noiseMemoryDuration;
         public float InvestigateDistanceEstimate => _investigateDistanceEstimate;
         public float SearchRadius => _searchRadius;
+        public float InvestigateDuration => _investigateDuration;
+        public float SearchDuration => _searchDuration;
+        public float ChasePersistence => _chasePersistence;
+        public float PatrolSpeed => _patrolSpeed;
+        public float InvestigateSpeed => _investigateSpeed;
+        public float SearchSpeed => _searchSpeed;
+        public float ChaseSpeed => _chaseSpeed;
     }
 }

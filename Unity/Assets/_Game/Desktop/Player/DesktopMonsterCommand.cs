@@ -14,6 +14,7 @@ namespace Tohannic.Desktop.Player
         {
             if (
                 !_monster
+                || _monster.Brain.isActiveAndEnabled
                 || Cursor.lockState != CursorLockMode.Locked
                 || Keyboard.current?.gKey.wasPressedThisFrame != true
             )

@@ -58,7 +58,14 @@ namespace Tohannic.Core.Monster
                 }
             }
 
-            Vector3 heading = new Vector3(offset.x, 0f, offset.z);
+            TurnTowards(offset, turnSpeed, deltaTime);
+            _body.Move(Vector3.ClampMagnitude(offset, speed * deltaTime));
+            return MonsterController.MoveStatus.Moving;
+        }
+
+        public void TurnTowards(Vector3 direction, float turnSpeed, float deltaTime)
+        {
+            Vector3 heading = Vector3.ProjectOnPlane(direction, Vector3.up);
             if (heading.sqrMagnitude > 0.0001f)
             {
                 _body.transform.rotation = Quaternion.RotateTowards(
@@ -67,9 +74,6 @@ namespace Tohannic.Core.Monster
                     turnSpeed * deltaTime
                 );
             }
-
-            _body.Move(Vector3.ClampMagnitude(offset, speed * deltaTime));
-            return MonsterController.MoveStatus.Moving;
         }
 
         private void ResetProgress()

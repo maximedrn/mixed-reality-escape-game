@@ -14,7 +14,6 @@ namespace Tohannic.Core.Monster
         private const float HeightTolerance = 0.17f;
 
         private readonly List<int> _corridor = new();
-        private readonly List<int> _probeCorridor = new();
         private readonly List<NavMeshGraph.Portal> _portals = new();
         private readonly List<Vector3> _path = new();
 
@@ -94,7 +93,7 @@ namespace Tohannic.Core.Monster
             if (
                 !Graph.TryProject(start, StartTolerance, HeightTolerance, out int from, out _)
                 || !Graph.TryProject(candidate, GoalTolerance, HeightTolerance, out int to, out Vector3 projected)
-                || !AStar.TryFind(Graph, from, to, _probeCorridor)
+                || !Graph.AreConnected(from, to)
             )
             {
                 return false;

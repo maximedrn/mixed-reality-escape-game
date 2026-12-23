@@ -8,6 +8,8 @@ namespace Tohannic.Core.Monster
     {
         private const float WeldDistance = 0.001f;
 
+        private readonly int[] _regions;
+
         public readonly struct Portal
         {
             public Portal(Vector3 left, Vector3 right)
@@ -136,6 +138,7 @@ namespace Tohannic.Core.Monster
             }
 
             Triangles = triangles;
+            _regions = LabelRegions(triangles);
 
             void AddEdge(int a, int b, int opposite)
             {
@@ -151,6 +154,39 @@ namespace Tohannic.Core.Monster
         }
 
         public IReadOnlyList<Triangle> Triangles { get; }
+
+        public bool AreConnected(int from, int to) => _regions[from] == _regions[to];
+
+        private static int[] LabelRegions(List<Triangle> triangles)
+        {
+            // Fixed geometry makes connectivity reusable for all destination probes.
+            var regions = new int[triangles.Count];
+            var pending = new Stack<int>();
+            for (int i = 0; i < triangles.Count; i++)
+            {
+                if (regions[i] != 0)
+                {
+                    continue;
+                }
+
+                int region = i + 1;
+                regions[i] = region;
+                pending.Push(i);
+                while (pending.TryPop(out int node))
+                {
+                    foreach (Link link in triangles[node].Links)
+                    {
+                        if (regions[link.Neighbor] == 0)
+                        {
+                            regions[link.Neighbor] = region;
+                            pending.Push(link.Neighbor);
+                        }
+                    }
+                }
+            }
+
+            return regions;
+        }
 
         public bool TryProject(
             Vector3 point,

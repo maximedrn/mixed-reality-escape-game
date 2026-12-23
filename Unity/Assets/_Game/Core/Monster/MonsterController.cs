@@ -27,10 +27,12 @@ namespace Tohannic.Core.Monster
 
         private MonsterNavigation _navigation;
         private MonsterMovement _movement;
+        private float? _moveSpeed;
 
         public MoveStatus Status { get; private set; }
         public MonsterPerception Perception { get; private set; }
         public MonsterMemory Memory { get; private set; }
+        public MonsterBrain Brain { get; private set; }
 
         public static MonsterController Create(
             Scene scene,
@@ -77,10 +79,14 @@ namespace Tohannic.Core.Monster
             monster.Perception.Initialize(eye, player, playerPoint);
             monster.Memory = root.AddComponent<MonsterMemory>();
             monster.Memory.Initialize(navigation);
+            monster.Brain = root.AddComponent<MonsterBrain>();
+            monster.Brain.Initialize(monster, navigation);
             return monster;
         }
 
-        public bool SetDestination(Vector3 destination)
+        public bool SetDestination(Vector3 destination) => SetDestination(destination, null);
+
+        internal bool SetDestination(Vector3 destination, float? speed)
         {
             if (!_navigation.TryFindPath(transform.position, destination))
             {
@@ -88,16 +94,21 @@ namespace Tohannic.Core.Monster
                 return false;
             }
 
+            _moveSpeed = speed;
             _movement.Begin();
             Status = MoveStatus.Moving;
             return true;
         }
 
+        internal void StopMoving() => Status = MoveStatus.Idle;
+
+        internal void LookAlong(Vector3 direction) => _movement.TurnTowards(direction, _turnSpeed, Time.deltaTime);
+
         private void Update()
         {
             if (Status == MoveStatus.Moving)
             {
-                Status = _movement.Follow(_navigation.Path, _speed, _turnSpeed, Time.deltaTime);
+                Status = _movement.Follow(_navigation.Path, _moveSpeed ?? _speed, _turnSpeed, Time.deltaTime);
             }
         }
 
