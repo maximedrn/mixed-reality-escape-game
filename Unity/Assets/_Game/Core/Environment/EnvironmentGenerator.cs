@@ -12,7 +12,8 @@ namespace RoomGeneration
         public static void Generate(
             RoomGeometry room,
             IReadOnlyList<Bounds> reserved = null,
-            int? decorationSeed = null
+            int? decorationSeed = null,
+            bool desktopLighting = false
         )
         {
             ObjectCatalog catalog = ObjectCatalog.Load();
@@ -23,7 +24,8 @@ namespace RoomGeneration
                 environment.transform,
                 reserved ?? Array.Empty<Bounds>(),
                 catalog,
-                decorationSeed ?? catalog.Decoration.Seed
+                decorationSeed ?? catalog.Decoration.Seed,
+                desktopLighting
             );
         }
     }

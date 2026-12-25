@@ -16,7 +16,8 @@ namespace RoomGeneration.Architecture.Decoration
             Transform parent,
             IReadOnlyList<Bounds> reserved,
             ObjectCatalog catalog,
-            int seed
+            int seed,
+            bool desktopLighting
         )
         {
             ObjectCatalog.DecorationSettings settings = catalog.Decoration;
@@ -40,6 +41,7 @@ namespace RoomGeneration.Architecture.Decoration
             }
 
             var occupied = new List<Bounds>();
+            var fixtureReservations = new List<Bounds>();
             var supports = new List<Support>();
             foreach (FurnitureVolume furniture in room.Furniture)
             {
@@ -122,6 +124,11 @@ namespace RoomGeneration.Architecture.Decoration
             int surfaceQuota = Mathf.Min(supports.Count * settings.ObjectsPerSupport, settings.MaxSurfaceObjects);
             Place(Draw(catalog, remaining, PlacementMode.Surface, surfaceQuota, random));
 
+            if (desktopLighting)
+            {
+                PlaceFixtures();
+            }
+
             void Place(List<Model> batch)
             {
                 batch.Sort((a, b) => b.Footprint.CompareTo(a.Footprint));
@@ -145,23 +152,25 @@ namespace RoomGeneration.Architecture.Decoration
                         }
 
                         Bounds box = EnclosingBounds(pose, size);
-                        if (
-                            box.min.y < floorHeight - ContactTolerance
-                            || box.max.y > wallHeight + ContactTolerance
-                            || !InsideWalls(room.Walls, pose.position, size * 0.5f, pose.rotation, wallClearance)
-                            || Overlaps(box, occupied)
-                            || Overlaps(box, exclusion)
-                        )
+                        if (!Fits(pose, size, box) || !KeepsPassages(box))
                         {
                             continue;
                         }
 
-                        if (box.min.y < floorHeight + DecorationPassages.PlayerHeight && !passages.TryPlace(box))
+                        if (desktopLighting && model.Definition.Placement.WarmLight)
                         {
-                            continue;
+                            // Reserve the original sites during decoration to preserve the seeded layout.
+                            fixtureReservations.Add(box);
+                        }
+                        else
+                        {
+                            Transform item = Spawn(model, pose, group.transform, catalog.Physics);
+                            if (model.Definition.Placement.WarmLight)
+                            {
+                                EnvironmentLighting.AddFixture(item, model.Bounds.extents);
+                            }
                         }
 
-                        Spawn(model, pose, group.transform, catalog.Physics);
                         occupied.Add(box);
                         if (onSurface)
                         {
@@ -190,6 +199,92 @@ namespace RoomGeneration.Architecture.Decoration
                     }
                 }
             }
+
+            void PlaceFixtures()
+            {
+                foreach (Bounds box in fixtureReservations)
+                {
+                    occupied.Remove(box);
+                }
+
+                for (int i = 0; i < remaining.Length; i++)
+                {
+                    PlacementDefinition placement = catalog.Definitions[i].Placement;
+                    remaining[i] = placement is { WarmLight: true } ? placement.MaxCount : 0;
+                }
+
+                var placed = new List<Vector2>();
+                int[] fixturesPerWall = new int[room.Walls.Count];
+                foreach (Model model in Draw(catalog, remaining, PlacementMode.OnWall, wallQuota, random))
+                {
+                    Vector3 size = model.Bounds.size;
+                    var candidates = new List<(Pose Pose, Bounds Box, int Wall, float Spacing)>();
+                    for (int i = 0; i < room.Walls.Count; i++)
+                    {
+                        PlaneGeometry wall = room.Walls[i].Surface;
+                        for (int attempt = 0; attempt < settings.Attempts; attempt++)
+                        {
+                            if (!TryWallPose(model, wall, settings, random, out Pose pose))
+                            {
+                                break;
+                            }
+
+                            Bounds box = EnclosingBounds(pose, size);
+                            if (!Fits(pose, size, box))
+                            {
+                                continue;
+                            }
+
+                            float x = wall.ToLocal(pose.position).x;
+                            float edge = 2f * Mathf.Min(x - wall.Rect.xMin, wall.Rect.xMax - x);
+                            float spacing = edge * edge;
+                            var point = new Vector2(pose.position.x, pose.position.z);
+                            foreach (Vector2 fixture in placed)
+                            {
+                                spacing = Mathf.Min(spacing, (point - fixture).sqrMagnitude);
+                            }
+
+                            candidates.Add((pose, box, i, spacing));
+                        }
+                    }
+
+                    // Cover unlit walls first, then favor the largest gaps between fixtures and corners.
+                    candidates.Sort(
+                        (a, b) =>
+                        {
+                            int order = fixturesPerWall[a.Wall].CompareTo(fixturesPerWall[b.Wall]);
+                            return order != 0 ? order : b.Spacing.CompareTo(a.Spacing);
+                        }
+                    );
+                    foreach (var candidate in candidates)
+                    {
+                        if (KeepsPassages(candidate.Box))
+                        {
+                            Transform fixture = Spawn(model, candidate.Pose, group.transform, catalog.Physics);
+                            EnvironmentLighting.AddDesktopFixture(
+                                fixture,
+                                size,
+                                model.Definition.Id == "lantern_wall",
+                                placed.Count < EnvironmentLighting.ShadowedFixtureLimit
+                            );
+                            occupied.Add(candidate.Box);
+                            fixturesPerWall[candidate.Wall]++;
+                            placed.Add(new Vector2(candidate.Pose.position.x, candidate.Pose.position.z));
+                            break;
+                        }
+                    }
+                }
+            }
+
+            bool Fits(Pose pose, Vector3 size, Bounds box) =>
+                box.min.y >= floorHeight - ContactTolerance
+                && box.max.y <= wallHeight + ContactTolerance
+                && InsideWalls(room.Walls, pose.position, size * 0.5f, pose.rotation, wallClearance)
+                && !Overlaps(box, occupied)
+                && !Overlaps(box, exclusion);
+
+            bool KeepsPassages(Bounds box) =>
+                box.min.y >= floorHeight + DecorationPassages.PlayerHeight || passages.TryPlace(box);
         }
 
         private static bool TryPose(
@@ -213,7 +308,18 @@ namespace RoomGeneration.Architecture.Decoration
                 return true;
             }
 
-            PlaneGeometry wall = room.Walls[random.Next(room.Walls.Count)].Surface;
+            return TryWallPose(model, room.Walls[random.Next(room.Walls.Count)].Surface, settings, random, out pose);
+        }
+
+        private static bool TryWallPose(
+            Model model,
+            PlaneGeometry wall,
+            ObjectCatalog.DecorationSettings settings,
+            System.Random random,
+            out Pose pose
+        )
+        {
+            Vector3 half = model.Bounds.extents;
             float wallClearance = Database.Walls.StoneDepth + settings.WallPadding;
             float left = wall.Rect.xMin + half.x + wallClearance;
             float right = wall.Rect.xMax - half.x - wallClearance;
@@ -254,29 +360,14 @@ namespace RoomGeneration.Architecture.Decoration
             return true;
         }
 
-        private static void Spawn(Model model, Pose pose, Transform parent, ItemPhysicsSettings physics)
+        private static Transform Spawn(Model model, Pose pose, Transform parent, ItemPhysicsSettings physics)
         {
             var item = new GameObject(model.Source.name);
             item.transform.SetParent(parent, false);
             item.transform.SetLocalPositionAndRotation(pose.position, pose.rotation);
             ObjectSpawner.Spawn(model.Source, model.Bounds, model.Definition, item, physics);
 
-            if (model.Definition.Placement.WarmLight)
-            {
-                var lamp = new GameObject("Warm light");
-                lamp.transform.SetParent(item.transform, false);
-                lamp.transform.localPosition = new Vector3(
-                    0f,
-                    model.Bounds.extents.y * 0.55f,
-                    model.Bounds.extents.z + 0.15f
-                );
-                Light light = lamp.AddComponent<Light>();
-                light.type = LightType.Point;
-                light.color = new Color(1f, 0.62f, 0.31f);
-                light.range = 3.2f;
-                light.intensity = 0.8f;
-                light.shadows = LightShadows.None;
-            }
+            return item.transform;
         }
 
         private static List<Model> Draw(

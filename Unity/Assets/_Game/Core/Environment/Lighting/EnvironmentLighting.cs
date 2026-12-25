@@ -1,25 +1,55 @@
 using UnityEngine;
 using UnityEngine.Rendering;
+using UnityEngine.Rendering.Universal;
 
 namespace RoomGeneration
 {
     public static class EnvironmentLighting
     {
-        public static void Create()
+        // A point light needs six shadow faces. Five fit under URP's 32-slice limit on this backend.
+        internal const int ShadowedFixtureLimit = 5;
+
+        public static void ConfigureDesktop()
         {
             RenderSettings.ambientMode = AmbientMode.Flat;
-            RenderSettings.ambientLight = new Color(0.46f, 0.46f, 0.46f);
-            GameObject lightObject = new GameObject("Directional Light");
-            lightObject.transform.rotation = new Quaternion(0.43640366f, -0.24559468f, 0.12513673f, 0.85649043f);
-            Light light = lightObject.AddComponent<Light>();
-            light.type = LightType.Directional;
-            light.color = new Color(1f, 0.93f, 0.83f);
-            light.intensity = 1.1f;
-            light.shadows = LightShadows.Soft;
-            light.shadowStrength = 0.85f;
-            light.shadowBias = 0.25f;
-            light.shadowNormalBias = 0.2f;
-            RenderSettings.sun = light;
+            RenderSettings.ambientLight = new Color(0.17f, 0.17f, 0.19f);
+            RenderSettings.reflectionIntensity = 0.1f;
+        }
+
+        internal static void AddDesktopFixture(Transform fixture, Vector3 size, bool lantern, bool castShadows)
+        {
+            var offset = new Vector3(0f, size.y * (lantern ? -0.18f : 0.43f), (size.z / 2f) + 0.16f);
+
+            Light light = AddPointLight(fixture, offset);
+            light.useColorTemperature = true;
+            light.colorTemperature = lantern ? 2850f : 2450f;
+            light.range = lantern ? 8f : 7.5f;
+            light.intensity = lantern ? 2.8f : 2.5f;
+            if (castShadows)
+            {
+                light.shadows = LightShadows.Soft;
+                light.shadowBias = 0.15f;
+                light.shadowNormalBias = 0.25f;
+                light.GetUniversalAdditionalLightData().usePipelineSettings = false;
+            }
+        }
+
+        internal static void AddFixture(Transform fixture, Vector3 extents)
+        {
+            Light light = AddPointLight(fixture, new Vector3(0f, extents.y * 0.55f, extents.z + 0.15f));
+            light.color = new Color(1f, 0.62f, 0.31f);
+            light.range = 3.2f;
+            light.intensity = 0.8f;
+        }
+
+        private static Light AddPointLight(Transform fixture, Vector3 offset)
+        {
+            var source = new GameObject("Warm light");
+            source.transform.SetParent(fixture, false);
+            source.transform.localPosition = offset;
+            var light = source.AddComponent<Light>();
+            light.type = LightType.Point;
+            return light;
         }
     }
 }

@@ -13,7 +13,8 @@ namespace Tohannic.Desktop
         public static void Initialize(DifficultyProfile monsterDifficulty)
         {
             RoomGeometry room = RoomJsonSource.Load(Path.Combine(Application.streamingAssetsPath, "room.json"));
-            EnvironmentGenerator.Generate(room);
+            EnvironmentLighting.ConfigureDesktop();
+            EnvironmentGenerator.Generate(room, desktopLighting: true);
             InteractionDemo.Create(room.Spawn + new Vector3(1.7f, 0f, 2.7f));
 
             GameObject player = new GameObject("Player");
@@ -47,6 +48,20 @@ namespace Tohannic.Desktop
             );
             if (monster)
             {
+                var visualPrefab = Resources.Load<GameObject>("MonsterVisual");
+                if (visualPrefab)
+                {
+                    Transform visual = Object.Instantiate(visualPrefab, monster.transform, false).transform;
+                    // The imported rig faces +Z. Its feet are 0.4997 units below its pivot.
+                    const float visualScale = 2.15f;
+                    visual.localScale = Vector3.one * visualScale;
+                    visual.localPosition = Vector3.up * (0.4997f * visualScale);
+                }
+                else
+                {
+                    Debug.LogError("Missing Resources/MonsterVisual.prefab.");
+                }
+
                 cameraObject.AddComponent<DesktopMonsterCommand>().Initialize(monster);
             }
         }

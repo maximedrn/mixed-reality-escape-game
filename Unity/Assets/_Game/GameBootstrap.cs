@@ -1,4 +1,3 @@
-using RoomGeneration;
 using Tohannic.Core.Monster;
 using Tohannic.Desktop;
 using UnityEngine;
@@ -27,7 +26,6 @@ namespace Tohannic
                 throw new System.NotSupportedException("VR mode is not implemented.");
             }
 
-            EnvironmentLighting.Create();
             DesktopLauncher.Initialize(DifficultyProfile.Create(_difficulty));
         }
     }

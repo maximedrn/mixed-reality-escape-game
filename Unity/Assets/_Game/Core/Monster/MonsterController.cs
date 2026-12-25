@@ -68,15 +68,6 @@ namespace Tohannic.Core.Monster
             body.stepOffset = 0.1f;
             body.skinWidth = 0.025f;
 
-            GameObject visual = GameObject.CreatePrimitive(PrimitiveType.Capsule);
-            visual.name = "Capsule";
-            Collider visualCollider = visual.GetComponent<Collider>();
-            visualCollider.enabled = false;
-            Destroy(visualCollider);
-            visual.transform.SetParent(root.transform, false);
-            visual.transform.localPosition = body.center;
-            visual.transform.localScale = new Vector3(2f * Radius, Height / 2f, 2f * Radius);
-
             var monster = root.AddComponent<MonsterController>();
             monster._movement = new MonsterMovement(body);
             monster._navigation = navigation;
