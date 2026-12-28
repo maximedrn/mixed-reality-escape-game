@@ -1,0 +1,4 @@
+interface:
+  display_name: "URP shaders and XR rendering"
+  short_description: "Audit passes, stereo correctness and shader variants"
+  default_prompt: "Use $tohannic-shaders to trace an active material to its GPU cost and verify stereo-safe shader changes."

@@ -22,7 +22,7 @@ INSERT INTO monster_ability_kinds (id) VALUES
     ('InspectTable');
 
 INSERT INTO content_versions (id, label, created_at_utc_ms) VALUES
-    ('documentation-001', 'Catalogue de travail', CAST(unixepoch('subsec') * 1000 AS INTEGER));
+    ('documentation-001', 'documentation-001', CAST(unixepoch('subsec') * 1000 AS INTEGER));
 
 INSERT INTO difficulties (content_version_id, id, label, display_order, allows_monster) VALUES
     ('documentation-001', 'Peaceful', 'Peaceful', 0, 0),
@@ -33,52 +33,52 @@ INSERT INTO difficulties (content_version_id, id, label, display_order, allows_m
 
 -- Candidates from the item catalog and the proposed puzzle sequence.
 INSERT INTO items (content_version_id, id, label) VALUES
-    ('documentation-001', 'portable-torch',      'Torche portable'),
-    ('documentation-001', 'candle',              'Bougie'),
-    ('documentation-001', 'stone',               'Caillou'),
-    ('documentation-001', 'bottle',              'Bouteille'),
-    ('documentation-001', 'empty-vial',          'Fiole vide'),
-    ('documentation-001', 'small-vial',          'Petite fiole'),
-    ('documentation-001', 'small-bottles',      'Ensemble de petites bouteilles'),
-    ('documentation-001', 'vial-stopper',       'Bouchon de fiole'),
-    ('documentation-001', 'colored-potion',     'Fiole de potion colorée'),
-    ('documentation-001', 'potion-4',            'Potion, modèle 4'),
-    ('documentation-001', 'cauldron',            'Chaudron'),
-    ('documentation-001', 'distillation-device', 'Appareil de distillation'),
-    ('documentation-001', 'scale',               'Balance'),
-    ('documentation-001', 'mortar-and-pestle',  'Mortier et pilon'),
-    ('documentation-001', 'ingredient-jar',     'Bocal d’ingrédients'),
-    ('documentation-001', 'chalice',             'Calice'),
-    ('documentation-001', 'mug',                 'Chope'),
-    ('documentation-001', 'crystal',             'Cristal'),
-    ('documentation-001', 'mushroom-cluster',    'Groupe de champignons'),
-    ('documentation-001', 'ingredient-pouch',    'Bourse d’ingrédients'),
-    ('documentation-001', 'book-group',          'Groupe de livres'),
-    ('documentation-001', 'book',                'Livre'),
-    ('documentation-001', 'book-stack',          'Pile de livres'),
-    ('documentation-001', 'spellbook',           'Grimoire'),
-    ('documentation-001', 'scroll',              'Parchemin'),
-    ('documentation-001', 'open-manuscript',     'Manuscrit ouvert sur lutrin'),
-    ('documentation-001', 'unrolled-scroll',     'Parchemin déroulé'),
-    ('documentation-001', 'peg-rack',            'Râtelier mural à chevilles'),
-    ('documentation-001', 'large-pouch',         'Grande bourse'),
-    ('documentation-001', 'chain',               'Chaîne'),
-    ('documentation-001', 'hatch',               'Trappe'),
-    ('documentation-001', 'clue-plate',          'Plaque à symbole'),
-    ('documentation-001', 'graduated-disc',      'Disque gradué'),
-    ('documentation-001', 'clue-fragment',       'Fragment d’indice'),
-    ('documentation-001', 'keypad',              'Clavier virtuel');
+    ('documentation-001', 'portable-torch',      'portable-torch'),
+    ('documentation-001', 'candle',              'candle'),
+    ('documentation-001', 'stone',               'stone'),
+    ('documentation-001', 'bottle',              'bottle'),
+    ('documentation-001', 'empty-vial',          'empty-vial'),
+    ('documentation-001', 'small-vial',          'small-vial'),
+    ('documentation-001', 'small-bottles',      'small-bottles'),
+    ('documentation-001', 'vial-stopper',       'vial-stopper'),
+    ('documentation-001', 'colored-potion',     'colored-potion'),
+    ('documentation-001', 'potion-4',            'potion-4'),
+    ('documentation-001', 'cauldron',            'cauldron'),
+    ('documentation-001', 'distillation-device', 'distillation-device'),
+    ('documentation-001', 'scale',               'scale'),
+    ('documentation-001', 'mortar-and-pestle',  'mortar-and-pestle'),
+    ('documentation-001', 'ingredient-jar',     'ingredient-jar'),
+    ('documentation-001', 'chalice',             'chalice'),
+    ('documentation-001', 'mug',                 'mug'),
+    ('documentation-001', 'crystal',             'crystal'),
+    ('documentation-001', 'mushroom-cluster',    'mushroom-cluster'),
+    ('documentation-001', 'ingredient-pouch',    'ingredient-pouch'),
+    ('documentation-001', 'book-group',          'book-group'),
+    ('documentation-001', 'book',                'book'),
+    ('documentation-001', 'book-stack',          'book-stack'),
+    ('documentation-001', 'spellbook',           'spellbook'),
+    ('documentation-001', 'scroll',              'scroll'),
+    ('documentation-001', 'open-manuscript',     'open-manuscript'),
+    ('documentation-001', 'unrolled-scroll',     'unrolled-scroll'),
+    ('documentation-001', 'peg-rack',            'peg-rack'),
+    ('documentation-001', 'large-pouch',         'large-pouch'),
+    ('documentation-001', 'chain',               'chain'),
+    ('documentation-001', 'hatch',               'hatch'),
+    ('documentation-001', 'clue-plate',          'clue-plate'),
+    ('documentation-001', 'graduated-disc',      'graduated-disc'),
+    ('documentation-001', 'clue-fragment',       'clue-fragment'),
+    ('documentation-001', 'keypad',              'keypad');
 
 INSERT INTO puzzles (content_version_id, id, title, technical_difficulty) VALUES
-    ('documentation-001', 'chain-pull',          'Tirage de chaîne', 'Medium'),
-    ('documentation-001', 'plate-observation',  'Observation de la plaque', NULL),
-    ('documentation-001', 'disc-alignment',     'Alignement du disque gradué', NULL),
-    ('documentation-001', 'fragment-assembly',   'Assemblage des fragments', NULL),
-    ('documentation-001', 'keypad-unlock',      'Déverrouillage au clavier', NULL),
-    ('documentation-001', 'ingredient-mixing',  'Mélange d’ingrédients', NULL);
+    ('documentation-001', 'chain-pull',          'chain-pull', 'Medium'),
+    ('documentation-001', 'plate-observation',  'plate-observation', NULL),
+    ('documentation-001', 'disc-alignment',     'disc-alignment', NULL),
+    ('documentation-001', 'fragment-assembly',   'fragment-assembly', NULL),
+    ('documentation-001', 'keypad-unlock',      'keypad-unlock', NULL),
+    ('documentation-001', 'ingredient-mixing',  'ingredient-mixing', NULL);
 
 INSERT INTO monsters (content_version_id, id, label) VALUES
-    ('documentation-001', 'monster', 'Monstre de Tohannic');
+    ('documentation-001', 'monster', 'monster');
 
 INSERT INTO monster_clips (content_version_id, monster_id, id, clip_name) VALUES
     ('documentation-001', 'monster', 'A01', 'idle'),

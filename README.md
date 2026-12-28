@@ -159,6 +159,13 @@ cmake -DTASK=motion-check -P cmake/Tasks.cmake
 cmake -DTASK=python-lint -P cmake/Tasks.cmake
 ```
 
+### Runtime configuration and language
+
+- Edit `Unity/Assets/_Game/Modules/Persistence/Resources/Configuration/fr.jsonc` for authored interface messages, errors and logs, and `game-settings.jsonc` in the same folder for numerical game settings. Keys are nested by purpose (for example `menu.play`, `difficulty.easy.visionFov`, and `room.fog.density`). JSONC supports both line and block comments. Each setting is a number, and its C# consumer defines its expected numeric type.
+- At startup, Tohannic validates both documents, computes their SHA-256 hashes, and synchronizes changed documents into SQLite in one transaction. Each hash identifies a retained configuration revision. The game reads the active immutable snapshot in memory.
+- On Quest, optional `Configuration/fr.jsonc` and `Configuration/game-settings.jsonc` files in `Application.persistentDataPath` override the bundled copies on the next launch. Supply a complete JSONC document with the same keys and format version (2). The previous JSON layout is retired. A malformed override prevents starting a session and leaves the existing database intact.
+- C# rule TOH001 rejects inline string, character and non-identity numeric literals and constant fields outside dedicated `Constants` files. Local mathematical identities (zero, one and minus one) and test fixtures are exempt. Use the language or settings file for editable values and domain-specific constants for stable technical contracts.
+
 ### 5. Run tests
 
 Open Unity and navigate to: **Window > General > Test Runner**
@@ -208,3 +215,11 @@ To deploy to Meta Quest 3:
 2. Open **File > Build Profiles** in Unity.
 3. Select the **Meta Quest** profile.
 4. Use **Build and Run**.
+
+On a fresh checkout, use `Assets/_Game/Scenes/RoomAppearance.unity` to
+start from the room preview. The fixed room and its scan live locally under
+`Assets/_LocalRoomPreview`. Import and align your own room before building
+the fixed-room version. In an aligned scene, use **Tohannic > Rooms > Place
+scanned room decor** to generate accessories on the measured tables. This
+also runs when installing the grimoire. Point at a marked fixture to toggle
+its light, or pinch a marked bottle cork and move it up or down.

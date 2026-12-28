@@ -1,5 +1,0 @@
-{
-  "name": "EnvironmentSandbox",
-  "rootNamespace": "EnvironmentSandbox",
-  "references": ["RoomGeneration", "Unity.ugui", "meta.xr.mrutilitykit", "Oculus.VR"]
-}

@@ -53,6 +53,8 @@ indent.log
 /Unity*/UIElementsSchema/
 
 # Meta XR generated captures and local DevAgent credentials.
+/Unity*/Assets/_LocalRoomPreview/
+/Unity*/Assets/_LocalRoomPreview.meta
 /Unity*/Assets/#Meta/
 /Unity*/Assets/#Meta.meta
 /Unity*/Assets/Resources/DevAgentSettings.asset

@@ -1,0 +1,4 @@
+interface:
+  display_name: "QR room calibration"
+  short_description: "Verify MRUK alignment and independent marker error"
+  default_prompt: "Use $tohannic-calibration to preserve A-only alignment and independent B validation through tracking, reset and recovery."

@@ -1,0 +1,4 @@
+interface:
+  display_name: "Quest frame and memory profiling"
+  short_description: "Measure CPU, GPU, GC and frame pacing on hardware"
+  default_prompt: "Use $tohannic-profiling to measure the affected Quest scenario and distinguish observed improvements from estimates."

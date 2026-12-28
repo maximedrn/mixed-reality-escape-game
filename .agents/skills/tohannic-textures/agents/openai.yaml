@@ -1,0 +1,4 @@
+interface:
+  display_name: "3D textures and material maps"
+  short_description: "Budget mesh textures, arrays and volume textures"
+  default_prompt: "Use $tohannic-textures to identify the actual texture type, estimate memory and verify the imported result on target."

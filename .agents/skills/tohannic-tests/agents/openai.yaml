@@ -1,0 +1,4 @@
+interface:
+  display_name: "Risk-based Unity testing"
+  short_description: "Select meaningful EditMode, PlayMode and E2E tests"
+  default_prompt: "Use $tohannic-tests to select the cheapest reliable test for each material risk and run it."

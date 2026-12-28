@@ -3,12 +3,16 @@
 from argparse import ArgumentParser, Namespace
 from collections.abc import Callable
 from pathlib import Path
+from typing import Final
 
 from src.config.settings import load_config, project_path
 from src.models.build import BuildResult
 from src.models.configuration import ExportConfig, ValidateConfig
 from src.models.motion import Motion
+from src.models.pipeline import Stage
+from src.services.contacts import sync_contacts
 from src.services.motion_io import export_motion, load_motion
+from src.services.pipeline import run_pipeline
 from src.services.project import build_project
 from src.utils.constants import (
     BUILD,
@@ -16,6 +20,7 @@ from src.utils.constants import (
     CONFIG,
     EXPORT_JSON,
     MOTION,
+    PIPELINE,
     VALIDATE,
 )
 from src.utils.messages import (
@@ -30,6 +35,8 @@ from src.utils.messages import (
     MOTION_VALID_MESSAGE,
     VALIDATE_MOTION_JSON_HELP,
 )
+
+FLAG: Final = "store_true"
 
 
 def create_parser() -> ArgumentParser:
@@ -55,6 +62,23 @@ def create_parser() -> ArgumentParser:
         command.add_argument(
             CONFIG, type=Path, required=True, help=CONFIG_HELP
         )
+    pipeline: ArgumentParser = add_command(
+        PIPELINE, help="Process FreeMoCap takes and Blender actions."
+    )
+    pipeline.add_argument(CONFIG, type=Path, required=True, help=CONFIG_HELP)
+    pipeline.add_argument(
+        "--stage", type=Stage, choices=list(Stage), action="append", default=[]
+    )
+    pipeline.add_argument(
+        "--sync-ik",
+        action=FLAG,
+        help="Only publish contact settings to Unity (no FBX changes).",
+    )
+    pipeline.add_argument(
+        "--plan",
+        action=FLAG,
+        help="Validate the TOML and list the jobs.",
+    )
     return parser
 
 
@@ -68,7 +92,14 @@ def main() -> None:
     arguments: Namespace = parser.parse_args()
     try:
         file: Path = arguments.config.expanduser().resolve()
-        if arguments.command == EXPORT_JSON:
+        if arguments.command == PIPELINE:
+            if arguments.sync_ik:
+                if arguments.stage:
+                    parser.error("Choose stages or --sync-ik.")
+                sync_contacts(file, arguments.plan)
+            else:
+                run_pipeline(file, tuple(arguments.stage), arguments.plan)
+        elif arguments.command == EXPORT_JSON:
             settings: ExportConfig = load_config(file, ExportConfig)
             animation: Path = project_path(file, settings.input)
             model: Path = project_path(file, settings.model)

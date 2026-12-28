@@ -6,7 +6,16 @@ namespace Project.Tests.EditMode
     /// <summary>Verifies the behavior of typed operation outcomes.</summary>
     public sealed class ResultTests
     {
-        /// <summary>A successful outcome exposes its value and not an error.</summary>
+        /// <summary>Errors used only by the result contract tests.</summary>
+        private enum SampleError
+        {
+            /// <summary>Represents an unavailable value.</summary>
+            Unavailable,
+        }
+
+        /// <summary>
+        /// A successful outcome exposes its value and not an error.
+        /// </summary>
         [Test]
         public void OkReturnsExpectedValue()
         {
@@ -23,7 +32,9 @@ namespace Project.Tests.EditMode
             Assert.That(result.TryGetError(out _), Is.False);
         }
 
-        /// <summary>A failure exposes its typed error and not a value.</summary>
+        /// <summary>
+        /// A failure exposes its typed error and not a value.
+        /// </summary>
         [Test]
         public void FailReturnsExpectedError()
         {
@@ -39,7 +50,9 @@ namespace Project.Tests.EditMode
             Assert.That(error, Is.EqualTo(SampleError.Unavailable));
         }
 
-        /// <summary>A default-initialized value must not claim either outcome.</summary>
+        /// <summary>
+        /// A default-initialized value must not claim either outcome.
+        /// </summary>
         [Test]
         public void DefaultResultIsNotAnOutcome()
         {
@@ -53,13 +66,6 @@ namespace Project.Tests.EditMode
             Assert.That(result.IsFailure, Is.False);
             Assert.That(result.TryGetValue(out _), Is.False);
             Assert.That(result.TryGetError(out _), Is.False);
-        }
-
-        /// <summary>Errors used only by the result contract tests.</summary>
-        private enum SampleError
-        {
-            /// <summary>Represents an unavailable value.</summary>
-            Unavailable,
         }
     }
 }

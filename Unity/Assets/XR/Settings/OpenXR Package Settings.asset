@@ -196,7 +196,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: feeef8d85de8db242bdda70cc7ff5acd, type: 3}
   m_Name: OculusTouchControllerProfile Android
   m_EditorClassIdentifier: Unity.XR.OpenXR::UnityEngine.XR.OpenXR.Features.Interactions.OculusTouchControllerProfile
-  m_enabled: 1
+  m_enabled: 0
   nameUi: Oculus Touch Controller Profile
   version: 0.0.1
   featureIdInternal: com.unity.openxr.feature.input.oculustouch
@@ -240,7 +240,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 01512f11fe5096443ad972feb69271f6, type: 3}
   m_Name: SpaceWarpFeature Android
   m_EditorClassIdentifier: Unity.XR.OpenXR::UnityEngine.XR.OpenXR.Features.SpaceWarpFeature
-  m_enabled: 1
+  m_enabled: 0
   nameUi: Application SpaceWarp
   version: 1.0.0
   featureIdInternal: com.unity.openxr.feature.spacewarp
@@ -555,7 +555,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 3d28f705476c80d47acb3dfade3d3142, type: 3}
   m_Name: MetaXRFoveationFeature Android
   m_EditorClassIdentifier: Oculus.VR::Meta.XR.MetaXRFoveationFeature
-  m_enabled: 0
+  m_enabled: 1
   nameUi: Meta XR Foveation
   version: 1.0.0
   featureIdInternal: com.meta.openxr.feature.foveation
@@ -1557,51 +1557,51 @@ MonoBehaviour:
   m_Name: Standalone
   m_EditorClassIdentifier: Unity.XR.OpenXR::UnityEngine.XR.OpenXR.OpenXRSettings
   features:
-  - {fileID: 3451744694778633815}
-  - {fileID: -5605262948209620304}
-  - {fileID: 3254566071034838214}
-  - {fileID: 3486801087107261478}
-  - {fileID: -6166481293329179320}
-  - {fileID: -7448095901050291205}
-  - {fileID: 1058838366124078915}
-  - {fileID: 6435904252119934773}
-  - {fileID: -172496683842406722}
-  - {fileID: -8921103989489949273}
-  - {fileID: -6967527192146673225}
-  - {fileID: 1880467152293135678}
-  - {fileID: -3041845314034197107}
-  - {fileID: -7748225249361131244}
-  - {fileID: -3717783010831503897}
-  - {fileID: 2697655355585298618}
-  - {fileID: 4351788242537105627}
-  - {fileID: 5212028587565544478}
-  - {fileID: 6091938974252187767}
+  - {fileID: -8959135396243999494}
   - {fileID: 5549825595776871812}
   - {fileID: 2455844032925580481}
+  - {fileID: 3254566071034838214}
   - {fileID: 6147894096312670891}
-  - {fileID: 7644594002141052037}
-  - {fileID: -9137534445615502320}
+  - {fileID: 6380238065175958677}
+  - {fileID: -2862904545138591445}
+  - {fileID: -5780975582675392008}
+  - {fileID: -172496683842406722}
+  - {fileID: 1058838366124078915}
+  - {fileID: 4351788242537105627}
+  - {fileID: 2697655355585298618}
+  - {fileID: 1880467152293135678}
+  - {fileID: -8921103989489949273}
+  - {fileID: -7748225249361131244}
+  - {fileID: -3041845314034197107}
+  - {fileID: 2308541635822798107}
+  - {fileID: 5212028587565544478}
+  - {fileID: 6435904252119934773}
+  - {fileID: 6048075290866536743}
+  - {fileID: 70071267509003115}
+  - {fileID: -5588652986679765337}
   - {fileID: -2536609019143998400}
   - {fileID: -7715515724618342034}
-  - {fileID: 6048075290866536743}
-  - {fileID: -2744253177075185162}
-  - {fileID: -5588652986679765337}
-  - {fileID: 70071267509003115}
-  - {fileID: -8959135396243999494}
-  - {fileID: -1077954573114267428}
-  - {fileID: 1205776751510271387}
   - {fileID: 4903356994545765104}
+  - {fileID: -2744253177075185162}
   - {fileID: -4564385220567589717}
-  - {fileID: 2308541635822798107}
-  - {fileID: 5382841986300089366}
-  - {fileID: 5425451607958990945}
-  - {fileID: 6380238065175958677}
+  - {fileID: -1077954573114267428}
+  - {fileID: 7644594002141052037}
+  - {fileID: -9137534445615502320}
+  - {fileID: 1205776751510271387}
   - {fileID: -9084641894510085402}
-  - {fileID: -2862904545138591445}
-  - {fileID: -9011968574388813325}
-  - {fileID: 4833259568053796826}
-  - {fileID: -5780975582675392008}
   - {fileID: 3374263232540584142}
+  - {fileID: 4833259568053796826}
+  - {fileID: 5425451607958990945}
+  - {fileID: -7448095901050291205}
+  - {fileID: -6967527192146673225}
+  - {fileID: -5605262948209620304}
+  - {fileID: -6166481293329179320}
+  - {fileID: -9011968574388813325}
+  - {fileID: 3486801087107261478}
+  - {fileID: 3451744694778633815}
+  - {fileID: 6091938974252187767}
+  - {fileID: -3717783010831503897}
+  - {fileID: 5382841986300089366}
   customLoaderName: 
   m_renderMode: 1
   m_latencyOptimization: 0
@@ -2169,7 +2169,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5019471fb2174e5c852ecd4047163007, type: 3}
   m_Name: HandInteractionProfile Android
   m_EditorClassIdentifier: Unity.XR.OpenXR::UnityEngine.XR.OpenXR.Features.Interactions.HandInteractionProfile
-  m_enabled: 0
+  m_enabled: 1
   nameUi: Hand Interaction Profile
   version: 0.0.1
   featureIdInternal: com.unity.openxr.feature.input.handinteraction
@@ -2191,7 +2191,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 4e314dfef9af0904e80129bcc0a79361, type: 3}
   m_Name: HandTracking Android
   m_EditorClassIdentifier: Unity.XR.Hands::UnityEngine.XR.Hands.OpenXR.HandTracking
-  m_enabled: 0
+  m_enabled: 1
   nameUi: Hand Tracking Subsystem
   version: 0.0.1
   featureIdInternal: com.unity.openxr.feature.input.handtracking
@@ -2257,7 +2257,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b3aced3429e5911458f4da2dac9d0f29, type: 3}
   m_Name: MetaHandTrackingAim Android
   m_EditorClassIdentifier: Unity.XR.Hands::UnityEngine.XR.Hands.OpenXR.MetaHandTrackingAim
-  m_enabled: 0
+  m_enabled: 1
   nameUi: Meta Hand Tracking Aim
   version: 0.0.1
   featureIdInternal: com.unity.openxr.feature.input.metahandtrackingaim

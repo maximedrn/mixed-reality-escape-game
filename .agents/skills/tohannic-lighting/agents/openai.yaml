@@ -1,0 +1,4 @@
+interface:
+  display_name: "Lighting and render pipeline"
+  short_description: "Tune URP lighting, shadows and bandwidth for Quest"
+  default_prompt: "Use $tohannic-lighting to verify the active Quest pipeline and isolate a single lighting or bandwidth trade-off."

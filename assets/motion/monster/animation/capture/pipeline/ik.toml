@@ -1,0 +1,94 @@
+# Les distances sont en mètres du jeu, les angles en degrés et les phases
+# en fractions du clip unique. Pour publier dans les réglages du jeu, utiliser
+# motion pipeline --config <profil> --sync-ik. La validation seule est isolée.
+
+[reach]
+# Descente maximale supplémentaire du bassin (m).
+crouch = 0.56
+# Ouverture des genoux (°) et recul du bassin par mètre de descente.
+knee_turn = 33
+setback = 0.25
+# Rotation maximale autour de la normale à la poignée (°).
+wrist_roll = 48
+# Flexion supplémentaire maximale du tronc (°).
+spine_bend = 36
+# Redressement maximal du tronc (°).
+straighten = 12
+# Vitesse angulaire du dos (°/s).
+spine_speed = 105
+# Distance du pivot de tête au sommet du crâne (m).
+head_radius = 0.15
+# Épaisseur estimée du plateau pour un bloc plein (m).
+top_thickness = 0.045
+# Fraction du geste consacrée à anticiper la prise.
+anticipation = 0.2
+# Distance de travail devant la prise (m).
+stance = 0.59
+# Tolérance pour éviter les microdéplacements (m).
+stance_slack = 0.105
+# Distance maximum pour préparer une approche (m).
+approach = 1.45
+# Hauteur minimale pour une prise debout (m).
+min_grip = 0.32
+# Hauteur maximale avant abandon de la prise (m).
+max_grip = 1.95
+# Angle d'ouverture des battants (°).
+hinge = 62
+# Levée verticale du couvercle du tonneau (m).
+lid_lift = 0.33
+# Fraction de largeur dégagée par un rideau.
+slide = 0.64
+# Hauteur relative de la poignée du battant.
+handle_height = 0.61
+# Marge de prise relative au bord libre.
+handle_inset = 0.12
+# Fraction de profondeur réservée au panneau mobile.
+panel_depth = 0.12
+
+[table]
+start_progress = 0.025
+plant_progress = 0.285
+lift_progress = 0.735
+release_progress = 0.978
+max_table_dip = 0.18
+# Ouverture maximale par genou en degrés, distance au bord en mètres.
+table_turn = 48
+table_stance = 0.64
+# Rayon libre à réserver autour de l'appui hors table cible (m).
+table_space = 0.78
+table_clearance = 0.0008
+
+[attacks]
+strike_start = 0.43
+strike_end = 0.59
+# Seule la prise finale descend sous le casque, verticalement (m).
+neck_offset = 0.10
+neck_radius = 0.065
+
+[handles]
+grip_start = 0.22
+grip_end = 0.78
+grip_radius = 0.035
+grip_gap = 0.08
+lid_grip = 0.358
+lid_raised = 0.623
+lid_rest = 0.43
+
+[passage]
+door_height = 1.64
+door_width = 0.62
+door_margin = 0.035
+door_bend = 25
+door_approach = 1.05
+
+# Hauteurs absolues du plateau, de la prise, du casque et du linteau.
+# Les cas extrêmes documentent le refus de contact hors de portée.
+[trials]
+tables = [0.58, 0.68, 0.715, 0.718, 0.76, 0.82, 1.015]
+barrels = [0.55, 0.85, 1.05, 1.25]
+handles = [0.5, 0.85, 1.1, 1.5, 1.8, 2.4]
+headsets = [0.8, 1.3, 1.6, 1.9]
+lintels = [1.3, 1.97, 2.2]
+# Erreurs maximales en mètres lors de l'essai sur le rig Blender.
+tolerance = 0.015
+foot_drift = 0.005

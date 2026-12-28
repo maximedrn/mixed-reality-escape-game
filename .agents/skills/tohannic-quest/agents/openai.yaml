@@ -1,0 +1,4 @@
+interface:
+  display_name: "Quest 3 player and OpenXR"
+  short_description: "Validate the actual Android build and XR lifecycle"
+  default_prompt: "Use $tohannic-quest to resolve the actual build profile and verify startup, permissions and resume on the supported target."

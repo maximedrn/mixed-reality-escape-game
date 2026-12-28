@@ -1,0 +1,4 @@
+interface:
+  display_name: "NavMesh and custom A*"
+  short_description: "Check adjacency, admissible search and movement"
+  default_prompt: "Use $tohannic-navigation to check the navigation graph and route through calibrated static geometry using the documented A* model."

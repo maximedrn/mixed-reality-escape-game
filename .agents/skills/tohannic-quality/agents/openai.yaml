@@ -1,0 +1,4 @@
+interface:
+  display_name: "Repository quality checks"
+  short_description: "Run scoped CMake, Roslyn and formatting checks"
+  default_prompt: "Use $tohannic-quality to run the existing quality checks and report exact coverage and failures."

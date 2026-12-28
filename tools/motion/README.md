@@ -2,7 +2,24 @@
 
 Build animated GLBs from a humanoid rig and motion JSON. The exporter preserves the source geometry, skinning and textures and verifies the resulting animation.
 
-## Requirements
+## Monster animation pipeline
+
+The [animation guide](../../assets/motion/monster/animation/capture/pipeline/README.md)
+maps each stage under [src](src/) to its TOML parameters and outputs.
+Run from the repository root with uv and Blender. Preview the job with
+`--plan` and remove that flag to run it.
+
+```powershell
+$dir = 'assets/motion/monster/animation/capture/pipeline'
+uv run --locked --project tools/motion motion pipeline `
+    --config "$dir/pipeline.toml" --plan
+```
+
+Use `from-poses.toml` to iterate on the archived poses. Repeat
+`--stage` in execution order to select stages in an existing workspace.
+The pipeline writes to `artifacts/motion` and leaves Unity assets intact.
+
+## GLB requirements
 
 - Python 3.12 or newer and [uv](https://docs.astral.sh/uv/).
 - A humanoid rig in GLB format and a compatible motion JSON for each clip.

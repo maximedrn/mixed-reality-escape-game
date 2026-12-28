@@ -3,13 +3,17 @@ namespace Project.Tests.EditMode
     using System;
     using System.Collections.Generic;
     using System.IO;
+    using System.Security.Cryptography;
     using System.Threading.Tasks;
     using NUnit.Framework;
     using Project.Core;
     using Project.Persistence;
     using SQLite;
 
-    /// <summary>Exercises the database integration with the packaged schema and SQLite library.</summary>
+    /// <summary>
+    /// Exercises the database integration with the packaged schema and SQLite
+    /// library.
+    /// </summary>
     public sealed class GameDatabaseTests
     {
         private const string SchemaVersionPragma = "PRAGMA user_version;";
@@ -26,14 +30,18 @@ namespace Project.Tests.EditMode
             );
         }
 
-        /// <summary>Removes the temporary database after its connections close.</summary>
+        /// <summary>
+        /// Removes the temporary database after its connections close.
+        /// </summary>
         [TearDown]
         public void TearDown()
         {
             File.Delete(this._databasePath);
         }
 
-        /// <summary>The first open installs the schema and initial difficulty catalog.</summary>
+        /// <summary>
+        /// The first open installs the schema and initial difficulty catalog.
+        /// </summary>
         /// <returns>The asynchronous test.</returns>
         [Test]
         public async Task FirstOpenInstallsCatalog()
@@ -46,7 +54,7 @@ namespace Project.Tests.EditMode
 
             Assert.That(
                 reader.ExecuteScalar<int>(SchemaVersionPragma),
-                Is.EqualTo(1)
+                Is.EqualTo(2)
             );
             Assert.That(
                 reader.ExecuteScalar<int>("SELECT count(*) FROM difficulties;"),
@@ -54,7 +62,376 @@ namespace Project.Tests.EditMode
             );
         }
 
-        /// <summary>Reopening preserves players and skips the initial inserts.</summary>
+        /// <summary>
+        /// Unchanged configuration documents do not write to the version
+        /// tables.
+        /// </summary>
+        /// <returns>The asynchronous test.</returns>
+        [Test]
+        public async Task ReopenSkipsUnchangedConfiguration()
+        {
+            Unwrap(await GameDatabase.OpenAsync(this._databasePath));
+            using (
+                SQLiteConnection writer = new SQLiteConnection(
+                    this._databasePath
+                )
+            )
+            {
+                Assert.That(
+                    writer.ExecuteScalar<int>(
+                        "SELECT count(*) FROM runtime_configuration_active;"
+                    ),
+                    Is.EqualTo(2)
+                );
+                Assert.That(
+                    writer.ExecuteScalar<int>(
+                        "SELECT count(*) FROM runtime_configuration_documents;"
+                    ),
+                    Is.EqualTo(2)
+                );
+                writer.Execute(
+                    "CREATE TRIGGER reject_document_insert BEFORE INSERT "
+                        + "ON runtime_configuration_documents BEGIN SELECT "
+                        + "RAISE(ABORT, 'unexpected insert'); END;"
+                );
+                writer.Execute(
+                    "CREATE TRIGGER reject_active_update BEFORE UPDATE ON "
+                        + "runtime_configuration_active BEGIN SELECT "
+                        + "RAISE(ABORT, 'unexpected update'); END;"
+                );
+            }
+
+            Unwrap(await GameDatabase.OpenAsync(this._databasePath));
+        }
+
+        /// <summary>
+        /// Reopening a changed source restores the matching document and keeps
+        /// its history.
+        /// </summary>
+        /// <returns>The asynchronous test.</returns>
+        [Test]
+        public async Task ReopenActivatesChangedConfigurationHash()
+        {
+            Unwrap(await GameDatabase.OpenAsync(this._databasePath));
+            string previousHash;
+            string oldHash;
+            using (
+                SQLiteConnection writer = new SQLiteConnection(
+                    this._databasePath
+                )
+            )
+            {
+                previousHash = writer.ExecuteScalar<string>(
+                    "SELECT source_hash FROM runtime_configuration_active "
+                        + "WHERE document_kind = 'settings';"
+                );
+                string content =
+                    writer.ExecuteScalar<string>(
+                        "SELECT payload FROM "
+                            + "runtime_configuration_documents WHERE "
+                            + "document_kind = 'settings';"
+                    ) + " ";
+                using SHA256 sha = System.Security.Cryptography.SHA256.Create();
+                oldHash = BitConverter
+                    .ToString(
+                        sha.ComputeHash(
+                            System.Text.Encoding.UTF8.GetBytes(content)
+                        )
+                    )
+                    .Replace("-", string.Empty)
+                    .ToLowerInvariant();
+                writer.Execute(
+                    "INSERT INTO runtime_configuration_documents VALUES "
+                        + "('settings', ?, ?);",
+                    oldHash,
+                    content
+                );
+                writer.Execute(
+                    "UPDATE runtime_configuration_active SET source_hash = "
+                        + "? WHERE document_kind = 'settings';",
+                    oldHash
+                );
+            }
+
+            Unwrap(await GameDatabase.OpenAsync(this._databasePath));
+            using SQLiteConnection reader = new SQLiteConnection(
+                this._databasePath,
+                SQLiteOpenFlags.ReadOnly
+            );
+            Assert.That(
+                reader.ExecuteScalar<string>(
+                    "SELECT source_hash FROM runtime_configuration_active "
+                        + "WHERE document_kind = 'settings';"
+                ),
+                Is.EqualTo(previousHash)
+            );
+            Assert.That(
+                reader.ExecuteScalar<int>(
+                    "SELECT count(*) FROM runtime_configuration_documents;"
+                ),
+                Is.EqualTo(3)
+            );
+        }
+
+        /// <summary>
+        /// A changed language document activates its hash and updates the
+        /// catalog labels.
+        /// </summary>
+        /// <returns>The asynchronous test.</returns>
+        [Test]
+        public async Task ChangedLanguageUpdatesCatalog()
+        {
+            Unwrap(await GameDatabase.OpenAsync(this._databasePath));
+            ConfigurationDocuments packaged = ConfigurationResources.Read();
+            string modified = packaged.Language.Replace(
+                "Torche portable",
+                "Torche de test"
+            );
+            Assert.That(modified, Is.Not.EqualTo(packaged.Language));
+            ConfigurationDocuments documents = new ConfigurationDocuments(
+                packaged.Settings,
+                modified
+            );
+            Unwrap(await GameDatabase.OpenAsync(this._databasePath, documents));
+            using SQLiteConnection reader = new SQLiteConnection(
+                this._databasePath,
+                SQLiteOpenFlags.ReadOnly
+            );
+            Assert.That(
+                reader.ExecuteScalar<string>(
+                    "SELECT label FROM items WHERE id = 'portable-torch';"
+                ),
+                Is.EqualTo("Torche de test")
+            );
+            Assert.That(
+                reader.ExecuteScalar<string>(
+                    "SELECT source_hash FROM runtime_configuration_active "
+                        + "WHERE document_kind = 'language.fr';"
+                ),
+                Is.EqualTo(ConfigurationDocuments.Hash(modified))
+            );
+            Assert.That(
+                reader.ExecuteScalar<int>(
+                    "SELECT count(*) FROM runtime_configuration_documents;"
+                ),
+                Is.EqualTo(3)
+            );
+        }
+
+        /// <summary>
+        /// JSONC comments are preserved as source content and accepted by the
+        /// parser.
+        /// </summary>
+        /// <returns>The asynchronous test.</returns>
+        [Test]
+        public async Task CommentedConfigurationLoadsAndActivates()
+        {
+            ConfigurationDocuments packaged = ConfigurationResources.Read();
+            string modified = "// Operator comment\n" + packaged.Settings;
+            ConfigurationDocuments documents = new ConfigurationDocuments(
+                modified,
+                packaged.Language
+            );
+            Assert.That(
+                ConfigurationResources
+                    .Parse(documents)
+                    .Number(
+                        Project
+                            .Core
+                            .Configuration
+                            .SettingId
+                            .Difficulty_Normal_VisionFov
+                    ),
+                Is.GreaterThan(0)
+            );
+            Unwrap(await GameDatabase.OpenAsync(this._databasePath, documents));
+            using SQLiteConnection reader = new SQLiteConnection(
+                this._databasePath,
+                SQLiteOpenFlags.ReadOnly
+            );
+            Assert.That(
+                reader.ExecuteScalar<string>(
+                    "SELECT source_hash FROM runtime_configuration_active "
+                        + "WHERE document_kind = 'settings';"
+                ),
+                Is.EqualTo(ConfigurationDocuments.Hash(modified))
+            );
+        }
+
+        /// <summary>
+        /// Duplicate keys and missing nested values are rejected.
+        /// </summary>
+        [Test]
+        public void InvalidJsoncKeysAreRejected()
+        {
+            ConfigurationDocuments packaged = ConfigurationResources.Read();
+            string duplicate = packaged.Settings.Replace(
+                "\"damage\": 0.34",
+                "\"damage\": 0.34, \"damage\": 0.42"
+            );
+            Assert.That(duplicate, Is.Not.EqualTo(packaged.Settings));
+            Assert.That(
+                () =>
+                    ConfigurationResources.Parse(
+                        new ConfigurationDocuments(duplicate, packaged.Language)
+                    ),
+                Throws.Exception
+            );
+            string missing = packaged.Settings.Replace(
+                "\"damage\": 0.34",
+                "\"unknownDamage\": 0.34"
+            );
+            Assert.That(missing, Is.Not.EqualTo(packaged.Settings));
+            Assert.That(
+                () =>
+                    ConfigurationResources.Parse(
+                        new ConfigurationDocuments(missing, packaged.Language)
+                    ),
+                Throws.Exception
+            );
+        }
+
+        /// <summary>
+        /// A changed numeric setting is loaded into the snapshot and persisted
+        /// by its new hash.
+        /// </summary>
+        /// <returns>The asynchronous test.</returns>
+        [Test]
+        public async Task ChangedSettingsActivateNewRevision()
+        {
+            Unwrap(await GameDatabase.OpenAsync(this._databasePath));
+            ConfigurationDocuments packaged = ConfigurationResources.Read();
+            string modified = System.Text.RegularExpressions.Regex.Replace(
+                packaged.Settings,
+                "(\"damage\": )[^,\\r\\n]+",
+                "${1}0.42"
+            );
+            Assert.That(modified, Is.Not.EqualTo(packaged.Settings));
+            ConfigurationDocuments documents = new ConfigurationDocuments(
+                modified,
+                packaged.Language
+            );
+            Core.Configuration.ConfigurationSnapshot snapshot =
+                ConfigurationResources.Parse(documents);
+            Assert.That(
+                snapshot.Number(
+                    Project.Core.Configuration.SettingId.Monster_Combat_Damage
+                ),
+                Is.EqualTo(0.42).Within(0.0001)
+            );
+            Unwrap(await GameDatabase.OpenAsync(this._databasePath, documents));
+            using SQLiteConnection reader = new SQLiteConnection(
+                this._databasePath,
+                SQLiteOpenFlags.ReadOnly
+            );
+            Assert.That(
+                reader.ExecuteScalar<string>(
+                    "SELECT source_hash FROM runtime_configuration_active "
+                        + "WHERE document_kind = 'settings';"
+                ),
+                Is.EqualTo(ConfigurationDocuments.Hash(modified))
+            );
+            Assert.That(
+                reader.ExecuteScalar<int>(
+                    "SELECT count(*) FROM runtime_configuration_documents;"
+                ),
+                Is.EqualTo(3)
+            );
+        }
+
+        /// <summary>
+        /// Invalid configuration is rejected before making a revision or
+        /// altering the catalog.
+        /// </summary>
+        /// <returns>The asynchronous test.</returns>
+        [Test]
+        public async Task InvalidConfigurationPreservesActiveRevision()
+        {
+            Unwrap(await GameDatabase.OpenAsync(this._databasePath));
+            ConfigurationDocuments packaged = ConfigurationResources.Read();
+            string invalid = packaged.Settings.Replace(
+                "\"monsterEnabled\": 1",
+                "\"monsterEnabled\": 0.5"
+            );
+            Assert.That(invalid, Is.Not.EqualTo(packaged.Settings));
+            ConfigurationDocuments documents = new ConfigurationDocuments(
+                invalid,
+                packaged.Language
+            );
+            Result<IGameDatabase, DatabaseError> result =
+                await GameDatabase.OpenAsync(this._databasePath, documents);
+            Assert.That(result.TryGetError(out DatabaseError error), Is.True);
+            Assert.That(
+                error.Code,
+                Is.EqualTo(DatabaseErrorCode.MissingResource)
+            );
+            using SQLiteConnection reader = new SQLiteConnection(
+                this._databasePath,
+                SQLiteOpenFlags.ReadOnly
+            );
+            Assert.That(
+                reader.ExecuteScalar<string>(
+                    "SELECT source_hash FROM runtime_configuration_active "
+                        + "WHERE document_kind = 'settings';"
+                ),
+                Is.EqualTo(ConfigurationDocuments.Hash(packaged.Settings))
+            );
+            Assert.That(
+                reader.ExecuteScalar<int>(
+                    "SELECT count(*) FROM runtime_configuration_documents;"
+                ),
+                Is.EqualTo(2)
+            );
+        }
+
+        /// <summary>
+        /// Version one saves migrate without losing player data.
+        /// </summary>
+        /// <returns>The asynchronous test.</returns>
+        [Test]
+        public async Task VersionOneMigratesAndPreservesPlayer()
+        {
+            IGameDatabase first = Unwrap(
+                await GameDatabase.OpenAsync(this._databasePath)
+            );
+            string player = Unwrap(await first.AddPlayerAsync("Ada")).Id;
+            using (
+                SQLiteConnection writer = new SQLiteConnection(
+                    this._databasePath
+                )
+            )
+            {
+                writer.Execute("DROP TABLE runtime_configuration_active;");
+                writer.Execute("DROP TABLE runtime_configuration_documents;");
+                writer.Execute("PRAGMA user_version = 1;");
+            }
+
+            IGameDatabase reopened = Unwrap(
+                await GameDatabase.OpenAsync(this._databasePath)
+            );
+            Assert.That(
+                Unwrap(await reopened.ReadPlayerAsync(player)).DisplayName,
+                Is.EqualTo("Ada")
+            );
+            using SQLiteConnection reader = new SQLiteConnection(
+                this._databasePath,
+                SQLiteOpenFlags.ReadOnly
+            );
+            Assert.That(
+                reader.ExecuteScalar<int>(SchemaVersionPragma),
+                Is.EqualTo(2)
+            );
+            Assert.That(
+                reader.ExecuteScalar<int>(
+                    "SELECT count(*) FROM runtime_configuration_active;"
+                ),
+                Is.EqualTo(2)
+            );
+        }
+
+        /// <summary>
+        /// Verifies that renamed players persist when the database is reopened.
+        /// </summary>
         /// <returns>The asynchronous test.</returns>
         [Test]
         public async Task ReopenPreservesPlayers()
@@ -79,7 +456,9 @@ namespace Project.Tests.EditMode
             );
         }
 
-        /// <summary>The leaderboard view returns a typed, version-scoped result.</summary>
+        /// <summary>
+        /// The leaderboard view returns a typed, version-scoped result.
+        /// </summary>
         /// <returns>The asynchronous test.</returns>
         [Test]
         public async Task ReadLeaderboardMapsRankedSession()
@@ -99,8 +478,10 @@ namespace Project.Tests.EditMode
                 writer.Execute(
                     @"INSERT INTO game_sessions (
                         id, player_id, content_version_id, ruleset_id, room_id,
-                        started_at_utc_ms, finished_at_utc_ms, duration_ms, outcome, leaderboard_eligible
-                    ) VALUES ('win', ?, 'documentation-001', 'normal', 'room', 0, ?, ?, 'Won', 1);",
+                        started_at_utc_ms, finished_at_utc_ms, duration_ms,
+                        outcome, leaderboard_eligible
+                    ) VALUES ('win', ?, 'documentation-001', 'normal',
+                        'room', 0, ?, ?, 'Won', 1);",
                     player.Id,
                     DurationMs,
                     DurationMs
@@ -131,7 +512,10 @@ namespace Project.Tests.EditMode
             );
         }
 
-        /// <summary>A failed first initialization rolls back its earlier schema statements.</summary>
+        /// <summary>
+        /// A failed first initialization rolls back its earlier schema
+        /// statements.
+        /// </summary>
         /// <returns>The asynchronous test.</returns>
         [Test]
         public async Task FailedInitializationRollsBack()
@@ -170,7 +554,10 @@ namespace Project.Tests.EditMode
             );
         }
 
-        /// <summary>An existing database with an unknown version is rejected without modification.</summary>
+        /// <summary>
+        /// An existing database with an unknown version is rejected without
+        /// modification.
+        /// </summary>
         /// <returns>The asynchronous test.</returns>
         [Test]
         public async Task UnknownSchemaVersionIsPreserved()
@@ -181,7 +568,7 @@ namespace Project.Tests.EditMode
                 )
             )
             {
-                writer.Execute("PRAGMA user_version = 2;");
+                writer.Execute("PRAGMA user_version = 3;");
             }
 
             Result<IGameDatabase, DatabaseError> result =
@@ -193,7 +580,7 @@ namespace Project.Tests.EditMode
             );
             Assert.That(
                 error.Message,
-                Is.EqualTo("Unsupported Tohannic database schema version 2.")
+                Is.EqualTo("Unsupported Tohannic database schema version 3.")
             );
             using SQLiteConnection reader = new SQLiteConnection(
                 this._databasePath,
@@ -201,11 +588,14 @@ namespace Project.Tests.EditMode
             );
             Assert.That(
                 reader.ExecuteScalar<int>(SchemaVersionPragma),
-                Is.EqualTo(2)
+                Is.EqualTo(3)
             );
         }
 
-        /// <summary>An empty name returns a validation result through the game database interface.</summary>
+        /// <summary>
+        /// An empty name returns a validation result through the game database
+        /// interface.
+        /// </summary>
         /// <returns>The asynchronous test.</returns>
         [Test]
         public async Task InvalidPlayerNameReturnsFailure()
@@ -220,7 +610,10 @@ namespace Project.Tests.EditMode
             Assert.That(Unwrap(await database.ReadPlayersAsync()), Is.Empty);
         }
 
-        /// <summary>The seeded catalog is available by version while activation is explicit.</summary>
+        /// <summary>
+        /// The seeded catalog is available by version while activation is
+        /// explicit.
+        /// </summary>
         /// <returns>The asynchronous test.</returns>
         [Test]
         public async Task ReadCatalogReturnsVersionedConfiguration()
@@ -248,7 +641,10 @@ namespace Project.Tests.EditMode
             );
         }
 
-        /// <summary>A finished session can be recorded and read from the player's history.</summary>
+        /// <summary>
+        /// A finished session can be recorded and read from the player's
+        /// history.
+        /// </summary>
         /// <returns>The asynchronous test.</returns>
         [Test]
         public async Task SaveFinishedSessionReturnsTypedStatistics()
@@ -284,7 +680,9 @@ namespace Project.Tests.EditMode
             );
         }
 
-        /// <summary>A rejected measurement rolls back the entire session write.</summary>
+        /// <summary>
+        /// A rejected measurement rolls back the entire session write.
+        /// </summary>
         /// <returns>The asynchronous test.</returns>
         [Test]
         public async Task InvalidCalibrationRollsBackTheSession()
@@ -320,7 +718,9 @@ namespace Project.Tests.EditMode
         }
 
         /// <summary>Builds a finished session for the test ruleset.</summary>
-        /// <param name="playerId">The local player associated with the result.</param>
+        /// <param name="playerId">
+        /// The local player associated with the result.
+        /// </param>
         /// <returns>The completed session and its room calibration.</returns>
         private static GameSessionRecord CreateFinishedSession(string playerId)
         {
@@ -347,7 +747,9 @@ namespace Project.Tests.EditMode
             };
         }
 
-        /// <summary>Extracts a successful database result for subsequent assertions.</summary>
+        /// <summary>
+        /// Extracts a successful database result for subsequent assertions.
+        /// </summary>
         /// <typeparam name="T">The expected returned value type.</typeparam>
         /// <param name="result">The database result.</param>
         /// <returns>The successfully returned value.</returns>
@@ -359,7 +761,9 @@ namespace Project.Tests.EditMode
             return value;
         }
 
-        /// <summary>Checks that a database result contains the expected error code.</summary>
+        /// <summary>
+        /// Checks that a database result contains the expected error code.
+        /// </summary>
         /// <typeparam name="T">The successful value type.</typeparam>
         /// <param name="result">The database result.</param>
         /// <param name="code">The expected database error code.</param>
@@ -372,24 +776,40 @@ namespace Project.Tests.EditMode
             Assert.That(error.Code, Is.EqualTo(code));
         }
 
-        /// <summary>Publishes a minimal ruleset with a leaderboard in the test database.</summary>
-        /// <param name="writer">The open connection used to insert the fixture.</param>
+        /// <summary>
+        /// Publishes a minimal ruleset with a leaderboard in the test database.
+        /// </summary>
+        /// <param name="writer">
+        /// The open connection used to insert the fixture.
+        /// </param>
         private static void InsertLeaderboardFixture(SQLiteConnection writer)
         {
             writer.ExecuteScript(
                 @"PRAGMA foreign_keys = ON;
-                INSERT INTO published_content_versions VALUES ('documentation-001', 0);
-                INSERT INTO asset_refs VALUES ('documentation-001', 'scene', 'test/scene', 'Scene');
-                INSERT INTO rooms (content_version_id, id, label, scene_asset_id)
+                INSERT INTO published_content_versions
+                    VALUES ('documentation-001', 0);
+                INSERT INTO asset_refs
+                    VALUES ('documentation-001', 'scene',
+                            'test/scene', 'Scene');
+                INSERT INTO rooms
+                    (content_version_id, id, label, scene_asset_id)
                     VALUES ('documentation-001', 'room', 'Test room', 'scene');
-                INSERT INTO room_anchors VALUES ('documentation-001', 'room', 'origin', 0, 0, 0, 0, 0, 0, 1);
+                INSERT INTO room_anchors VALUES
+                    ('documentation-001', 'room', 'origin',
+                     0, 0, 0, 0, 0, 0, 1);
                 INSERT INTO interaction_profiles VALUES
-                    ('documentation-001', 'hands', 0.1, 0.1, 0.1, 1, 1, 1, 1, 0, 1000, 5, 0);
-                INSERT INTO physics_profiles VALUES ('documentation-001', 'physics', 0, 1);
+                    ('documentation-001', 'hands', 0.1, 0.1, 0.1,
+                     1, 1, 1, 1, 0, 1000, 5, 0);
+                INSERT INTO physics_profiles
+                    VALUES ('documentation-001', 'physics', 0, 1);
                 INSERT INTO scenarios VALUES
-                    ('documentation-001', 'scenario', 'room', 'Test scenario', 'origin', 'origin', 'hands', 'physics');
-                INSERT INTO rulesets VALUES ('documentation-001', 'normal', 'scenario', 'room', 'Normal');
-                INSERT INTO leaderboards VALUES ('documentation-001', 'normal', 'room', NULL, 10);"
+                    ('documentation-001', 'scenario', 'room', 'Test scenario',
+                     'origin', 'origin', 'hands', 'physics');
+                INSERT INTO rulesets VALUES
+                    ('documentation-001', 'normal', 'scenario',
+                     'room', 'Normal');
+                INSERT INTO leaderboards VALUES
+                    ('documentation-001', 'normal', 'room', NULL, 10);"
             );
         }
     }

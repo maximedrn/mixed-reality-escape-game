@@ -1,0 +1,10 @@
+# Limites après réimport du FBX. Distances en millimètres du modèle.
+palm_gap_mm = 1.0
+arm_leg_gap_mm = 2.0
+seam_mm = 0.25
+seam_degrees = 0.15
+# Comparaisons optionnelles avec les poses des versions précédentes.
+# Retirer ces chemins sur une machine dépourvue des archives locales.
+previous = "../../../../../../artifacts/animation-audit/avant-appui-lacher"
+gait = "../../../../../../artifacts/animation-audit/avant-gestes-tonneau"
+turn = "../../../../../../artifacts/animation-audit/avant-reprise-marche"

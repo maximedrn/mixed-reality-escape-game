@@ -1,0 +1,4 @@
+interface:
+  display_name: "Unity asset and prefab integrity"
+  short_description: "Preserve GUIDs, serialized fields and scene bindings"
+  default_prompt: "Use $tohannic-serialization to trace serialized consumers and preserve their identities through a scoped change."

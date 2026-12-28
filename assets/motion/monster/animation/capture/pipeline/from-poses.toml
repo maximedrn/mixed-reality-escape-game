@@ -1,0 +1,21 @@
+# Itérations rapides depuis les poses préparées précédemment.
+steps = ["direction", "baking", "export", "validation", "gallery"]
+poses = "../../../../../../artifacts/animation-audit/avant-direction"
+workspace = "../../../../../../artifacts/motion/preview"
+# Chemins relatifs à ce fichier. Les dossiers de travail sont réinscriptibles.
+blender = "C:/Program Files/Blender Foundation/Blender 5.3/blender.exe"
+unity = "../../../../../../Unity"
+raw = "../raw"
+# Une liste vide traite toutes les prises. Exemple pour tester le nettoyage
+# takes = ["barrel_open_1", "walk_1"]
+takes = []
+
+[settings]
+cleaning = "cleaning.toml"
+retargeting = "retargeting.toml"
+rigging = "rigging.toml"
+ik = "ik.toml"
+selection = "selection.toml"
+direction = "direction.toml"
+validation = "validation.toml"
+gallery = "gallery.toml"

@@ -1,0 +1,4 @@
+interface:
+  display_name: "Monster perception and memory"
+  short_description: "Limit AI knowledge to valid sensory observations"
+  default_prompt: "Use $tohannic-perception to verify that monster choices depend on bounded, time-stamped evidence."

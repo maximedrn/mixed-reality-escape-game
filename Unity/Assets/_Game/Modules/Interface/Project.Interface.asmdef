@@ -1,0 +1,16 @@
+{
+  "name": "Project.Interface",
+  "rootNamespace": "Project.Interface",
+  "references": [
+    "Project.Core",
+    "Project.GameFlow",
+    "Project.Spatial",
+    "Project.Monster",
+    "Oculus.VR",
+    "Oculus.Interaction",
+    "UnityEngine.UI",
+    "Unity.TextMeshPro",
+    "Unity.RenderPipelines.Universal.Runtime",
+    "Project.Interactions"
+  ]
+}

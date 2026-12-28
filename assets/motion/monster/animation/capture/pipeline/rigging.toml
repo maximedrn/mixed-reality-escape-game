@@ -1,0 +1,5 @@
+# Contrôleurs IK de la main. Décalages et tolérances en mètres.
+stiffness = 0.85
+tip_shift = 0.003
+iterations = 128
+tolerance = 0.002

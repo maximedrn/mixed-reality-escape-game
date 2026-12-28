@@ -1,0 +1,4 @@
+interface:
+  display_name: "SQLite persistence and migrations"
+  short_description: "Protect first boot, transactions and saved data"
+  default_prompt: "Use $tohannic-sqlite to verify resource keys and first-open behavior, then protect user data and transaction boundaries."

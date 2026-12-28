@@ -1,0 +1,4 @@
+interface:
+  display_name: "Scans, meshes and LODs"
+  short_description: "Optimize visual meshes without moving physical anchors"
+  default_prompt: "Use $tohannic-geometry to measure geometry and preserve meter-scale alignment, collision and navigation."

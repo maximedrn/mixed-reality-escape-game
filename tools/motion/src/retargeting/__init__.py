@@ -1,0 +1,1 @@
+"""Monster motion retargeting stage."""

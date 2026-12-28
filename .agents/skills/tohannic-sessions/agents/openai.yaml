@@ -1,0 +1,4 @@
+interface:
+  display_name: "Game flow and leaderboard"
+  short_description: "Protect state transitions, timings and fair ranking"
+  default_prompt: "Use $tohannic-sessions to verify the session lifecycle and its atomic result across duplicate or delayed events."

@@ -6,10 +6,14 @@ namespace Project.Tests.EditMode
     using Project.GameFlow.Application;
     using Project.GameFlow.Domain;
 
-    /// <summary>Verifies session initialization and the allowed state transitions.</summary>
+    /// <summary>
+    /// Verifies session initialization and the allowed state transitions.
+    /// </summary>
     public sealed class SessionServiceTests
     {
-        /// <summary>A new session starts ready and keeps its supplied identity.</summary>
+        /// <summary>
+        /// A new session starts ready and keeps its supplied identity.
+        /// </summary>
         [Test]
         public void CreateStartsReady()
         {
@@ -35,7 +39,10 @@ namespace Project.Tests.EditMode
             Assert.That(error, Is.EqualTo(SessionError.InvalidId));
         }
 
-        /// <summary>Only an active session can finish, and finished sessions are immutable.</summary>
+        /// <summary>
+        /// Only an active session can finish, and finished sessions are
+        /// immutable.
+        /// </summary>
         /// <param name="outcome">The final session state.</param>
         [TestCase(GameState.Won)]
         [TestCase(GameState.Lost)]
@@ -77,6 +84,37 @@ namespace Project.Tests.EditMode
 
             Assert.That(result.TryGetError(out SessionError error), Is.True);
             Assert.That(error, Is.EqualTo(SessionError.InvalidTransition));
+        }
+
+        /// <summary>
+        /// Verifies that playing session can pause and resume.
+        /// </summary>
+        [Test]
+        public void PlayingSessionCanPauseAndResume()
+        {
+            SessionService
+                .Transition(CreateReadySession(), GameState.Playing)
+                .TryGetValue(out GameSession playing);
+            Assert.That(
+                SessionService
+                    .Transition(playing, GameState.Paused)
+                    .TryGetValue(out GameSession paused),
+                Is.True
+            );
+            Assert.That(paused.State, Is.EqualTo(GameState.Paused));
+            Assert.That(paused.Id, Is.EqualTo(playing.Id));
+            Assert.That(
+                SessionService.Transition(paused, GameState.Won).IsFailure,
+                Is.True
+            );
+            Assert.That(
+                SessionService
+                    .Transition(paused, GameState.Playing)
+                    .TryGetValue(out GameSession resumed),
+                Is.True
+            );
+            Assert.That(resumed.State, Is.EqualTo(GameState.Playing));
+            Assert.That(resumed.Id, Is.EqualTo(playing.Id));
         }
 
         /// <summary>A default session cannot be started.</summary>

@@ -1,0 +1,5 @@
+# Gabarit et bundle WebGL de la visionneuse autonome.
+labels = "labels.toml"
+template = "../review/galerie/player.html"
+bundle = "../../../../../../artifacts/animation-audit/Visualisation/viewer.js"
+licence = "../../../../../../artifacts/animation-audit/Visualisation/node_modules/three/LICENSE"

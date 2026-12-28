@@ -1,0 +1,4 @@
+interface:
+  display_name: "Hand tracking and gestures"
+  short_description: "Arbitrate tracked hands, pinch and assisted throw"
+  default_prompt: "Use $tohannic-hands to verify gesture ownership, loss of tracking and intentional release without changing the calibration utility."

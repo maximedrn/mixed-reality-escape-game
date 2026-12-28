@@ -6,7 +6,9 @@
         "UnityEditor.TestRunner",
         "Project.Core",
         "Project.Spatial",
-        "Project.Interactions"
+        "Project.Interactions",
+        "Project.Interface",
+        "Project.Monster"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],

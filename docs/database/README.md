@@ -1,6 +1,6 @@
 # Schéma relationnel de Tohannic
 
-[schema.sql.bytes](../../Unity/Assets/_Game/Modules/Persistence/Resources/Tohannic/Database/schema.sql.bytes) contient toutes les tables, colonnes, clés, contraintes, index et vues. [seed.sql.bytes](../../Unity/Assets/_Game/Modules/Persistence/Resources/Tohannic/Database/seed.sql.bytes) initialise les types pris en charge et les entrées recensées dans la documentation. L’extension `.bytes` permet d’embarquer le SQL comme ressource Unity.
+[schema.sql.bytes](../../Unity/Assets/_Game/Modules/Persistence/Resources/Database/schema.sql.bytes) contient toutes les tables, colonnes, clés, contraintes, index et vues. [seed.sql.bytes](../../Unity/Assets/_Game/Modules/Persistence/Resources/Database/seed.sql.bytes) initialise les types pris en charge et les entrées recensées dans la documentation. L’extension `.bytes` permet d’embarquer le SQL comme ressource Unity.
 
 ```mermaid
 erDiagram
@@ -80,7 +80,7 @@ Unity lance l’initialisation de `tohannic.db` dans `Application.persistentData
 
 Un module Unity référence l’assemblage `Project.Persistence` et attend `GameDatabase.OpenAsync()` avant d’utiliser [`IGameDatabase`](../../Unity/Assets/_Game/Modules/Persistence/IGameDatabase.cs). L’ouverture charge les ressources sur le thread Unity. Le travail SQLite s’exécute ensuite en arrière-plan et chaque opération rend un `Result<T, DatabaseError>`. Utiliser `TryGetValue` ou `TryGetError` pour traiter le résultat.
 
-Les textes de `DatabaseError.Message` sont définis dans le fichier C# dédié. Les diagnostics de SQLite et du système de fichiers sont disponibles dans `DatabaseError.TechnicalDetails` pour les logs. [DatabaseErrorMessages.cs](../../Unity/Assets/_Game/Modules/Persistence/Infrastructure/DatabaseErrorMessages.cs)
+Les textes de `DatabaseError.Message` sont définis dans le fichier C# dédié. Les diagnostics de SQLite et du système de fichiers sont disponibles dans `DatabaseError.TechnicalDetails` pour les logs. [DatabaseErrorMessages.cs](../../Unity/Assets/_Game/Modules/Persistence/Database/Repository/DatabaseErrorMessages.cs)
 
 - Les opérations sur les joueurs couvrent la création, la consultation, la liste et le changement de pseudonyme.
 - `ReadLeaderboardAsync` filtre les scores par version et ruleset. `ReadPlayerStatsAsync` lit les statistiques agrégées du joueur.
@@ -92,7 +92,7 @@ Les textes de `DatabaseError.Message` sont définis dans le fichier C# dédié. 
 Depuis la racine du dépôt, utiliser un nouveau fichier SQLite.
 
 ```bash
-database_scripts=Unity/Assets/_Game/Modules/Persistence/Resources/Tohannic/Database
+database_scripts=Unity/Assets/_Game/Modules/Persistence/Resources/Database
 sqlite3 -bail tohannic-schema.db \
     'PRAGMA foreign_keys = ON;' 'BEGIN IMMEDIATE;' \
     ".read $database_scripts/schema.sql.bytes" ".read $database_scripts/seed.sql.bytes" \

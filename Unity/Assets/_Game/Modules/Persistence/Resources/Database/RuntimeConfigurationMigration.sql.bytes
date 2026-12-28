@@ -1,0 +1,15 @@
+CREATE TABLE runtime_configuration_documents (
+    document_kind TEXT NOT NULL CHECK (document_kind IN ('settings', 'language.fr')),
+    source_hash TEXT NOT NULL CHECK (length(source_hash) = 64),
+    payload TEXT NOT NULL CHECK (length(payload) > 0),
+    PRIMARY KEY (document_kind, source_hash)
+) STRICT;
+
+CREATE TABLE runtime_configuration_active (
+    document_kind TEXT PRIMARY KEY,
+    source_hash TEXT NOT NULL,
+    FOREIGN KEY (document_kind, source_hash)
+        REFERENCES runtime_configuration_documents (document_kind, source_hash)
+) STRICT;
+
+PRAGMA user_version = 2;

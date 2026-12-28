@@ -1,0 +1,4 @@
+interface:
+  display_name: "Monster rig and motion"
+  short_description: "Check retargeting, root motion and action timing"
+  default_prompt: "Use $tohannic-animation to inspect the source rig, locomotion authority and event timing across the animation pipeline."

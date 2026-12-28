@@ -10,9 +10,10 @@ VALIDATE_HELP: Final[str] = (
     "Check inputs and camera calibration without running FreeMoCap."
 )
 CONFIG_HELP: Final[str] = "Path to the TOML project configuration."
-INVALID_DETECTOR: Final[str] = (
-    "Unsupported detector: {detector}. Only RTMPose is supported."
-)
+FBX_REQUIRES_MEDIAPIPE: Final[str] = "FBX export requires MediaPipe."
+INVALID_BLENDER: Final[str] = "Blender executable does not exist: {path}"
+BLENDER_EXPORT_FAILED: Final[str] = "Blender FBX export failed: {detail}"
+MISSING_FBX: Final[str] = "Blender did not produce a valid FBX at {path}"
 INVALID_CALIBRATION: Final[str] = (
     "Calibration has no camera section for: {camera}"
 )

@@ -1,0 +1,14 @@
+# Numéro de la prise dans raw/<action>_<numéro>/3d_models/.
+# Exemple : chest_open = 2 utilise chest_open_2.fbx.
+attack_backhand = 1
+attack_down = 1
+attack_up = 1
+attack_final = 1
+
+# La fermeture du casier et les deux sorties du tonneau réutilisent
+# la prise d'ouverture. Leurs trajectoires sont calculées séparément.
+barrel_open = 1
+chest_open = 2
+locker_open = 2
+curtain_open_left = 2
+curtain_open_right = 2

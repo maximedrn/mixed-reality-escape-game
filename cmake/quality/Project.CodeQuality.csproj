@@ -4,10 +4,23 @@
     <LangVersion>9.0</LangVersion>
     <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <Modules>../../Unity/Assets/_Game/Modules</Modules>
   </PropertyGroup>
   <ItemGroup>
-    <Compile Include="../../Unity/Assets/_Game/Modules/*/Domain/**/*.cs" />
-    <Compile Include="../../Unity/Assets/_Game/Modules/*/Application/**/*.cs" />
-    <Compile Include="../../Unity/Assets/_Game/Modules/*/Ports/**/*.cs" />
+    <Compile Include="$(Modules)/Core/Model/**/*.cs" />
+    <Compile Include="$(Modules)/Core/Configuration/**/*.cs" />
+    <Compile Include="$(Modules)/GameFlow/Session/Model/**/*.cs" />
+    <Compile Include="$(Modules)/GameFlow/Session/Controller/**/*.cs" />
+    <Compile Include="$(Modules)/Interactions/*/Model/**/*.cs" />
+    <Compile Include="$(Modules)/Interface/Grimoire/Model/**/*.cs" />
+    <Compile Include="$(Modules)/Puzzles/Model/**/*.cs" />
+    <Compile Include="$(Modules)/Monster/Decision/Model/MonsterState.cs" />
+    <Compile Include="$(Modules)/Monster/Decision/Model/DifficultyProfile.cs" />
+    <Compile Include="$(Modules)/Monster/Perception/Model/VisualBand.cs" />
+    <Compile Include="$(Modules)/Monster/Perception/Model/ObservationKind.cs" />
+    <Compile Include="$(Modules)/Persistence/Database/Model/**/*.cs" />
+    <Compile Include="$(Modules)/*/Ports/**/*.cs" />
+    <Compile Include="$(Modules)/*/Constants/**/*.cs"
+      Exclude="$(Modules)/Spatial/Constants/RoomAppearanceLabels.cs;$(Modules)/Interface/Constants/HandTrackingConstants.cs" />
   </ItemGroup>
 </Project>

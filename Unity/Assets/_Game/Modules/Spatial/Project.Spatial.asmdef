@@ -5,6 +5,6 @@
     "Project.Core",
     "Oculus.VR",
     "meta.xr.mrutilitykit",
-    "UnityEngine.UI"
+    "Unity.RenderPipelines.Universal.Runtime"
   ]
 }

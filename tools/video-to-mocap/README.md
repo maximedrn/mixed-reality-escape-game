@@ -1,12 +1,13 @@
 # Video to MoCap
 
-Process synchronized multi-camera recordings with the FreeMoCap V2 post-hoc pipeline. Each animation produces native motion-capture data for separate retargeting to the game rig.
+Process synchronized multi-camera recordings with the FreeMoCap V2 post-hoc pipeline. Each animation produces native motion-capture data. MediaPipe captures can also produce an animated FBX through FreeMoCap's Blender addon.
 
 ## Requirements
 
 - Python 3.12 and [uv](https://docs.astral.sh/uv/).
 - At least two synchronized videos per animation, with matching frame rates and frame counts.
 - A FreeMoCap calibration TOML. Each recording must match its camera's calibration.
+- Blender for FBX exports. The FBX example uses Blender 5.3.
 
 ## Setup
 
@@ -30,8 +31,7 @@ To select a subset of clips, add a top-level `only = ["alert_1"]` above
 uv run --locked --project tools/video-to-mocap freemocap-batch validate --config assets/motion/monster/animation/capture/config.toml
 ```
 
-Choose a new output directory in your TOML before running `build` to produce
-another set of captures:
+Choose a new output directory in your TOML before running `build` to produce another set of captures:
 
 ```bash
 uv run --locked --project tools/video-to-mocap freemocap-batch build --config assets/motion/monster/animation/capture/config.toml

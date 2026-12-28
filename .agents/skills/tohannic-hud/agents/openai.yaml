@@ -1,0 +1,4 @@
+interface:
+  display_name: "World-space HUD and feedback"
+  short_description: "Improve world-space readouts and interaction cues"
+  default_prompt: "Use $tohannic-hud to preserve the calibration messages while reducing unnecessary HUD work and checking both eyes."

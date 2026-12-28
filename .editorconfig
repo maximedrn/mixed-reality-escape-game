@@ -95,6 +95,9 @@ dotnet_diagnostic.SA1111.severity = none
 # The repository's naming rule requires an underscore on private fields.
 dotnet_diagnostic.SA1309.severity = none
 
+# TOH001 (cmake/quality/LiteralCheck) also requires every authored literal and const field
+# to live in a dedicated Constants file or the versioned language/settings data.
+# Tests and local mathematical identities 0, 1, -1 are exempt.
 # SonarAnalyzer.CSharp: magic numbers, duplicate strings, nesting, complexity.
 # S134's documented default maximum is 3 nested control-flow statements.
 dotnet_diagnostic.S109.severity = error
@@ -119,7 +122,7 @@ dotnet_diagnostic.S4462.severity = error
 dotnet_diagnostic.S3168.severity = warning
 dotnet_diagnostic.S2486.severity = error
 
-[*.{json,yml,yaml}]
+[*.{json,jsonc,yml,yaml}]
 indent_size = 2
 
 [*.md]

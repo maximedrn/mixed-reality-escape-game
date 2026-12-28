@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="fr">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tohannic · Du geste à la créature</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--mute:#a5b1b8;--edge:#28343a;--gold:#ffcc87}
+body{margin:0;background:#0e1519;color:#f5efe5;font:15px/1.5 system-ui}
+main{width:min(1440px,94%);margin:32px auto 80px}
+header,nav,.row,footer{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+header{justify-content:space-between;margin-bottom:24px}
+aside,small,p,footer{color:var(--mute)}
+h1,h2{font:normal clamp(30px,3vw,48px) Georgia,serif;margin:4px 0}
+h2{font-size:26px;margin:24px 0 12px}
+b,output,code{font:14px ui-monospace,Consolas,monospace}
+b{color:var(--gold);font-size:12px;letter-spacing:2px}
+nav{border-block:1px solid var(--edge);padding:14px 0}
+button,select{background:#1b292e;color:inherit;padding:9px 14px;
+border:1px solid #405057;font:inherit;border-radius:6px;cursor:pointer}
+button:hover,select:hover{border-color:var(--gold)}
+#play{background:var(--gold);color:#182227;min-width:106px}
+#take{min-width:230px}
+a{color:var(--gold);text-underline-offset:4px}
+a:hover{color:white}
+.fill{flex:1}
+.deck{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));
+gap:8px;margin:18px 0 10px}
+article{background:#152025;border:1px solid var(--edge);
+border-radius:8px;overflow:hidden}
+article select,article button{border:0;width:100%;text-align:left;
+background:#1d2b31;font-weight:600;min-height:44px}
+canvas,img{display:block;width:100%;aspect-ratio:1/1}
+article:last-child{background:#333a40}
+#scrub{flex:1;min-width:160px;accent-color:var(--gold)}
+#frame{min-width:104px}
+#angle{accent-color:#91d6cc;width:108px;vertical-align:middle}
+#links,footer{margin-top:22px;border-top:1px solid var(--edge);padding-top:14px}
+#measure{color:#a7e4d7}
+ol{list-style:none;padding:0;counter-reset:stages}
+li{counter-increment:stages;display:grid;align-items:center;
+grid-template-columns:2em 18em 1fr 10em;gap:12px;
+border-bottom:1px solid var(--edge);padding:10px 0}
+li:before{content:counter(stages,decimal-leading-zero);color:var(--mute)}
+code{color:#a4b9be;overflow-wrap:anywhere;font-size:12px}
+time{font-size:13px;color:var(--mute);text-align:right}
+@media(max-width:890px){.deck{grid-template-columns:repeat(2,minmax(0,1fr))}
+li{grid-template-columns:2em 1fr}code,time{grid-column:2;text-align:left}
+#take,article select,article button{font-size:13px;min-width:0;padding:7px}}
+</style>
+<main>
+<header>
+<div><b>TOHANNIC &nbsp; / &nbsp; ARCHIVES DU MOUVEMENT</b>
+<h1>Du geste à la créature</h1>
+<aside>__COUNT__ prises · __FRAMES__ images utiles · FreeMoCap et Blender</aside></div>
+<div><b>IMAGES AVEC INTERSECTION MAIN-CORPS</b>
+<div style="font:30px Georgia;margin-top:6px">__BEFORE__ &nbsp;→&nbsp;
+<span style="color:#a7e4d7">__AFTER__</span></div>
+<small>Ancienne bibliothèque et version corrigée, deux niveaux de détail</small>
+</div></header>
+<nav><label for="take">Prise</label><select id="take"></select>
+<span class="fill"></span><label>Angle de vue <input type="range" id="angle"
+min="-180" max="180" value="-26"></label>
+<a href="monster.mp4">Film de contrôle ↗</a></nav>
+<section class="deck">
+<article><select aria-label="Étape de départ"></select><canvas></canvas></article>
+<article><select aria-label="Étape intermédiaire"></select><canvas></canvas></article>
+<article><select aria-label="Étape finale"></select><canvas></canvas></article>
+<article><button id="still" title="Afficher cette image dans les trois vues"></button>
+<a id="full"><img id="image" alt="Maillage rendu dans Blender"></a></article>
+</section>
+<div class="row"><button id="play">Lecture</button>
+<input id="scrub" aria-label="Image" type="range" min="0" value="0">
+<output id="frame"></output><select id="rate" aria-label="Cadence">
+<option value="48">48 i/s · monstre</option><option value="60">60 i/s · capture</option>
+<option value="12">12 i/s · détail</option></select></div>
+<p id="measure"></p>
+<small>Les trois vues suivent le bassin et partagent la même image.
+Les axes de la capture sont redressés pour la comparaison. L’image 1 du monstre
+correspond à l’image 2 du FBX brut après retrait de la pose de calibration.
+Le rendu fixe montre le maximum de correction cumulé des épaules.
+Cliquez sur son titre pour retrouver cette pose. Les points bruts manquants
+ou situés à plus de trois mètres sur un axe sont masqués dans l’aperçu.</small>
+<div class="row" id="links"></div>
+<h2>Journal de la prise</h2>
+<small>Les heures sont en UTC. Chaque ligne donne le fichier et son empreinte
+SHA-256. Le journal JSON relie chaque étape à la précédente et conserve les
+réglages. Les fichiers NPZ contiennent les matrices en coordonnées monde.</small>
+<ol id="history"></ol>
+<footer>
+<a href="skin-before.json">Avant</a><a href="skin-after.json">Après</a>
+<a href="skin-half.json">Entre les images</a>
+<a href="skin-fbx.json">FBX réimporté</a>
+<a href="retargeted/library-validation.json">Appuis et articulations</a>
+<a href="runtime/skin-unity.json">Contrôle Unity</a>
+<a href="manifest.json">Inventaire</a><a href="manifest.sha256">Empreinte</a>
+</footer>
+<p>Le contrôle utilise les triangles déformés, sauf ceux de l’avant-bras
+raccordé à la main testée. Les mesures portent sur les instants échantillonnés.
+Les positions manipulées ensuite dans Unity dépendent de la scène.</p>
+</main>
+<script>
+const $=id=>document.getElementById(id)
+const titles={source:"FBX brut",raw:"Capture brute",trimmed:"Sans calibration",
+filtered:"Mouvement filtré",aligned:"Recalage des appuis",planted:"Pieds stabilisés",
+clean_fbx:"FBX nettoyé",bind:"Modèle de référence",retarget:"Transfert sur le monstre",
+grounded:"Appuis du monstre",smoothed:"Avant protection",guarded:"Mains protégées",
+final:"Pose finale avec IK",render:"Rendu Blender"}
+const takes=__TAKES__
+const pickers=[...document.querySelectorAll("article select")]
+const views=document.querySelectorAll("canvas")
+const edges=[[0,1],[1,2],[2,3],[3,4]]
+for(const j of [5,14]){
+ edges.push([2,j],[j,j+1],[j+1,j+2],[j+2,j+3],[j+3,j+4],
+ [0,j+5],[j+5,j+6],[j+6,j+7],[j+7,j+8])
+}
+let data,run=false,clock=0,frame=0
+function draw(view,points,tint){
+ const ctx=view.getContext("2d")
+ const yaw=Number($("angle").value)*Math.PI/180
+ const coords=[]
+ for(let i=0;i<points.length;i+=3){
+  const x=points[i],y=points[i+1],z=points[i+2]
+  if(x===null){coords.push(null);continue}
+  const depth=y*Math.cos(yaw)+x*Math.sin(yaw)
+  coords.push([320+.37*(x*Math.cos(yaw)-y*Math.sin(yaw)),
+   506-.37*z-.045*depth])
+ }
+ ctx.clearRect(0,0,640,640)
+ ctx.lineCap="round"
+ function line(p,q,c,w){
+  ctx.strokeStyle=c;ctx.lineWidth=w;ctx.beginPath()
+  ctx.moveTo(...p);ctx.lineTo(...q);ctx.stroke()
+ }
+ for(let i=-5;i<=5;i++){
+  line([320+i*48,454],[320+i*80,590],"#28383c",1)
+  line([0,506+i*11],[640,506+i*11],"#28383c",1)
+ }
+ line([0,506],[640,506],"#486066",2)
+ for(const [a,b] of edges)if(coords[a]&&coords[b])line(coords[a],coords[b],tint,8)
+ coords.forEach((point,i)=>{
+  if(!point)return
+  const [x,y]=point
+  ctx.beginPath();ctx.arc(x,y,i===4?15:6,0,2*Math.PI)
+  ctx.fillStyle=[7,8,9,16,17,18].includes(i)?"#ffbb6e":"#eff6f0"
+  ctx.fill()
+ })
+}
+function update(){
+ if(!data)return
+ const i=Math.floor(frame)
+ $("scrub").value=i
+ $("frame").value=(i+1)+" / "+data.action.frames
+ pickers.forEach((s,j)=>draw(views[j],data.poses[s.value][i],
+  ["#89abb9","#ddaf73","#79d9c4"][j]))
+ const arm=data.action.hand_guard
+ const repaired=data.history[3].digit_repairs_zero_based
+ const gap=repaired&&Object.values(repaired).some(list=>list.includes(i))
+ $("measure").textContent="Intersections sur cette prise · "+data.before+
+ " → "+data.after+" images     /     Épaule gauche "+arm.Left.swing_deg[i].toFixed(1)+
+ "°     /     Droite "+arm.Right.swing_deg[i].toFixed(1)+"°     /     Brut "+(i+2)+(gap?" · Mesure des doigts interpolée":"")
+}
+function pause(){
+ run=false;$("play").textContent="Lecture"
+}
+function link(text,path){
+ const a=document.createElement("a");a.textContent=text;a.href=path;return a
+}
+function show(next){
+ if(next.take!==$("take").value)return
+ data=next
+ const dir="takes/"+data.take+"/",info=data.history
+ const still=info.at(-1).frame
+ frame=still-1
+ $("still").textContent="Rendu fixe · image "+still
+ $("still").onclick=()=>{pause();frame=still-1;update()}
+ $("image").src=$("full").href=dir+"render.png"
+ $("scrub").max=data.action.frames-1
+ const raw="inputs/raw/"+data.take+".fbx"
+ const cleaned="corrected/"+info[6].family+"/"+data.take+".fbx"
+ const paths={source:raw,clean_fbx:cleaned,bind:"inputs/Monster.fbx"}
+ $("links").replaceChildren(link("FBX brut",raw),link("FBX nettoyé",cleaned),
+ link("Bibliothèque Blender","retargeted/MonsterRetargeted.blend"),
+ link("FBX final","retargeted/MonsterRetargeted.fbx"),
+ link("Journal JSON",dir+"history.json"))
+ $("history").replaceChildren(...info.map(e=>{
+  const li=document.createElement("li"),code=document.createElement("code")
+  const time=document.createElement("time")
+  code.textContent=e.sha256;time.textContent=e.utc.slice(11,23)+" UTC"
+  li.append(link(titles[e.stage],paths[e.stage]||dir+e.file),code,time)
+  return li
+ }))
+ pickers.forEach((s,j)=>{
+  let old=s.value
+  s.replaceChildren(...Object.keys(data.poses).map(v=>new Option(titles[v],v)))
+  s.value=old||["raw","smoothed","final"][j];s.onchange=update
+ })
+ update()
+}
+for(const v of views)v.width=v.height=640
+for(const t of takes)$("take").add(new Option(t,t))
+function loadTake(){
+ pause()
+ const script=document.createElement("script")
+ script.src="takes/"+$("take").value+"/review.js"
+ script.onload=()=>script.remove()
+ script.onerror=()=>{$("measure").textContent="Données de la prise indisponibles."}
+ document.body.append(script)
+}
+$("take").value="walk_1";$("take").onchange=loadTake
+$("angle").oninput=update
+$("scrub").oninput=()=>{pause();frame=Number($("scrub").value);update()}
+$("play").onclick=()=>{
+ if(!data)return
+ if(run){pause();return}
+ run=true;clock=performance.now();$("play").textContent="Pause"
+}
+function tick(t){
+ if(run){
+  frame=(frame+Math.max(0,t-clock)*Number($("rate").value)/1000)%data.action.frames
+  clock=t;update()
+ }
+ requestAnimationFrame(tick)
+}
+loadTake();requestAnimationFrame(tick)
+</script>
+</html>

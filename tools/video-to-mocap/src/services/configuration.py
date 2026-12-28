@@ -7,7 +7,7 @@ from pathlib import Path
 from tomllib import load
 
 from src.models.configuration import BatchConfig
-from src.models.runtime import Batch, Job, SourceVideo
+from src.models.runtime import Batch, FbxExport, Job, SourceVideo
 from src.services.validation import calibration_camera_ids, read_calibration
 from src.utils.constants import (
     ALLOWED_VIDEO_EXTENSIONS,
@@ -16,6 +16,7 @@ from src.utils.constants import (
 )
 from src.utils.messages import (
     DUPLICATE_VIDEO,
+    INVALID_BLENDER,
     INVALID_VIDEO,
     INVALID_VIDEO_FORMAT,
     NOT_FOUND,
@@ -67,6 +68,10 @@ def validate_destinations(
             for video in animation.videos
         ),
     }
+    if config.output.fbx is not None:
+        inputs.add(
+            root / Path(config.output.fbx.blender_executable).expanduser()
+        )
     protected: list[Path] = sorted(
         {
             location
@@ -103,6 +108,16 @@ def load_configuration(path: Path) -> Batch:
     root: Path = config_path.resolve().parent
     calibration: Path = resolve_path(root, config.capture.calibration)
     output: Path = resolve_path(root, config.output.directory)
+    fbx: FbxExport | None = None
+    if config.output.fbx is not None:
+        blender: Path = resolve_path(
+            root, config.output.fbx.blender_executable
+        )
+        if not blender.is_file():
+            raise FileNotFoundError(INVALID_BLENDER.format(path=blender))
+        fbx = FbxExport(
+            blender_executable=blender, rest_pose=config.output.fbx.rest_pose
+        )
     if not calibration.is_file():
         raise FileNotFoundError(INVALID_VIDEO.format(path=calibration))
     camera_ids: list[str] = calibration_camera_ids(
@@ -142,9 +157,8 @@ def load_configuration(path: Path) -> Batch:
     return Batch(
         calibration=calibration,
         output=output,
-        detector=config.capture.detector,
-        model_name=config.capture.rtmpose_model_name,
-        confidence=config.capture.confidence_threshold,
+        capture=config.capture,
+        fbx=fbx,
         processing=config.processing,
         jobs=jobs,
     )

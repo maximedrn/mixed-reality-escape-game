@@ -1,0 +1,4 @@
+interface:
+  display_name: "Monster decision and attack rules"
+  short_description: "Preserve deterministic FSM and interruptible attacks"
+  default_prompt: "Use $tohannic-monster to reconcile current states with the requested behavior and verify interrupted attacks and action ownership."

@@ -3,6 +3,7 @@
   "rootNamespace": "Project.Monster",
   "references": [
     "Project.Core",
-    "Project.Spatial"
+    "Project.Spatial",
+    "Project.Interactions"
   ]
 }

@@ -1,0 +1,100 @@
+{
+  "archive_sha256": "9a970783e3af180f86a5112f0068fd12aef50c568dd81c53a15e2307d7def07d",
+  "source": "https://doi.org/10.17863/CAM.115757",
+  "license": "CC BY 4.0",
+  "held_out_participants": [
+    9,
+    10
+  ],
+  "pose_prototypes": 327,
+  "middle_augmented": 32,
+  "motion_prototypes": 72,
+  "pose": {
+    "Unknown": {
+      "training": 10687,
+      "test": 3318,
+      "correct": 2966,
+      "accuracy": 0.8939
+    },
+    "OpenHand": {
+      "training": 4160,
+      "test": 1040,
+      "correct": 1021,
+      "accuracy": 0.9817
+    },
+    "ClosedHand": {
+      "training": 2080,
+      "test": 520,
+      "correct": 478,
+      "accuracy": 0.9192
+    },
+    "PinchIndex": {
+      "training": 4280,
+      "test": 1224,
+      "correct": 1021,
+      "accuracy": 0.8342
+    },
+    "PinchRing": {
+      "training": 2028,
+      "test": 492,
+      "correct": 490,
+      "accuracy": 0.9959
+    },
+    "PinchPinky": {
+      "training": 2003,
+      "test": 489,
+      "correct": 489,
+      "accuracy": 1.0
+    },
+    "Point": {
+      "training": 899,
+      "test": 0,
+      "accuracy": null
+    },
+    "PinchMiddle": {
+      "training": 7,
+      "test": 0,
+      "accuracy": null
+    }
+  },
+  "motion": {
+    "Up": {
+      "training": 44,
+      "test": 11,
+      "accuracy": 1.0
+    },
+    "Down": {
+      "training": 97,
+      "test": 11,
+      "accuracy": 0.9091
+    },
+    "Backward": {
+      "training": 31,
+      "test": 6,
+      "accuracy": 1.0
+    },
+    "Forward": {
+      "training": 9,
+      "test": 9,
+      "accuracy": 0.8889
+    },
+    "Left": {
+      "training": 10,
+      "test": 4,
+      "accuracy": 1.0
+    },
+    "Right": {
+      "training": 2,
+      "test": 1,
+      "accuracy": 1.0
+    }
+  },
+  "egocentric_point": {
+    "source": "https://huggingface.co/datasets/travis-moore/egocentric-xr-hand-gestures",
+    "license": "CC BY 4.0",
+    "training": 72,
+    "test": 36,
+    "accuracy": 1.0,
+    "split": "same participant, temporal holdout"
+  }
+}

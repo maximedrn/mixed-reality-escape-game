@@ -6,12 +6,14 @@ from json import dumps
 from pathlib import Path
 from shutil import copy2, rmtree
 from tempfile import TemporaryDirectory
+from time import monotonic
 
 from tomlkit import dumps as toml_dumps
 from tomlkit import parse
 from tomlkit.toml_document import TOMLDocument
 
 from src.models.runtime import Batch, Job, JobResult
+from src.services.blender import export_fbx
 from src.services.freemocap import process_recording
 from src.services.validation import (
     calibration_camera_ids,
@@ -20,12 +22,12 @@ from src.services.validation import (
     validate_video_streams,
 )
 from src.utils.constants import (
+    CALIBRATION_FIELD,
     CALIBRATION_FILE,
     EMPTY_DETAILS,
     JSON_INDENT,
     JSON_MODEL_MODE,
     RECORDING_INFO_SUFFIX,
-    REPORT_CALIBRATION_FIELD,
     REPORT_FILE,
     REPORT_RESULTS_FIELD,
     STATUS_FAILED,
@@ -140,7 +142,10 @@ def run_one(
         working: Path = Path(temp) / job.name
         working.mkdir()
         stage_recording(job, working, batch.calibration)
+        deadline: float = monotonic() + timeout
         process_recording(job, batch, working, fps, timeout)
+        if batch.fbx is not None:
+            export_fbx(working, batch.fbx, fps, deadline - monotonic())
         publish_recording(working, destination, overwrite)
     print(COMPLETED.format(name=job.name, output=destination))
     return JobResult(
@@ -166,7 +171,7 @@ def write_report(batch: Batch, results: list[JobResult]) -> None:
         report.write_text(
             dumps(
                 {
-                    REPORT_CALIBRATION_FIELD: str(batch.calibration),
+                    CALIBRATION_FIELD: str(batch.calibration),
                     REPORT_RESULTS_FIELD: [
                         result.model_dump(mode=JSON_MODEL_MODE)
                         for result in results

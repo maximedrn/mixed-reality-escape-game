@@ -13,11 +13,15 @@ from time import monotonic, perf_counter, sleep
 from types import ModuleType
 from typing import TYPE_CHECKING, Any, Protocol, cast
 
+from src.models.configuration import CaptureConfig
 from src.models.runtime import Batch, Job
 from src.utils.constants import (
     ALL_FILES_GLOB,
     BINARY_FLAG_TYPE,
+    CALIBRATION_FIELD,
     CALIBRATION_FILE,
+    CONFIDENCE_FIELD,
+    DETECTOR_FIELD,
     FREEMOCAP_CONFIG_MODULE,
     FREEMOCAP_LOG_CONSUMER_MODULE,
     FREEMOCAP_MANAGER_MODULE,
@@ -27,11 +31,16 @@ from src.utils.constants import (
     POLL_SECONDS,
     PROCESS_MODE,
     RESULT_EXTENSIONS,
+    RTMPOSE_CONFIDENCE_FIELD,
     SKELLYCAM_INFO_MODULE,
     SKELLYCAM_MANAGED_MODULE,
     SKELLYCAM_WORKERS_MODULE,
     SKELLYLOGS_MODULE,
+    STATUS_COMPLETE,
     STATUS_FAILED,
+    TRACKER_DEFINITIONS_MODULE,
+    TRACKER_SCHEMA_FILE,
+    UTF8_ENCODING,
 )
 from src.utils.messages import (
     MISSING_FREEMOCAP,
@@ -56,6 +65,8 @@ class ProgressMessage(Protocol):  # pylint: disable=too-few-public-methods
 
 class Pipeline(Protocol):
     """Methods used to monitor and shut down the native pipeline."""
+
+    id: str
 
     @property
     def alive(self) -> bool:
@@ -163,6 +174,19 @@ def is_valid_output(folder: Path) -> bool:
     )
 
 
+def write_mediapipe_schema(folder: Path) -> None:
+    """Replace the RTMPose schema written by the pinned posthoc pipeline.
+
+    :param folder: Staged MediaPipe recording.
+    :type folder: Path
+    :return: No return value.
+    :rtype: None
+    """
+    definitions: ModuleType = import_module(TRACKER_DEFINITIONS_MODULE)
+    schema: str = definitions.MEDIAPIPE_WHOLEBODY_DEFINITION.model_dump_json()
+    (folder / TRACKER_SCHEMA_FILE).write_text(schema, encoding=UTF8_ENCODING)
+
+
 def process_recording(
     job: Job,
     batch: Batch,
@@ -213,14 +237,20 @@ def process_recording(
             recording_name=working_dir.name,
             recording_directory=str(working_dir.parent),
         )
+        detector_options: dict[str, object] = batch.capture.model_dump(
+            exclude={CALIBRATION_FIELD, DETECTOR_FIELD}
+        )
+        if isinstance(batch.capture, CaptureConfig):
+            detector_options[RTMPOSE_CONFIDENCE_FIELD] = detector_options.pop(
+                CONFIDENCE_FIELD
+            )
         config: Any = config_type(
-            detector_type=batch.detector,
-            rtmpose_model_name=batch.model_name,
-            rtmpose_confidence_threshold=batch.confidence,
+            detector_type=batch.capture.detector,
             video_fps=fps,
             calibration_toml_path=str(working_dir / CALIBRATION_FILE),
             export_to_blender=False,
             auto_open_blend_file=False,
+            **detector_options,
         )
         pipeline = cast(
             Pipeline,
@@ -230,6 +260,8 @@ def process_recording(
             ),
         )
         monitor_pipeline(pipeline, job.name, working_dir, timeout)
+        if not isinstance(batch.capture, CaptureConfig):
+            write_mediapipe_schema(working_dir)
     finally:
         if pipeline is not None:
             pipeline.shutdown()
@@ -269,8 +301,12 @@ def monitor_pipeline(
             raise RuntimeError(
                 PROCESS_FAILED.format(name=name, detail=errors[-1])
             )
+        aggregator: tuple[str, float] | None = last.get(pipeline.id)
+        if aggregator is not None and aggregator[0] == STATUS_COMPLETE:
+            break
         sleep(POLL_SECONDS)
-    track_progress(pipeline.drain_and_get_messages(), name, last, errors)
+    if not pipeline.alive:
+        track_progress(pipeline.drain_and_get_messages(), name, last, errors)
     if errors:
         raise RuntimeError(PROCESS_FAILED.format(name=name, detail=errors[-1]))
     if not is_valid_output(working_dir):

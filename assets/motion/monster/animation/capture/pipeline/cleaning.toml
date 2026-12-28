@@ -1,0 +1,16 @@
+# Lissage et durée de référence du sol local, en secondes.
+smooth_sigma_seconds = 0.025
+local_floor_seconds = 1.0
+contact_blend_seconds = 0.08
+
+# Hystérésis d'appui, distances en mètres et vitesses en m/s.
+contact_enter = 0.020
+contact_exit = 0.040
+contact_speed_enter = 0.16
+contact_speed_exit = 0.25
+min_swing_clearance = 0.015
+contact_tolerance = 0.005
+
+# Déplacements acceptés pour considérer une prise comme statique, en m.
+static_travel = 0.12
+static_root_radius = 0.22

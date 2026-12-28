@@ -4,3 +4,7 @@
 
 # Include code quality file.
 !/Project.CodeQuality.csproj
+
+/LiteralCheck/bin/
+/LiteralCheck/obj/
+!/LiteralCheck/LiteralCheck.csproj

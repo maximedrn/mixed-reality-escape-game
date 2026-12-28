@@ -1,0 +1,36 @@
+# Dimensions du préfabriqué et cible du coup final, en mètres du jeu.
+prefab_scale = 2.2397654
+neck_height = 1.50
+
+# Table et distance entre le poignet et la peau, en mètres du modèle.
+table_top = 0.361
+table_edge = 0.219
+palm_depth = 0.0186
+
+# Déport du couvercle en mètres du modèle et phase de lâcher entre 0 et 1.
+# Dans Unity, lidCarry = lid_side × prefab_scale, lidRelease = release.
+lid_side = 0.105
+release = 0.32
+
+# Marche en m/s du jeu. Cadence fixe de 24 i/s pour les déplacements.
+base_speed = 0.62
+
+# Départ et durée du glissement en fractions d'un pas.
+drag_start = 0.50
+drag_duration = 0.615
+# Amplitude du pied gauche et hauteur sous la porte en mètres du modèle.
+left_lift = 0.93
+door_lift = 0.055
+
+# Période visée au repos en secondes et multiplicateur en épuisement.
+breath_seconds = 3.8
+exhaustion_amplitude = 2.7
+
+# Appui de la main droite sur la table. Angles en degrés de la base
+# vers l'extrémité. Contrôler la marge sous chaque griffe après export.
+[fingers]
+thumb = [-13, -2, 1]
+index = [-5, 11, 9]
+middle = [-3, 10, 7]
+ring = [-4, 9, 7]
+pinky = [-5, 10, 8]

@@ -1,0 +1,4 @@
+interface:
+  display_name: "Item capabilities and physics"
+  short_description: "Keep grabs, constraints and impact effects coherent"
+  default_prompt: "Use $tohannic-items to check capability combinations and verify physics ownership and impact deduplication."

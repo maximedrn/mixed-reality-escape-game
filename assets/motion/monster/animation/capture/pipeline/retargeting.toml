@@ -1,0 +1,17 @@
+# Angles en degrés dans le repère du personnage.
+hunch = 23.0
+max_foot_pitch = 35.0
+max_foot_yaw = 22.0
+max_curl = 16.0
+max_wrist_swing = 32.0
+max_head_swing = 55.0
+max_local_step = 14.0
+
+# Bornes de l'écartement des pieds et marge du genou, en mètres.
+min_stance = 0.105
+max_stance = 0.36
+knee_margin = 0.006
+
+# Mélange des phases de pas en secondes.
+swing_ramp_seconds = 0.12
+swing_smooth_seconds = 0.045

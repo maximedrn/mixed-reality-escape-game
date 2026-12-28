@@ -1,0 +1,4 @@
+interface:
+  display_name: "C# runtime and memory"
+  short_description: "Reduce hot-path cost and lifecycle leaks on Quest"
+  default_prompt: "Use $tohannic-runtime to profile a specific hot path and verify a focused CPU or allocation improvement."

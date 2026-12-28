@@ -1,0 +1,1 @@
+"""Monster motion export stage."""

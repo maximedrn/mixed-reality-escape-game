@@ -1,0 +1,4 @@
+interface:
+  display_name: "C# architecture and assemblies"
+  short_description: "Separate domain rules from Unity and SQLite"
+  default_prompt: "Use $tohannic-architecture to review the affected assemblies and extract the smallest useful domain boundary."

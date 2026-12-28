@@ -1,0 +1,4 @@
+interface:
+  display_name: "Magic numbers and string contracts"
+  short_description: "Classify implicit constants, units and string keys"
+  default_prompt: "Use $tohannic-literals to classify literals by ownership and replace only those that obscure behavior or break contracts."

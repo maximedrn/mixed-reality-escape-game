@@ -1,0 +1,219 @@
+# Ordre et libellés de la galerie. Les noms entre crochets sont les identifiants.
+# Les champs {distance}, {phase} et {cou} viennent de direction.toml.
+
+[idle]
+title = "Attente voûtée"
+target = "Aucune"
+feet = "Bassin et jambes fixes"
+hands = "Bras pendants, léger balancement."
+movement = "Respiration lente du buste et léger mouvement vertical de la tête."
+
+[idle_exhausted]
+title = "Épuisement"
+target = "Aucune"
+feet = "Bassin et jambes fixes"
+hands = "Bras pendants, léger balancement."
+movement = "Respiration ralentie et ample. Accentuer le mouvement de tête et des bras."
+
+[alert]
+title = "Alerte"
+target = "Source du bruit"
+feet = "Corps fixe jusqu’au cou"
+hands = "Bras pendants, léger balancement."
+movement = "Lever uniquement la tête depuis la posture basse de l’attente."
+
+[look_around]
+title = "Recherche visuelle"
+target = "Points de recherche"
+feet = "Corps fixe jusqu’au cou"
+hands = "Bras pendants, léger balancement."
+movement = "La tête balaie de gauche à droite."
+
+[look_down]
+title = "Regard vers le sol"
+target = "Sol ou objet"
+feet = "Corps fixe jusqu’au cou"
+hands = "Bras pendants, léger balancement."
+movement = "La tête regarde vers le sol."
+
+[target_lost]
+title = "Cible perdue"
+target = "Dernière position connue"
+feet = "Corps fixe jusqu’au cou"
+hands = "Bras pendants, léger balancement."
+movement = "Pause, un seul balayage lent de gauche à droite, puis pause."
+
+[walk_start]
+title = "Départ"
+target = "Trajectoire"
+feet = "Talon et avant-pied à plat"
+hands = "Bras pendants, léger balancement."
+movement = "Partir droit depuis le repos. Enchaîner la marche sans pivoter."
+
+[walk]
+title = "Marche boiteuse"
+target = "Trajectoire"
+feet = "Talon et avant-pied à plat"
+hands = "Bras pendants."
+movement = "Deux pas gauches par boucle. La jambe droite revient lentement en traînant au sol."
+
+[walk_stop]
+title = "Arrêt"
+target = "Point d’arrêt"
+feet = "Talon et avant-pied à plat"
+hands = "Bras pendants, léger balancement."
+movement = "De la boucle de marche au repos. Pied droit traînant."
+
+[turn_left]
+title = "Virage à gauche"
+target = "Direction finale"
+feet = "Talon et avant-pied à plat"
+hands = "Bras pendants."
+movement = "Quart de tour à gauche. Le gauche se replace une fois, le droit glisse au sol."
+
+[turn_right]
+title = "Virage à droite"
+target = "Direction finale"
+feet = "Talon et avant-pied à plat"
+hands = "Bras pendants."
+movement = "Quart de tour à droite. Le gauche se replace une fois, le droit glisse au sol."
+
+[door_duck]
+title = "Se baisser devant la porte"
+target = "Linteau"
+feet = "Talon et avant-pied à plat"
+hands = "Bras pendants, léger balancement."
+movement = "Fléchir dans l’axe du passage puis enchaîner door_walk."
+
+[door_walk]
+title = "Passage de porte"
+target = "Passage libre réel"
+feet = "Talon et avant-pied à plat"
+hands = "Bras pendants."
+movement = "Dos courbé, regard devant soi. Les mains longent les cuisses et suivent le pas."
+
+[door_stand]
+title = "Se redresser après la porte"
+target = "Sortie du cadre"
+feet = "Talon et avant-pied à plat"
+hands = "Bras pendants, léger balancement."
+movement = "Après le passage, retrouver la pose initiale du repos."
+
+[look_under_table]
+title = "Regard sous la table"
+target = "Plateau de table"
+feet = "Genoux fléchis, appuis fixes"
+hands = "Paume droite à plat, cinq doigts au-dessus du plateau."
+movement = "Passer la tête sous la main. Écarter les coudes des cuisses et dégager les griffes des genoux."
+
+[attack_backhand]
+title = "Revers"
+target = "Joueur suivi"
+feet = "Bassin et jambes fixes"
+hands = "Main droite"
+movement = "Plier le coude vers la gauche du monstre, accélérer en arc vers sa droite et amortir le retour."
+
+[attack_down]
+title = "Frappe descendante"
+target = "Joueur suivi"
+feet = "Bassin et jambes fixes"
+hands = "Main droite"
+movement = "Poing fermé et bras tendu. Armer lentement et accélérer en arc vers le bas."
+
+[attack_up]
+title = "Frappe remontante"
+target = "Joueur suivi"
+feet = "Bassin et jambes fixes"
+hands = "Main droite"
+movement = "Armer lentement à poing fermé puis accélérer en arc vers le haut."
+
+[attack_final]
+title = "Frappe finale"
+target = "Cou du joueur"
+feet = "Bassin et jambes fixes"
+hands = "Main droite"
+movement = "Prise en U au cou, à {cou} m pour un joueur de 1,70 m. Tenir la prise jusqu’à la mort."
+
+[hit_reaction]
+title = "Réaction au choc"
+target = "Direction de l’impact"
+feet = "Bassin et jambes fixes"
+hands = "Bras pendants, léger balancement."
+movement = "Revenir au repos ou, si étourdi, quitter le recul à 40 % vers hit_to_stunned."
+
+[hit_to_stunned]
+title = "Perte d’équilibre"
+target = "Impact étourdissant"
+feet = "Pieds fixes, genoux fléchis"
+hands = "Bras pendants, léger balancement."
+movement = "Le bassin cède, le buste s’affaisse puis la tête tombe vers la première pose de stunned."
+
+[stunned]
+title = "Étourdissement"
+target = "Aucune"
+feet = "Pieds fixes, bassin instable"
+hands = "Bras allongés."
+movement = "Tête baissée. Légère perte d’équilibre pour le bassin."
+
+[stun_recovery]
+title = "Récupération"
+target = "Pose de repos"
+feet = "Pieds fixes"
+hands = "Bras pendants, léger balancement."
+movement = "Revenir de stunned à la pose de repos en moins de 3 secondes."
+
+[barrel_open]
+title = "Ouverture du tonneau"
+target = "Couvercle du tonneau"
+feet = "Bassin et jambes fixes"
+hands = "Main droite"
+movement = "Lever le couvercle et le tenir pendant l’inspection."
+
+[barrel_close]
+title = "Repose du couvercle"
+target = "Aucun joueur visible"
+feet = "Bassin et jambes fixes"
+hands = "Main droite"
+movement = "Sans contact visuel, reposer le couvercle, puis desserrer les doigts."
+
+[barrel_drop]
+title = "Lâcher du couvercle"
+target = "Joueur en vue"
+feet = "Bassin et jambes fixes"
+hands = "Main droite"
+movement = "Si le joueur est visible, déporter le couvercle à droite de {distance} cm, lâcher à {phase} % du geste et retirer la main."
+
+[chest_open]
+title = "Ouverture du coffre"
+target = "Bord mobile du coffre"
+feet = "Bassin et jambes fixes"
+hands = "Main droite"
+movement = "Tourner le bras entier, paume vers le haut et doigts légèrement pliés. Accélérer en arc et lâcher le couvercle."
+
+[locker_open]
+title = "Ouverture de l’armoire"
+target = "Poignée du battant"
+feet = "Bassin et jambes fixes"
+hands = "Main droite"
+movement = "Ouvrir et lâcher la poignée. Garder le passage libre pour une attaque."
+
+[locker_close]
+title = "Fermeture de l’armoire"
+target = "Poignée du battant"
+feet = "Bassin et jambes fixes"
+hands = "Main droite"
+movement = "Reprendre la poignée de la porte ouverte puis refermer et lâcher."
+
+[curtain_open_left]
+title = "Rideau vers la gauche"
+target = "Bord mobile du rideau"
+feet = "Bassin et jambes fixes"
+hands = "Main droite"
+movement = "Prendre à droite puis tirer à gauche, avec une légère résistance du tissu."
+
+[curtain_open_right]
+title = "Rideau vers la droite"
+target = "Bord mobile du rideau"
+feet = "Bassin et jambes fixes"
+hands = "Main droite"
+movement = "Prendre à gauche puis tirer à droite, avec une légère résistance du tissu."

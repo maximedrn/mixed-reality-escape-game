@@ -1,0 +1,4 @@
+interface:
+  display_name: "Tohannic refactoring lead"
+  short_description: "Coordinate a verified Unity refactor"
+  default_prompt: "Use $tohannic-refactor to audit the project and implement the requested improvements in verified batches following .agents/GOAL.md."

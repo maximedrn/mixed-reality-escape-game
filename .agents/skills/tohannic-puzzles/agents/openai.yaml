@@ -1,0 +1,4 @@
+interface:
+  display_name: "Puzzle progression and reset"
+  short_description: "Keep puzzle prerequisites and reset behavior explicit"
+  default_prompt: "Use $tohannic-puzzles to validate the selected puzzle progression and prevent duplicate or stale completions."

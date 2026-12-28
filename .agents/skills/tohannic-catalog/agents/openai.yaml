@@ -1,0 +1,4 @@
+interface:
+  display_name: "Versioned gameplay configuration"
+  short_description: "Move editable tuning into validated SQLite data"
+  default_prompt: "Use $tohannic-catalog to map rebuild-sensitive settings to typed versioned configuration with an explicit load and fallback policy."

@@ -1,0 +1,4 @@
+interface:
+  display_name: "Audio cues and accessible feedback"
+  short_description: "Separate player feedback from AI sound events"
+  default_prompt: "Use $tohannic-audio to verify one-shot feedback and separate audible effects from gameplay stimuli."
