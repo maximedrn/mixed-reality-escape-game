@@ -66,7 +66,7 @@ namespace Project.Editor
         /// Measured surfaces available beside puzzles.
         /// </param>
         /// <returns>The installed puzzle book controller.</returns>
-        private static PuzzleFolio Fit(
+        internal static PuzzleFolio Fit(
             EscapeMechanism station,
             GrimoireProp authoring,
             BoxCollider[] tables

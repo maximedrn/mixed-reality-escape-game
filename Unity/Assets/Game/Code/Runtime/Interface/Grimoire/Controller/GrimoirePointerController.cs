@@ -120,7 +120,7 @@ namespace Project.Interface
                 this._pinch =
                     tracked
                     && this._capturedPinch
-                    && IsPinching(hand, held: true);
+                    && HandButtonPinch.IsPinching(hand, held: true);
                 this._capturedPinch = this._pinch;
             }
 
@@ -144,48 +144,6 @@ namespace Project.Interface
             }
         }
 
-        /// <summary>Checks pinch directly on the tracked finger pads.</summary>
-        /// <param name="hand">The current tracked sample.</param>
-        /// <returns>Whether thumb and index are pinching.</returns>
-        /// <param name="held">Whether a pinch is already locked.</param>
-        private static bool IsPinching(IGameHand hand, bool held)
-        {
-            if (hand.Fingertips.IsEmpty)
-            {
-                return hand.Gesture == HandGesture.PinchIndex;
-            }
-
-            float gap = GameConfiguration.Float(
-                held
-                    ? SettingId.Ui_Hands_BookPinchRelease
-                    : SettingId.Ui_Hands_BookPinchGap
-            );
-            float margin = held
-                ? 0f
-                : GameConfiguration.Float(SettingId.Ui_Hands_PinchFingerMargin);
-            if (hand.NearAim is Pose palm)
-            {
-                // A fixed gap feels different on small and large hands.
-                float length = Vector3.Distance(
-                    palm.position,
-                    hand.Wrist.position
-                );
-                float unit = GameConfiguration.Float(
-                    SettingId.Ui_Hands_PinchPalmLength
-                );
-                (float min, float max) = Constants
-                    .GrimoireViewConstants
-                    .PinchScale;
-                gap *= Mathf.Clamp(length / unit, min, max);
-            }
-
-            return HandItemController.IsIndexContact(
-                hand.Fingertips,
-                gap,
-                margin
-            );
-        }
-
         /// <summary>Reads the aim and locks a target while pinching.</summary>
         /// <param name="hand">The tracked hand.</param>
         /// <param name="head">The tracked headset transform.</param>
@@ -193,7 +151,7 @@ namespace Project.Interface
         /// <returns>The relevant grimoire button.</returns>
         private Button ReadAim(IGameHand hand, Transform head, out bool pressed)
         {
-            if (!IsPinching(hand, this._pinch))
+            if (!HandButtonPinch.IsPinching(hand, this._pinch))
             {
                 this._pinch = false;
                 this._rearm = false;

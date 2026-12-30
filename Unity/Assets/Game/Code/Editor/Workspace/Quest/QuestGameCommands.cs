@@ -15,6 +15,25 @@ namespace Project.Editor
     {
         private static bool _running;
 
+        /// <summary>
+        /// Builds and launches one workshop entry on the Quest.
+        /// </summary>
+        /// <param name="index">The scene index in the workshop APK.</param>
+        /// <returns>The preview delivery operation.</returns>
+        internal static Task LaunchWorkshop(int index) =>
+            RunDelivery(
+                async (bridge, serial) =>
+                {
+                    QuestWorkshopBuild.EnsureBuild();
+                    await bridge.LaunchWorkshop(
+                        serial,
+                        QuestWorkshopLayout.Apk,
+                        index
+                    );
+                },
+                save: true
+            );
+
         /// <summary>Builds and launches the production player.</summary>
         [MenuItem(WorkspaceMenuPaths.BuildGame)]
         private static void Game() => _ = Deliver(false);
@@ -28,13 +47,46 @@ namespace Project.Editor
         private static void Relaunch() => _ = Deliver(null);
 
         /// <summary>
-        /// Runs a single delivery while preserving user scene edits.
+        /// Chooses the build or relaunch mode for the main app.
         /// </summary>
-        /// <param name="benchmark">
-        /// Whether to build the benchmark, or null to reuse the latest APK.
-        /// </param>
-        /// <returns>The asynchronous build and USB delivery.</returns>
-        private static async Task Deliver(bool? benchmark)
+        /// <param name="benchmark">Capture mode, or null to relaunch.</param>
+        /// <returns>The game delivery operation.</returns>
+        private static Task Deliver(bool? benchmark) =>
+            RunDelivery(
+                async (bridge, serial) =>
+                {
+                    (string apk, bool capture) = benchmark switch
+                    {
+                        true => (QuestBenchmarkBuild.Apk, true),
+                        false => (RoomDecorationConstants.PlaytestApk, false),
+                        null => QuestApkSelection.Latest(
+                            RoomDecorationConstants.PlaytestApk,
+                            QuestBenchmarkBuild.Apk
+                        ),
+                    };
+                    switch (benchmark)
+                    {
+                        case true:
+                            RoomDecorationInstaller.BuildBenchmark();
+                            break;
+                        case false:
+                            RoomDecorationInstaller.BuildPlaytest();
+                            break;
+                    }
+
+                    await bridge.InstallAndStart(serial, apk, capture);
+                },
+                save: benchmark.HasValue
+            );
+
+        /// <summary>Runs a single USB delivery at a time.</summary>
+        /// <param name="deliver">The build and device operation.</param>
+        /// <param name="save">Whether the operation will change scenes.</param>
+        /// <returns>The asynchronous delivery.</returns>
+        private static async Task RunDelivery(
+            Func<QuestDeviceBridge, string, Task> deliver,
+            bool save
+        )
         {
             if (_running || EditorApplication.isPlayingOrWillChangePlaymode)
             {
@@ -42,7 +94,7 @@ namespace Project.Editor
             }
 
             if (
-                benchmark.HasValue
+                save
                 && !EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()
             )
             {
@@ -52,28 +104,9 @@ namespace Project.Editor
             _running = true;
             try
             {
-                (string apk, bool capture) = benchmark switch
-                {
-                    true => (QuestBenchmarkBuild.Apk, true),
-                    false => (RoomDecorationConstants.PlaytestApk, false),
-                    null => QuestApkSelection.Latest(
-                        RoomDecorationConstants.PlaytestApk,
-                        QuestBenchmarkBuild.Apk
-                    ),
-                };
                 QuestDeviceBridge bridge = new();
                 string serial = await bridge.FindQuest();
-                switch (benchmark)
-                {
-                    case true:
-                        RoomDecorationInstaller.BuildBenchmark();
-                        break;
-                    case false:
-                        RoomDecorationInstaller.BuildPlaytest();
-                        break;
-                }
-
-                await bridge.InstallAndStart(serial, apk, capture);
+                await deliver(bridge, serial);
                 Debug.Log(
                     GameConfiguration.Text(TextId.Workspace_QuestStarted)
                 );

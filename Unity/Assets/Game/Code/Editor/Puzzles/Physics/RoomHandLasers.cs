@@ -25,6 +25,19 @@ namespace Project.Editor
             PlayerShadow shadow
         )
         {
+            (LineRenderer left, LineRenderer right) = Create(room);
+            grimoire.BindRoomFeedback(shadow, left, right);
+        }
+
+        /// <summary>
+        /// Creates two rays using the production reach material.
+        /// </summary>
+        /// <param name="room">Root of the feedback objects.</param>
+        /// <returns>The pair of hidden reach beams.</returns>
+        internal static (LineRenderer Left, LineRenderer Right) Create(
+            Transform room
+        )
+        {
             Material material = AssetDatabase.LoadAssetAtPath<Material>(
                 ReachMaterial
             );
@@ -38,11 +51,7 @@ namespace Project.Editor
                 AssetDatabase.CreateAsset(material, ReachMaterial);
             }
 
-            grimoire.BindRoomFeedback(
-                shadow,
-                Beam(room, material),
-                Beam(room, material)
-            );
+            return (Beam(room, material), Beam(room, material));
         }
 
         /// <summary>Preallocates the two vertices of a hand ray.</summary>

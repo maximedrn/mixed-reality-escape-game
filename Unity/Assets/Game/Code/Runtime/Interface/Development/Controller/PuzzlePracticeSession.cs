@@ -1,6 +1,6 @@
-#if UNITY_EDITOR
 namespace Project.Interface
 {
+    using Oculus.Interaction.Input;
     using Project.Core.Configuration;
     using Project.Interactions;
     using Project.Puzzles;
@@ -15,6 +15,9 @@ namespace Project.Interface
         private readonly HandItemController _right = new();
         private readonly HandItemController _left = new();
 
+        private readonly GrimoirePointerController _leftPointer = new();
+        private readonly GrimoirePointerController _rightPointer = new();
+
         [SerializeField]
         private Camera _camera;
 
@@ -24,7 +27,22 @@ namespace Project.Interface
         [SerializeField]
         private EscapeMechanism _puzzle;
 
+        [SerializeField]
+        private QuestWorkshopRig _quest;
+
+        [SerializeField]
+        private PuzzleFolio _folio;
+
+        [SerializeField]
+        private LineRenderer _leftBeam;
+
+        [SerializeField]
+        private LineRenderer _rightBeam;
+
+#if UNITY_EDITOR
         private DesktopRoomInput _input;
+#endif
+        private bool _ready;
 
         /// <summary>Binds the room and the single playable station.</summary>
         /// <param name="camera">The desktop player viewpoint.</param>
@@ -41,15 +59,45 @@ namespace Project.Interface
             this._puzzle = puzzle;
         }
 
+        /// <summary>
+        /// Installs the tracked viewer and its physical book.
+        /// </summary>
+        /// <param name="quest">The shared test viewer.</param>
+        /// <param name="folio">The real puzzle grimoire.</param>
+        /// <param name="leftBeam">Reach guide for the left hand.</param>
+        /// <param name="rightBeam">Reach guide for the right hand.</param>
+        public void BindQuest(
+            QuestWorkshopRig quest,
+            PuzzleFolio folio,
+            LineRenderer leftBeam,
+            LineRenderer rightBeam
+        )
+        {
+            this._quest = quest;
+            this._folio = folio;
+            this._leftBeam = leftBeam;
+            this._rightBeam = rightBeam;
+        }
+
         /// <summary>Starts input and a fresh puzzle variant.</summary>
         private void Start()
         {
-            this._input = DesktopRoomInput.StartPractice(
-                this._camera,
-                this._room
-            );
             this._right.PairWith(this._left);
-            this.ResetPuzzle();
+            if (this._quest && this._quest.Tracked)
+            {
+                this._right.BindReach(this._rightBeam);
+                this._left.BindReach(this._leftBeam);
+                this._room.gameObject.SetActive(false);
+            }
+#if UNITY_EDITOR
+            else
+            {
+                this._input = DesktopRoomInput.StartPractice(
+                    this._camera,
+                    this._room
+                );
+            }
+#endif
         }
 
         /// <summary>
@@ -57,22 +105,69 @@ namespace Project.Interface
         /// </summary>
         private void Update()
         {
-            this._input.Poll(false, true);
+            if (!this._ready)
+            {
+                if (this._quest && !this._quest.Align(this._room))
+                {
+                    return;
+                }
+
+                this._room.gameObject.SetActive(true);
+                this.ResetPuzzle();
+                this._ready = true;
+            }
+
+            if (this._quest && this._quest.Tracked)
+            {
+                this._quest.Poll(
+                    HandFinger.Index,
+                    this._left.Busy,
+                    this._right.Busy
+                );
+                Transform eye = this._quest.Eye;
+                this.SampleHands(this._quest.Left, this._quest.Right, eye);
+            }
+#if UNITY_EDITOR
+            else if (this._input != null)
+            {
+                this._input.Poll(false, true);
+                this.SampleHands(
+                    this._input.Secondary,
+                    this._input.Primary,
+                    this._camera.transform
+                );
+            }
+#endif
+        }
+
+        /// <summary>
+        /// Uses the shared grimoire and item input on both hands.
+        /// </summary>
+        /// <param name="left">Left hand in world space.</param>
+        /// <param name="right">Right hand in world space.</param>
+        /// <param name="eye">The active player viewpoint.</param>
+        private void SampleHands(IGameHand left, IGameHand right, Transform eye)
+        {
+            RectTransform page = this._folio ? this._folio.Page : null;
+            this._leftPointer.Poll(left, page, eye);
+            this._rightPointer.Poll(right, page, eye);
             HandGrabInput.Poll(
-                this._input.Primary,
-                this._right,
-                this._left.Held,
-                false
-            );
-            HandGrabInput.Poll(
-                this._input.Secondary,
+                left,
                 this._left,
                 this._right.Held,
-                true
+                true,
+                this._leftPointer
+            );
+            HandGrabInput.Poll(
+                right,
+                this._right,
+                this._left.Held,
+                false,
+                this._rightPointer
             );
             this._right.UpdateSupport();
             this._left.UpdateSupport();
-            this._puzzle.Tick(this._camera.transform, Time.deltaTime);
+            this._puzzle.Tick(eye, Time.deltaTime);
         }
 
         /// <summary>Moves held objects in the physics step.</summary>
@@ -87,14 +182,22 @@ namespace Project.Interface
         {
             this._right.Cancel();
             this._left.Cancel();
+#if UNITY_EDITOR
             this._input?.Dispose();
+#endif
         }
 
+#if UNITY_EDITOR
         /// <summary>
         /// Shows the clues and restart button for this rehearsal.
         /// </summary>
         private void OnGUI()
         {
+            if (!this._ready || (this._quest && this._quest.Tracked))
+            {
+                return;
+            }
+
             Rect area = new(GuideInset, GuideInset, GuideWidth, GuideHeight);
             GUILayout.BeginArea(area, GUI.skin.box);
             GUILayout.Label(this._puzzle.Title);
@@ -140,6 +243,7 @@ namespace Project.Interface
                 }
             }
         }
+#endif
 
         /// <summary>Resets the mechanism after releasing both hands.</summary>
         private void ResetPuzzle()
@@ -148,7 +252,10 @@ namespace Project.Interface
             this._left.Cancel();
             this._puzzle.ResetRun(new System.Random());
             this._puzzle.SetPlaying(true);
+            if (this._folio)
+            {
+                this._folio.ResetBook(false, false);
+            }
         }
     }
 }
-#endif

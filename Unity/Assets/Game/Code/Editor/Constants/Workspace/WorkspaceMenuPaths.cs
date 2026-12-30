@@ -41,6 +41,10 @@ namespace Project.Editor.Constants
         internal const string Animations =
             Development + "Previsualize Animation/";
 
+        /// <summary>Opens the Quest asset inspection room.</summary>
+        internal const string AssetWorkshop =
+            Development + "Visualize Assets on Meta Quest";
+
         /// <summary>Menu prefix for mechanical test rooms.</summary>
         internal const string Puzzles = Development + "Play Puzzle/";
 

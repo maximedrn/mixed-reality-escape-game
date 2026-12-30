@@ -2,11 +2,13 @@ namespace Project.Editor
 {
     using System;
     using System.Diagnostics;
+    using System.Globalization;
     using System.IO;
     using System.Linq;
     using System.Threading.Tasks;
     using Project.Core.Configuration;
     using Project.Core.Constants;
+    using Project.Editor.Constants;
     using UnityEditor;
     using UnityEditor.Android;
     using static Project.Editor.Constants.QuestDeviceConstants;
@@ -105,10 +107,54 @@ namespace Project.Editor
         /// Whether to turn on performance capture.
         /// </param>
         /// <returns>The delivery and launch operation.</returns>
-        internal async Task InstallAndStart(
+        internal Task InstallAndStart(
             string serial,
             string apk,
             bool benchmark
+        ) =>
+            this.Deliver(
+                serial,
+                apk,
+                GameProduct.AndroidPackage,
+                (
+                    BoolExtraFlag,
+                    GameProduct.BenchmarkExtra,
+                    benchmark ? Enabled : Disabled
+                )
+            );
+
+        /// <summary>
+        /// Starts the selected scene of the separate workshop APK.
+        /// </summary>
+        /// <param name="serial">The authorized Quest.</param>
+        /// <param name="apk">The generated workshop package.</param>
+        /// <param name="index">The entry's index in the workshop build.</param>
+        /// <returns>The installation and scene launch.</returns>
+        internal Task LaunchWorkshop(string serial, string apk, int index) =>
+            this.Deliver(
+                serial,
+                apk,
+                QuestWorkshopLayout.Package,
+                (
+                    IntExtraFlag,
+                    QuestWorkshopProtocol.SceneExtra,
+                    index.ToString(CultureInfo.InvariantCulture)
+                )
+            );
+
+        /// <summary>Installs the APK and opens its Android activity.</summary>
+        /// <param name="serial">The authorized Quest.</param>
+        /// <param name="apk">The generated APK.</param>
+        /// <param name="package">Package whose VR activity is started.</param>
+        /// <param name="extra">
+        /// Type, name and value of the launch extra.
+        /// </param>
+        /// <returns>The validated launch.</returns>
+        private async Task Deliver(
+            string serial,
+            string apk,
+            string package,
+            (string Flag, string Key, string Value) extra
         )
         {
             await this.Run(
@@ -129,12 +175,12 @@ namespace Project.Editor
                 ActionFlag,
                 MainAction,
                 CategoryFlag,
-                LauncherCategory,
-                PackageFlag,
-                GameProduct.AndroidPackage,
-                BoolExtraFlag,
-                GameProduct.BenchmarkExtra,
-                benchmark ? Enabled : Disabled
+                VrCategory,
+                ComponentFlag,
+                package + GameActivity,
+                extra.Flag,
+                extra.Key,
+                extra.Value
             );
             if (response.IndexOf(LaunchSucceeded, StringComparison.Ordinal) < 0)
             {

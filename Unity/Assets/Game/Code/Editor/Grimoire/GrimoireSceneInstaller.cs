@@ -229,18 +229,7 @@ namespace Project.Editor
                 bookView = CreateCanvas(Grimoire, rig);
             }
 
-            bookView.transform.SetParent(prop.PageAnchor, false);
-            bookView.transform.localPosition = Vector3.zero;
-            bookView.transform.localRotation = Quaternion.identity;
-            bookView.transform.localScale = Vector3.one * InstallLocalScale;
-            bookView.Configure(
-                heading,
-                body,
-                GrimoireModelBuilder.ButtonMesh,
-                GrimoireModelBuilder.ButtonMetal,
-                GrimoireModelBuilder.ButtonPrimary
-            );
-            bookView.Canvas.sortingOrder = InstallSortingOrder;
+            BindBookView(prop, bookView, heading, body);
 
             GrimoireView hud = CreateCanvas(HeadLockedATH, rig);
             hud.transform.SetParent(controller.transform, false);
@@ -299,6 +288,20 @@ namespace Project.Editor
             AssetDatabase.SaveAssets();
             Selection.activeGameObject = prop.gameObject;
         }
+
+        /// <summary>Attaches a readable canvas to a station book.</summary>
+        /// <param name="prop">The production book mesh instance.</param>
+        /// <param name="rig">Tracking camera used by the preview.</param>
+        internal static void CreateStationPage(
+            GrimoireProp prop,
+            OVRCameraRig rig
+        ) =>
+            BindBookView(
+                prop,
+                CreateCanvas(Grimoire, rig),
+                FontAsset(Cinzel),
+                FontAsset(SourceSans)
+            );
 
         /// <summary>Computes font asset.</summary>
         /// <param name="name">The name associated with the entry.</param>
@@ -376,6 +379,34 @@ namespace Project.Editor
             }
         }
 
+        /// <summary>Fits the page canvas to the physical book.</summary>
+        /// <param name="prop">The production book mesh.</param>
+        /// <param name="view">The world-space page canvas.</param>
+        /// <param name="heading">The display face.</param>
+        /// <param name="body">The text face.</param>
+        private static void BindBookView(
+            GrimoireProp prop,
+            GrimoireView view,
+            TMP_FontAsset heading,
+            TMP_FontAsset body
+        )
+        {
+            view.transform.SetParent(prop.PageAnchor, false);
+            view.transform.SetLocalPositionAndRotation(
+                Vector3.zero,
+                Quaternion.identity
+            );
+            view.transform.localScale = Vector3.one * InstallLocalScale;
+            view.Configure(
+                heading,
+                body,
+                GrimoireModelBuilder.ButtonMesh,
+                GrimoireModelBuilder.ButtonMetal,
+                GrimoireModelBuilder.ButtonPrimary
+            );
+            view.Canvas.sortingOrder = InstallSortingOrder;
+        }
+
         /// <summary>Creates canvas.</summary>
         /// <param name="name">The name associated with the entry.</param>
         /// <param name="rig">The rig.</param>
@@ -390,7 +421,12 @@ namespace Project.Editor
             );
             Canvas canvas = panel.GetComponent<Canvas>();
             canvas.renderMode = RenderMode.WorldSpace;
-            canvas.worldCamera = rig.centerEyeAnchor.GetComponent<Camera>();
+
+            // The workshop rig has not run Awake during scene authoring.
+            Transform eye = rig.centerEyeAnchor;
+            canvas.worldCamera = eye
+                ? eye.GetComponent<Camera>()
+                : rig.GetComponentInChildren<Camera>(true);
             ((RectTransform)panel.transform).sizeDelta = new Vector2(
                 CreateCanvasSizeDelta,
                 CreateCanvasSizeDelta2

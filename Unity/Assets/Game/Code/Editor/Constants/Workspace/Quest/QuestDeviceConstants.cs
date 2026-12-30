@@ -62,15 +62,23 @@ namespace Project.Editor.Constants
         /// <summary>ADB token for CategoryFlag.</summary>
         internal const string CategoryFlag = "-c";
 
-        /// <summary>ADB token for LauncherCategory.</summary>
-        internal const string LauncherCategory =
-            "android.intent.category.LAUNCHER";
+        /// <summary>Category used by the headset launcher.</summary>
+        internal const string VrCategory = "com.oculus.intent.category.VR";
 
-        /// <summary>ADB token for PackageFlag.</summary>
-        internal const string PackageFlag = "-p";
+        /// <summary>ADB token for selecting an explicit activity.</summary>
+        internal const string ComponentFlag = "-n";
+
+        /// <summary>
+        /// Activity suffix exported by the Unity GameActivity build.
+        /// </summary>
+        internal const string GameActivity =
+            "/com.unity3d.player.UnityPlayerGameActivity";
 
         /// <summary>ADB token for BoolExtraFlag.</summary>
         internal const string BoolExtraFlag = "--ez";
+
+        /// <summary>ADB token for an integer Intent extra.</summary>
+        internal const string IntExtraFlag = "--ei";
 
         /// <summary>ADB token for Enabled.</summary>
         internal const string Enabled = "true";

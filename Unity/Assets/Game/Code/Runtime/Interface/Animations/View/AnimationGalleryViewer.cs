@@ -4,7 +4,6 @@ namespace Project.Interface
     using Project.Monster;
     using UnityEngine;
     using UnityEngine.SceneManagement;
-    using UnityEngine.UI;
 #if UNITY_EDITOR
     using UnityEditor.SceneManagement;
 #endif
@@ -30,15 +29,6 @@ namespace Project.Interface
         [SerializeField]
         private GrimoireHandInput _right;
 
-        [SerializeField]
-        private Canvas _strip;
-
-        [SerializeField]
-        private Text _title;
-
-        [SerializeField]
-        private Text _hint;
-
         private int _index;
         private AsyncOperation _loading;
 
@@ -49,17 +39,11 @@ namespace Project.Interface
         /// <param name="desktop">Fallback camera for desktop Play Mode.</param>
         /// <param name="left">Previous action input.</param>
         /// <param name="right">Next action input.</param>
-        /// <param name="strip">World-space caption.</param>
-        /// <param name="title">Current action.</param>
-        /// <param name="hint">Input instructions.</param>
         public void Configure(
             OVRCameraRig rig,
             Camera desktop,
             GrimoireHandInput left,
-            GrimoireHandInput right,
-            Canvas strip,
-            Text title,
-            Text hint
+            GrimoireHandInput right
         )
         {
             this._rig = rig.gameObject;
@@ -67,25 +51,16 @@ namespace Project.Interface
             this._desktop = desktop;
             this._left = left;
             this._right = right;
-            this._strip = strip;
-            this._title = title;
-            this._hint = hint;
         }
 
         /// <summary>
-        /// Set the caption only when the selected scene changes.
+        /// Records the selected action for left and right navigation.
         /// </summary>
         /// <param name="index">Index of the loaded action.</param>
         /// <returns>Active viewer in floor space.</returns>
         public Transform Show(int index)
         {
             this._index = index;
-            this._title.text = GameConfiguration.Format(
-                TextId.Gallery_Title,
-                index + 1,
-                MonsterGallery.Count,
-                GameConfiguration.Text(MonsterGallery.Label(index))
-            );
             return this._eye;
         }
 
@@ -130,10 +105,6 @@ namespace Project.Interface
                     * GameConfiguration.Float(SettingId.Gallery_EyeLevel);
             }
 
-            this._strip.transform.SetParent(this._eye, false);
-            this._hint.text = GameConfiguration.Text(
-                desktop ? TextId.Gallery_Keyboard : TextId.Gallery_Hands
-            );
             SceneManager.activeSceneChanged += this.OnSceneChanged;
         }
 

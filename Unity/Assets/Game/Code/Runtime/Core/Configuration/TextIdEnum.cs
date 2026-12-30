@@ -1349,5 +1349,41 @@ namespace Project.Core.Configuration
         /// Legend for sounds accepted by the simulated monster.
         /// </summary>
         Workspace_ObservationHearing,
+
+        /// <summary>Catalog name, navigation and current entry.</summary>
+        Workspace_AssetPage,
+
+        /// <summary>
+        /// Hand navigation instructions for the Quest gallery.
+        /// </summary>
+        Workspace_AssetHands,
+
+        /// <summary>Keyboard navigation instructions for the gallery.</summary>
+        Workspace_AssetDesktop,
+
+        /// <summary>
+        /// Requested and actual dimensions of a fitted model.
+        /// </summary>
+        Workspace_AssetFit,
+
+        /// <summary>
+        /// Dimensions of the model displayed at its authored scale.
+        /// </summary>
+        Workspace_AssetSize,
+
+        /// <summary>Display name of a laboratory vial.</summary>
+        Workspace_AssetVial,
+
+        /// <summary>Display name of the cast-iron cauldron.</summary>
+        Workspace_AssetCauldron,
+
+        /// <summary>Display name of the puzzle key.</summary>
+        Workspace_AssetKey,
+
+        /// <summary>Display name of a marked grimoire volume.</summary>
+        Workspace_AssetBook,
+
+        /// <summary>Display name of the portable counterweight.</summary>
+        Workspace_AssetWeight,
     }
 }

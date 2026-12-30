@@ -96,8 +96,7 @@ namespace Project.Interface
                 return;
             }
 
-            Hand current = null;
-            this.FindTrackedHand(left, ref current);
+            Hand current = this.GetTrackedHand(left);
 
             if (!current || !current.GetRootPose(out Pose wrist))
             {
@@ -161,6 +160,44 @@ namespace Project.Interface
             }
 
             this.DeliverPinch(holdSeconds, pinching);
+        }
+
+        /// <summary>Finds the connected hand for one side.</summary>
+        /// <param name="left">Whether to select the left hand.</param>
+        /// <returns>The best tracked hand for that side.</returns>
+        internal Hand GetTrackedHand(bool left)
+        {
+            Hand current = null;
+            if (this._hands == null)
+            {
+                return current;
+            }
+
+            foreach (Hand hand in this._hands)
+            {
+                if (
+                    !hand
+                    || !hand.isActiveAndEnabled
+                    || !hand.IsConnected
+                    || !hand.IsTrackedDataValid
+                    || (hand.Handedness == Handedness.Left) != left
+                )
+                {
+                    continue;
+                }
+
+                if (hand.IsHighConfidence)
+                {
+                    return hand;
+                }
+
+                if (!current)
+                {
+                    current = hand;
+                }
+            }
+
+            return current;
         }
 
         /// <summary>
@@ -307,42 +344,6 @@ namespace Project.Interface
             {
                 this.MenuPinched = true;
                 this._delivered = true;
-            }
-        }
-
-        /// <summary>
-        /// Selects the connected tracked hand for the requested side.
-        /// </summary>
-        /// <param name="left">The left.</param>
-        /// <param name="current">The current updated by this operation.</param>
-        private void FindTrackedHand(bool left, ref Hand current)
-        {
-            foreach (Hand hand in this._hands)
-            {
-                if (
-                    !hand
-                    || !hand.isActiveAndEnabled
-                    || !hand.IsConnected
-                    || !hand.IsTrackedDataValid
-                )
-                {
-                    continue;
-                }
-
-                if ((hand.Handedness == Handedness.Left) != left)
-                {
-                    continue;
-                }
-
-                if (!current || hand.IsHighConfidence)
-                {
-                    current = hand;
-                }
-
-                if (hand.IsHighConfidence)
-                {
-                    return;
-                }
             }
         }
     }

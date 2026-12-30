@@ -151,7 +151,17 @@
     "noQuestApk": "Aucun APK disponible. Lance une compilation Quest depuis le menu Game.",
     "observationRoute": "Trajet A* en cours",
     "observationVision": "Cône de vision avant occultation",
-    "observationHearing": "Sons détectés récemment"
+    "observationHearing": "Sons détectés récemment",
+    "assetPage": "{0}/{1} · {2}\n{3}",
+    "assetHands": "Pouce et majeur · main gauche ou droite",
+    "assetDesktop": "Flèche gauche ou droite",
+    "assetFit": "Cible {0:0.00} × {1:0.00} × {2:0.00} m\nMaillage {3:0.00} × {4:0.00} × {5:0.00} m",
+    "assetSize": "{0:0.00} × {1:0.00} × {2:0.00} m",
+    "assetVial": "Fiole d’alchimie · {0}",
+    "assetCauldron": "Chaudron",
+    "assetKey": "Clé d’énigme",
+    "assetBook": "Livre marqué · {0}",
+    "assetWeight": "Contrepoids"
   },
   "editor": {
     "roomBudget": {
