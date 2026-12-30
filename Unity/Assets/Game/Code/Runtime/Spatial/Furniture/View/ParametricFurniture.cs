@@ -80,11 +80,14 @@ namespace Project.Spatial.Infrastructure
         /// <param name="dimensions">The dimensions.</param>
         /// <param name="carveWood">Whether to use carve wood.</param>
         /// <param name="grooveSegmentLength">The groove segment length.</param>
+        /// <param name="exactBounds">Match the rebuilt mesh to the box.</param>
         /// <returns>The resulting int.</returns>
         public int Resize(
             Vector3 dimensions,
             bool carveWood = true,
-            float grooveSegmentLength = ParametricFurnitureConstants.ResizeValue
+            float grooveSegmentLength =
+                ParametricFurnitureConstants.ResizeValue,
+            bool exactBounds = false
         )
         {
             Bounds sourceBounds = this._sourceMesh.bounds;
@@ -166,6 +169,11 @@ namespace Project.Spatial.Infrastructure
                 }
             }
 
+            if (exactBounds)
+            {
+                FitBounds(vertices, normals, dimensions);
+            }
+
             Mesh mesh = new Mesh
             {
                 name =
@@ -219,6 +227,44 @@ namespace Project.Spatial.Infrastructure
                 )
             );
             return parts.Count * modules;
+        }
+
+        /// <summary>Fits the envelope of the rebuilt parts.</summary>
+        /// <param name="vertices">The assembled furniture vertices.</param>
+        /// <param name="normals">The normals of the assembled vertices.</param>
+        /// <param name="dimensions">The exact target box size.</param>
+        private static void FitBounds(
+            List<Vector3> vertices,
+            List<Vector3> normals,
+            Vector3 dimensions
+        )
+        {
+            if (vertices.Count == 0)
+            {
+                return;
+            }
+
+            Bounds bounds = new(vertices[0], Vector3.zero);
+            foreach (Vector3 vertex in vertices)
+            {
+                bounds.Encapsulate(vertex);
+            }
+
+            Vector3 size = bounds.size;
+            Vector3 factor = new(
+                size.x > Mathf.Epsilon ? dimensions.x / size.x : 1f,
+                size.y > Mathf.Epsilon ? dimensions.y / size.y : 1f,
+                size.z > Mathf.Epsilon ? dimensions.z / size.z : 1f
+            );
+            Vector3 inverse = new(1f / factor.x, 1f / factor.y, 1f / factor.z);
+            for (int i = 0; i < vertices.Count; ++i)
+            {
+                vertices[i] = Vector3.Scale(
+                    vertices[i] - bounds.center,
+                    factor
+                );
+                normals[i] = Vector3.Scale(normals[i], inverse).normalized;
+            }
         }
 
         /// <summary>
@@ -608,6 +654,7 @@ namespace Project.Spatial.Infrastructure
                     parts.Add(part);
                 }
 
+                Bounds bounds = part.Bounds;
                 for (
                     int corner = 0;
                     corner < ParametricFurnitureConstants.ResizeIndices;
@@ -616,8 +663,10 @@ namespace Project.Spatial.Infrastructure
                 {
                     int index = triangles[triangle + corner];
                     part.Triangles.Add(index);
-                    part.Bounds.Encapsulate(vertices[index]);
+                    bounds.Encapsulate(vertices[index]);
                 }
+
+                part.Bounds = bounds;
             }
         }
 
