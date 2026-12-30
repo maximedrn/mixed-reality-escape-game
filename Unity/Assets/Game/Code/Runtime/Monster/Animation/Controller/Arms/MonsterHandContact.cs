@@ -16,7 +16,6 @@ namespace Project.Monster
         private Vector3 _localAnchor;
         private Vector3 _localNormal;
         private float _radius;
-        private bool _strike;
         private float _weight;
         private float _start;
         private float _end;
@@ -111,33 +110,6 @@ namespace Project.Monster
             this._end = Mathf.Clamp(end, this._start, 1f);
         }
 
-        /// <summary>Binds the right arm to the tracked player.</summary>
-        /// <param name="player">Player head in world space.</param>
-        /// <param name="clip">The requested strike.</param>
-        internal void Aim(Transform player, string clip)
-        {
-            this.SetTarget(
-                player,
-                Vector3.zero,
-                Vector3.up,
-                false,
-                clip,
-                GameConfiguration.Float(
-                    SettingId.Monster_Animation_Contact_StrikeStart
-                ),
-                GameConfiguration.Float(
-                    SettingId.Monster_Animation_Contact_StrikeEnd
-                )
-            );
-            this._strike = true;
-            if (clip == MonsterAnimationConstants.Final)
-            {
-                this._radius = GameConfiguration.Float(
-                    SettingId.Monster_Animation_Contact_NeckRadius
-                );
-            }
-        }
-
         /// <summary>Tracks a grip in the moving panel's local frame.</summary>
         /// <param name="opening">Authored handle on a moving part.</param>
         internal void Grip(MonsterOpening opening)
@@ -177,10 +149,7 @@ namespace Project.Monster
             bool contact =
                 this._clip == clip
                 && progress >= this._start
-                && (
-                    progress < this._end
-                    || (this._strike && clip == MonsterAnimationConstants.Final)
-                );
+                && progress < this._end;
             this.Apply(contact ? 1f : 0f, dt);
         }
 
@@ -224,7 +193,7 @@ namespace Project.Monster
             }
 
             float weight = Mathf.InverseLerp(start - lead, start, progress);
-            if (clip != MonsterAnimationConstants.Final && end < 1f)
+            if (end < 1f)
             {
                 weight *= 1f - Mathf.InverseLerp(end, end + lead, progress);
             }
@@ -234,7 +203,7 @@ namespace Project.Monster
                 return default;
             }
 
-            Vector3 point = this.TargetPoint();
+            Vector3 point = this._target.TransformPoint(this._localAnchor);
             float underside = float.PositiveInfinity;
             if (table)
             {
@@ -303,7 +272,6 @@ namespace Project.Monster
             this._active = null;
             this._weight = 0f;
             this._radius = 0f;
-            this._strike = false;
         }
 
         /// <summary>Applies contact after animation evaluation.</summary>
@@ -334,13 +302,15 @@ namespace Project.Monster
                 return;
             }
 
-            Vector3 point = this.TargetPoint();
+            Vector3 point = this._target.TransformPoint(this._localAnchor);
             Vector3 normal = this._target.TransformDirection(this._localNormal);
-            float wanted =
-                this._strike
-                || this._active.CanReach(point, normal, this._surface != null)
-                    ? desired
-                    : 0f;
+            float wanted = this._active.CanReach(
+                point,
+                normal,
+                this._surface != null
+            )
+                ? desired
+                : 0f;
             float speed = GameConfiguration.Float(
                 SettingId.Monster_Animation_Contact_BlendSpeed
             );
@@ -353,33 +323,9 @@ namespace Project.Monster
                     this._weight,
                     this._target.right,
                     this._radius,
-                    this._strike,
                     this._clip
                 );
             }
-        }
-
-        /// <summary>Samples the grip or headset in its current pose.</summary>
-        /// <returns>World-space contact in metres.</returns>
-        private Vector3 TargetPoint()
-        {
-            if (!this._strike)
-            {
-                return this._target.TransformPoint(this._localAnchor);
-            }
-
-            Vector3 headset = this._target.position;
-            if (this._clip != MonsterAnimationConstants.Final)
-            {
-                return headset;
-            }
-
-            // Looking up or tilting the headset must not shift the neck
-            // sideways. Both the spine and the striking arm use this point.
-            float drop = GameConfiguration.Float(
-                SettingId.Monster_Animation_Contact_NeckOffset
-            );
-            return headset - (Vector3.up * drop);
         }
 
         /// <summary>Plant the right hand and keep the left free.</summary>

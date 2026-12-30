@@ -31,16 +31,7 @@ namespace Project.Monster
                 bones,
                 side + MonsterContactConstants.Shoulder
             );
-            string[] digits = MonsterGuardConstants.Digits;
-            this._digits = new MonsterFingerContact[digits.Length];
-            for (int i = 0; i < digits.Length; i++)
-            {
-                this._digits[i] = new MonsterFingerContact(
-                    bones,
-                    side + MonsterContactConstants.Hand + digits[i],
-                    i == 0
-                );
-            }
+            this._digits = MonsterFingerContact.BindHand(bones, side);
 
             this._upper = Find(bones, prefix + MonsterContactConstants.Arm);
             this._elbow = Find(bones, prefix + MonsterContactConstants.ForeArm);
@@ -123,9 +114,6 @@ namespace Project.Monster
         /// <param name="weight">The animation contact blend weight.</param>
         /// <param name="axis">Tangent along the grip.</param>
         /// <param name="radius">Radius of the grasped edge.</param>
-        /// <param name="strike">
-        /// Whether the contact is a directed swing.
-        /// </param>
         /// <param name="clip">Authored finger shape for the action.</param>
         internal void Apply(
             Vector3 point,
@@ -133,24 +121,12 @@ namespace Project.Monster
             float weight,
             Vector3 axis,
             float radius,
-            bool strike,
             string clip
         )
         {
             Vector3 target;
             Quaternion orientation;
-            if (strike)
-            {
-                // Aim the claws, not the wrist, at the player. Keep reach
-                // bounded by the lengths of the animated arm segments.
-                Vector3 ray = (point - this._upper.position).normalized;
-                Vector3 palm = this._middle.position - this._wrist.position;
-                Quaternion aim = Quaternion.FromToRotation(palm, ray);
-                orientation = aim * this._wrist.rotation;
-                target = point - (ray * palm.magnitude);
-                normal = -ray;
-            }
-            else if (clip == MonsterContactConstants.ChestOpen)
+            if (clip == MonsterContactConstants.ChestOpen)
             {
                 // Supination comes from the full arm in this take.
                 orientation = this._wrist.rotation;
@@ -229,29 +205,14 @@ namespace Project.Monster
                 return;
             }
 
-            if (
-                clip
-                is MonsterAnimationConstants.Up
-                    or MonsterAnimationConstants.Down
-                    or MonsterContactConstants.ChestOpen
-            )
+            if (clip == MonsterContactConstants.ChestOpen)
             {
                 return;
             }
 
-            if (clip == MonsterAnimationConstants.Final)
-            {
-                // Wrap the digits about the vertical neck axis. The thumb
-                // follows the opposite side of the cylindrical grip.
-                strike = false;
-                axis = Vector3.up;
-                normal = Vector3.ProjectOnPlane(normal, axis).normalized;
-                point += normal * radius;
-            }
-
             foreach (MonsterFingerContact digit in this._digits)
             {
-                digit.Fit(point, normal, axis, radius, strike, weight);
+                digit.Fit(point, normal, axis, radius, weight);
             }
         }
 
@@ -330,7 +291,7 @@ namespace Project.Monster
                 {
                     Vector3 grip =
                         tip + (right * ((Mathf.Sign(side) * edge) - side));
-                    digit.Fit(grip, right, front, 0f, false, 1f);
+                    digit.Fit(grip, right, front, 0f, 1f);
                 }
             }
         }

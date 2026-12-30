@@ -56,6 +56,31 @@ namespace Project.Monster
         internal Vector3 Tip =>
             this._end.position + (this._end.rotation * this._tip);
 
+        /// <summary>Binds the fingers of one imported hand.</summary>
+        /// <param name="bones">The avatar's imported hierarchy.</param>
+        /// <param name="side">Prefix of the imported hand.</param>
+        /// <returns>The finger chains, starting with the thumb.</returns>
+        internal static MonsterFingerContact[] BindHand(
+            Transform[] bones,
+            string side
+        )
+        {
+            string[] digits = MonsterGuardConstants.Digits;
+            MonsterFingerContact[] fingers = new MonsterFingerContact[
+                digits.Length
+            ];
+            for (int i = 0; i < digits.Length; i++)
+            {
+                fingers[i] = new MonsterFingerContact(
+                    bones,
+                    side + MonsterContactConstants.Hand + digits[i],
+                    i == 0
+                );
+            }
+
+            return fingers;
+        }
+
         /// <summary>
         /// Lift a penetrating claw without flattening its arch.
         /// </summary>
@@ -89,16 +114,12 @@ namespace Project.Monster
         /// </param>
         /// <param name="axis">Tangent along the handle.</param>
         /// <param name="radius">Handle radius, or zero for a plane.</param>
-        /// <param name="strike">
-        /// Whether to extend the claws towards the player.
-        /// </param>
         /// <param name="weight">Contact influence.</param>
         internal void Fit(
             Vector3 point,
             Vector3 normal,
             Vector3 axis,
             float radius,
-            bool strike,
             float weight
         )
         {
@@ -109,12 +130,7 @@ namespace Project.Monster
 
             Vector3 start = this.Tip;
             Vector3 target;
-            if (strike)
-            {
-                Vector3 offset = this._base.position - point;
-                target = point + Vector3.ProjectOnPlane(offset, normal);
-            }
-            else if (radius > 0f)
+            if (radius > 0f)
             {
                 // Project each knuckle separately so fingers never converge
                 // on a single point. The thumb stays on the opposing side.

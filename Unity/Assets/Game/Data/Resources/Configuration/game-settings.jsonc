@@ -839,6 +839,28 @@
 
       "attackHitProgress": 0.52,
 
+      "strike": {
+        // Cadence de la préparation, de l’impact et du retour (multiplicateurs).
+        "windupSpeed": 0.67,
+        "impactSpeed": 1.85,
+        "recoverySpeed": 0.95,
+        // Progression du clip où commence l’accélération de la frappe.
+        "accelerationStart": 0.30,
+        // Progression du clip où se termine le ralentissement après l’impact.
+        "recoveryStart": 0.72,
+        // Réactivité de l’IK avant l’engagement et pendant la prise finale (1/s).
+        "aimResponse": 18.0,
+        // Distance en mètres entre le contact du coup et le centre du casque.
+        "helmetMargin": 0.035,
+        // Partie de la portée conservée pour éviter l’extension complète.
+        "reachReserve": 0.045,
+        // Influence minimale du repère extérieur du coude.
+        "elbowBias": 0.25,
+        // Précision (m) et budget d’itérations du solveur Unity pour le bras.
+        "solverTolerance": 0.002,
+        "solverIterations": 32
+      },
+
       // Passer du recul à la perte d’équilibre sans repasser au repos.
 
       "recoilExit": 0.4,

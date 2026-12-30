@@ -49,6 +49,7 @@ namespace Project.Monster
 
         private bool _hold;
         private bool _hitSent;
+        private bool _awaitingStrikeStart;
 
         private Quaternion _turnFrom;
         private Quaternion _turnTo;
@@ -56,6 +57,8 @@ namespace Project.Monster
         private MonsterHandContact _handContact;
         private MonsterHandContact _leftContact;
         private MonsterHandContact _rightContact;
+        private MonsterStrikeArm _strike;
+        private MonsterStrikeTiming _strikeTiming;
         private MonsterGroundContact _ground;
         private bool _paused;
         private Transform _player;
@@ -109,6 +112,8 @@ namespace Project.Monster
             this._handContact = null;
             this._leftContact = null;
             this._rightContact = null;
+            this._strike?.Dispose();
+            this._strike = null;
             this._animator = target;
             this._sounds = audio;
         }
@@ -252,7 +257,6 @@ namespace Project.Monster
             this._sequenceIndex = 0;
             this._hold = holdAction;
             this._hitSent = false;
-            this.Play(clips[0]);
             if (this._animator)
             {
                 this._animator.speed = GameConfiguration.Float(
@@ -260,6 +264,7 @@ namespace Project.Monster
                 );
             }
 
+            this.Play(clips[0]);
             return this._actionId;
         }
 
@@ -311,6 +316,14 @@ namespace Project.Monster
             float progress = this.Progress();
             if (this._sequence != null)
             {
+                if (
+                    this._animator
+                    && MonsterAnimationConstants.IsStrike(this._current)
+                )
+                {
+                    this._animator.speed = this._strikeTiming.Speed(progress);
+                }
+
                 this.AdvanceSequence(progress);
                 return;
             }
@@ -401,9 +414,16 @@ namespace Project.Monster
                 return;
             }
 
-            this._rightContact?.Clear();
+            this._strike?.Clear();
             this._hold = false;
             this._sequence = null;
+            if (this._animator)
+            {
+                this._animator.speed = GameConfiguration.Float(
+                    SettingId.Monster_Animation_Playback
+                );
+            }
+
             this.Signal?.Invoke(
                 new MonsterAnimationSignal(
                     this._actionId,
@@ -477,10 +497,7 @@ namespace Project.Monster
             if (
                 MonsterAnimationConstants.IsStrike(this._current)
                 && !this._hitSent
-                && progress
-                    >= GameConfiguration.Float(
-                        SettingId.Monster_Animation_AttackHitProgress
-                    )
+                && progress >= this._strikeTiming.Impact
             )
             {
                 this._hitSent = true;
@@ -773,6 +790,9 @@ namespace Project.Monster
             this._passage?.Release();
         }
 
+        /// <summary>Releases the strike solver buffers.</summary>
+        private void OnDestroy() => this._strike?.Dispose();
+
         /// <summary>Releases both hands when the action stops.</summary>
         private void ClearContacts()
         {
@@ -789,6 +809,7 @@ namespace Project.Monster
             this._handContact?.Clear();
             this._leftContact?.Clear();
             this._rightContact?.Clear();
+            this._strike?.Clear();
         }
 
         /// <summary>Applies IK after the Animator evaluates.</summary>
@@ -822,14 +843,21 @@ namespace Project.Monster
             MonsterReach reach = default;
             if (this.Busy)
             {
-                MonsterHandContact active = MonsterAnimationConstants.IsStrike(
-                    this._current
-                )
-                    ? this._rightContact
-                    : this._handContact;
-                if (active != null)
+                float phase = this.Progress();
+                if (MonsterAnimationConstants.IsStrike(this._current))
                 {
-                    reach = active.Plan(this._current, this.Progress());
+                    reach =
+                        this._strike?.Prepare(
+                            this._strikeTiming,
+                            phase,
+                            Time.deltaTime
+                        ) ?? default;
+                }
+                else
+                {
+                    reach =
+                        this._handContact?.Plan(this._current, phase)
+                        ?? default;
                 }
             }
 
@@ -878,6 +906,7 @@ namespace Project.Monster
             float progress = this.Progress();
             this._leftContact?.Follow(this._current, progress, Time.deltaTime);
             this._rightContact?.Follow(this._current, progress, Time.deltaTime);
+            this._strike?.Apply(this.transform, this._strikeTiming, progress);
             if (this._handContact == null)
             {
                 return;
@@ -912,15 +941,31 @@ namespace Project.Monster
         /// <param name="clip">The clip.</param>
         private void Play(string clip)
         {
+            bool strike = MonsterAnimationConstants.IsStrike(clip);
+            this._awaitingStrikeStart = false;
             this._current = clip;
-            if (
-                MonsterAnimationConstants.IsStrike(clip)
-                && this._player
-                && this._animator
-            )
+            this._strike?.Clear();
+            if (strike)
             {
-                this._rightContact ??= new MonsterHandContact(this._animator);
-                this._rightContact.Aim(this._player, clip);
+                this._strikeTiming = new MonsterStrikeTiming(
+                    GameConfiguration.Float(
+                        SettingId.Monster_Animation_AttackHitProgress
+                    )
+                );
+                this._awaitingStrikeStart =
+                    this.ReadProgress(clip) >= this._strikeTiming.Impact;
+                if (this._animator)
+                {
+                    this._animator.speed = this._strikeTiming.Speed(0f);
+                    if (this._player)
+                    {
+                        this._strike ??= new MonsterStrikeArm(this._animator);
+                        this._strike.Begin(
+                            this._player,
+                            clip == MonsterAnimationConstants.Final
+                        );
+                    }
+                }
             }
 
             this._elapsed = 0f;
@@ -956,16 +1001,35 @@ namespace Project.Monster
         private float Length(string clip) =>
             this._lengths.TryGetValue(clip, out float value) ? value : 1f;
 
-        /// <summary>Computes progress.</summary>
-        /// <returns>The resulting float.</returns>
+        /// <summary>Ignores stale frames when replaying an attack.</summary>
+        /// <returns>A fresh attack phase or a pending sample.</returns>
         private float Progress()
+        {
+            float phase = this.ReadProgress(this._current);
+            if (this._awaitingStrikeStart && phase >= 0f)
+            {
+                if (phase >= this._strikeTiming.Impact)
+                {
+                    return -1f;
+                }
+
+                this._awaitingStrikeStart = false;
+            }
+
+            return phase;
+        }
+
+        /// <summary>Reads the current or incoming clip phase.</summary>
+        /// <param name="clip">The animation state to sample.</param>
+        /// <returns>The normalized phase, or a pending sample.</returns>
+        private float ReadProgress(string clip)
         {
             if (!this._animator)
             {
                 return -1f;
             }
 
-            int hash = Animator.StringToHash(this._current);
+            int hash = Animator.StringToHash(clip);
             AnimatorStateInfo state =
                 this._animator.GetCurrentAnimatorStateInfo(0);
             if (this._animator.IsInTransition(0))

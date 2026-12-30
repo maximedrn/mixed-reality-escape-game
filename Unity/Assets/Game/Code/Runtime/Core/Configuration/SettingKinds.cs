@@ -9,6 +9,7 @@ namespace Project.Core.Configuration
     {
         private static readonly HashSet<SettingId> _integralSettings = new()
         {
+            SettingId.Monster_Animation_Strike_SolverIterations,
             SettingId.Ui_Hands_Knn_Neighbors,
             SettingId.Ui_Render_Panel_Width,
             SettingId.Ui_Render_Panel_Height,

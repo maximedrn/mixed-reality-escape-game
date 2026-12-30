@@ -18,11 +18,11 @@ namespace Project.Tests.PlayMode
     public sealed class MonsterBehaviorTests
     {
         /// <summary>
-        /// Exercises the real animator and the moving headset.
+        /// Verifies an accelerating strike with a stable commitment and elbow.
         /// </summary>
-        /// <returns>Frames until the arm and all five digits settle.</returns>
+        /// <returns>Frames used to evaluate the imported rig.</returns>
         [UnityTest]
-        public IEnumerator TracksStrikeAndReleasesFingers()
+        public IEnumerator BackhandAcceleratesAndKeepsItsCommittedAim()
         {
             GameObject actor = SpawnRig(
                 out Animator animator,
@@ -31,59 +31,64 @@ namespace Project.Tests.PlayMode
             GameObject player = new GameObject("Tracked player");
             try
             {
+                const string clip = "attack_backhand";
                 motion.BindRoom(player.transform, null);
-                player.transform.position = new Vector3(.25f, 1.76f, .83f);
-                motion.Request("attack_backhand", true);
-                animator.Play("attack_backhand", 0, .52f);
-                animator.speed = 0f;
-                animator.Update(0f);
+                player.transform.position = new Vector3(.20f, 1.66f, .78f);
+                motion.Request(clip, true);
                 Transform[] bones = actor.GetComponentsInChildren<Transform>();
-                Transform hand = Joint(bones, "RightHand");
-                Transform clavicle = Joint(bones, "RightShoulder");
-                Transform[] fingers = System.Array.FindAll(
-                    bones,
-                    t =>
-                        t.name.Contains(
-                            "RightHand",
-                            System.StringComparison.Ordinal
-                        )
-                        && t.name.EndsWith("3", System.StringComparison.Ordinal)
-                );
-                Assert.That(fingers.Length, Is.EqualTo(5));
-                Quaternion[] before = System.Array.ConvertAll(
-                    fingers,
-                    t => t.localRotation
-                );
-                Quaternion shoulder = clavicle.localRotation;
-                yield return new WaitForSeconds(.35f);
-                Vector3 first = hand.position;
-                Assert.That(
-                    Quaternion.Angle(shoulder, clavicle.localRotation),
-                    Is.GreaterThan(.1f)
-                );
-                for (int i = 0; i < fingers.Length; i++)
-                {
-                    Assert.That(
-                        Quaternion.Angle(before[i], fingers[i].localRotation),
-                        Is.GreaterThan(.1f),
-                        fingers[i].name
-                    );
-                }
+                Transform shoulder = Joint(bones, "RightShoulder");
+                Transform upper = Joint(bones, "RightArm");
+                Transform elbow = Joint(bones, "RightForeArm");
+                Transform wrist = Joint(bones, "RightHand");
 
-                player.transform.position += Vector3.up * .22f;
+                SampleStrike(animator, clip, .15f);
+                motion.Tick(0f, 0f, 0f);
+                float windup = animator.speed;
+                SampleStrike(animator, clip, .40f);
+                motion.Tick(0f, 0f, 0f);
+                float accelerating = animator.speed;
+                SampleStrike(animator, clip, .52f);
+                Quaternion clavicle = shoulder.localRotation;
+                float armLength = Vector3.Distance(
+                    upper.position,
+                    elbow.position
+                );
+                float forearmLength = Vector3.Distance(
+                    elbow.position,
+                    wrist.position
+                );
+                motion.Tick(0f, 0f, 0f);
+                float impact = animator.speed;
+                Assert.That(accelerating, Is.GreaterThan(windup));
+                Assert.That(impact, Is.GreaterThan(accelerating));
+                animator.speed = 0f;
+
                 yield return null;
                 yield return null;
-                Assert.That(hand.position.y, Is.GreaterThan(first.y + .04f));
-                motion.Cancel();
+                Vector3 committed = wrist.position;
+                player.transform.position += Vector3.up * .32f;
                 yield return null;
                 yield return null;
-                for (int i = 0; i < fingers.Length; i++)
-                {
-                    Assert.That(
-                        Quaternion.Angle(before[i], fingers[i].localRotation),
-                        Is.LessThan(.12f)
-                    );
-                }
+                Assert.That(
+                    Vector3.Distance(wrist.position, committed),
+                    Is.LessThan(.025f)
+                );
+                Assert.That(
+                    Quaternion.Angle(clavicle, shoulder.localRotation),
+                    Is.LessThan(.12f)
+                );
+                Assert.That(
+                    Vector3.Distance(upper.position, elbow.position),
+                    Is.EqualTo(armLength).Within(.001f)
+                );
+                Assert.That(
+                    Vector3.Distance(elbow.position, wrist.position),
+                    Is.EqualTo(forearmLength).Within(.001f)
+                );
+
+                SampleStrike(animator, clip, .75f);
+                motion.Tick(0f, 0f, 0f);
+                Assert.That(animator.speed, Is.LessThan(impact));
             }
             finally
             {
@@ -2210,6 +2215,21 @@ namespace Project.Tests.PlayMode
             {
                 Object.Destroy(mesh);
             }
+        }
+
+        /// <summary>Samples the requested phase at fixed time.</summary>
+        /// <param name="animator">The active test rig.</param>
+        /// <param name="clip">The attack state on the base layer.</param>
+        /// <param name="phase">The normalized point to sample.</param>
+        private static void SampleStrike(
+            Animator animator,
+            string clip,
+            float phase
+        )
+        {
+            animator.Play(clip, 0, phase);
+            animator.speed = 0f;
+            animator.Update(0f);
         }
 
         /// <summary>Loads the production rig with offscreen updates.</summary>

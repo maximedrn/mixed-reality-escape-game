@@ -4,6 +4,7 @@
   "references": [
     "Project.Core",
     "Project.Spatial",
-    "Project.Interactions"
+    "Project.Interactions",
+    "Unity.Animation.Rigging"
   ]
 }

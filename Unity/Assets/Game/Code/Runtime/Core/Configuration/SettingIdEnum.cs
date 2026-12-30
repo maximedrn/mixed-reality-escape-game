@@ -4641,5 +4641,38 @@ namespace Project.Core.Configuration
 
         /// <summary>Identifier in the packaged configuration.</summary>
         Escape_MazeFallDepth,
+
+        /// <summary>Playback multiplier during attack anticipation.</summary>
+        Monster_Animation_Strike_WindupSpeed,
+
+        /// <summary>Peak playback multiplier at the attack impact.</summary>
+        Monster_Animation_Strike_ImpactSpeed,
+
+        /// <summary>Playback multiplier during attack recovery.</summary>
+        Monster_Animation_Strike_RecoverySpeed,
+
+        /// <summary>Clip phase at which the strike accelerates.</summary>
+        Monster_Animation_Strike_AccelerationStart,
+
+        /// <summary>Clip phase at which recovery settles.</summary>
+        Monster_Animation_Strike_RecoveryStart,
+
+        /// <summary>Headset tracking response per second.</summary>
+        Monster_Animation_Strike_AimResponse,
+
+        /// <summary>Distance to stop short of the headset in metres.</summary>
+        Monster_Animation_Strike_HelmetMargin,
+
+        /// <summary>Fraction of reach held back from full extension.</summary>
+        Monster_Animation_Strike_ReachReserve,
+
+        /// <summary>Blend towards the outward elbow direction.</summary>
+        Monster_Animation_Strike_ElbowBias,
+
+        /// <summary>Strike solver tolerance in metres.</summary>
+        Monster_Animation_Strike_SolverTolerance,
+
+        /// <summary>Maximum iterations of the strike arm solver.</summary>
+        Monster_Animation_Strike_SolverIterations,
     }
 }
