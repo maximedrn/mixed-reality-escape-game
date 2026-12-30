@@ -1,0 +1,5663 @@
+// Configuration Tohannic. Les commentaires sont acceptés par le chargeur.
+
+{
+
+  // Configuration Tohannic. Les commentaires sont acceptés par le chargeur.
+
+  "version": 2,
+
+  "escape": {
+
+    // Rotation cumulée pour libérer un bouchon, en degrés.
+
+    "capTurn": 65,
+    "capAssistStart": 4.0,
+    "capAssistDelay": 0.20,
+    "capAssistSpeed": 270.0,
+
+    // Alternative de levée qui entraîne le filetage, en mètres.
+
+    "capPull": 0.045,
+
+    // Vitesse sous laquelle une fiole posée peut être ouverte, en m/s.
+
+    "capSupportSpeed": 0.35,
+
+    // Rotation du bouchon avec T dans le mode PC, en degrés/s.
+
+    "desktopCapSpeed": 144,
+
+    // Rejette les sauts de torsion du suivi, en degrés par relevé.
+
+    "capStep": 34,
+
+    // Rayon et masse d'un bouchon détaché, en mètres et kilogrammes.
+
+    "capRadius": 0.012,
+
+    "capMass": 0.012,
+
+    // Vitesse latérale qui dégage le bouchon du goulot à l'ouverture.
+
+    "capReleaseSpeed": 0.25,
+
+    // Limite la correction d'interpénétration d'une fiole lâchée.
+
+    "vialSeparationSpeed": 2.4,
+
+    // Distance maximale entre un livre relâché et une case du rayon.
+
+    "bookSnap": 0.048,
+
+    // Durée du contour rouge avant l’éjection des livres.
+
+    "rejectTime": 0.62,
+
+    // Laisse aux livres éjectés le temps de quitter leur rayon.
+
+    "bookRecheck": 0.33,
+
+    // Angle de la fiole quand R est maintenu dans le mode PC.
+
+    "desktopPourTilt": 112,
+
+    // Durée de la révélation progressive de l’inscription.
+
+    "revealTime": 0.66,
+
+    // Temps et profondeur de la chute simulée dans un piège.
+
+    "mazeFallTime": 0.23,
+
+    "mazeFallDepth": 0.034,
+
+    // Vitesse d’éjection d’une mauvaise combinaison.
+
+    "bookEject": 0.52,
+
+    // Temps de versement d’une fiole d’ingrédient entière en secondes.
+
+    "pourTime": 3.0,
+
+    // Marge pour quelques gouttes, seulement lorsque la fiole est vide.
+
+    "emptyDoseLeeway": 0.025,
+
+
+
+
+
+    "potionStun": 7.5,
+
+    // Rayon de versement valide autour du récipient.
+
+    "pourRadius": 0.080,
+
+    // Profondeur utile pour un bec déjà à l’intérieur du chaudron.
+
+    "pourDepth": 0.085,
+
+    // Trajet du chaudron après un lâcher avant son retour à la table.
+
+    "potReturnRange": 2.2,
+
+    // Masse du chaudron en kilogrammes.
+
+    // Produit scalaire maximal avec la verticale pour déclencher un versement.
+
+    "pourTilt": 0.52,
+
+
+
+    // Fréquence de référence des trois dalles en hertz.
+
+    "noteFrequency": 392,
+
+    // Descente du crochet suspendu après pose du poids.
+
+    "chainTravel": 0.25,
+
+    // Course libre du crochet qu'on peut tirer avant de poser le poids.
+
+    "chainTug": 0.075,
+
+    // Vitesse de descente étalonnée de la chaîne.
+
+    "chainSpeed": 0.24,
+
+    // Intensité de l’ouverture transmise à la perception du monstre.
+
+    "chainNoise": 2.15,
+
+    // Vitesse maximale de déplacement du plateau porté, en m/s.
+
+    "mazeCarrySpeed": 0.95,
+
+    // Vitesse maximale d’inclinaison du plateau, en degrés/s.
+
+    "mazeTurnSpeed": 210,
+
+    // Inclinaison maximale du plateau.
+
+    "mazeTilt": 19,
+
+    // Rayon de détection des pièges et de l’arrivée.
+
+    "mazePocket": 0.0075,
+
+    // Hauteur initiale du centre de la bille par rapport au plateau.
+
+    "mazeBallHeight": 0.009
+
+  },
+
+  "desktop": {
+
+    // Vitesse de déplacement et de changement de hauteur, en m/s.
+
+    "speed": 1.65,
+
+    // Rotation de la caméra en degrés par unité de mouvement de souris.
+
+    "mouseLook": 0.15,
+
+    // Portée des doigts virtuels depuis le plan proche de la caméra.
+
+    "reach": 1.12,
+
+    // Variation de profondeur pour un cran de molette, en mètres.
+
+    "depthStep": 0.085,
+
+    // Hauteur de secours si la caméra démarre sans sol sous elle.
+
+    "eyeHeight": 1.65,
+
+    // Hauteur de la caméra au-dessus du sol en position accroupie.
+
+    "crouchHeight": 1.12
+
+  },
+
+  "puzzle": {
+
+    // Rayon de capture d’une pièce relâchée, en mètres.
+
+    "snapDistance": 0.085,
+
+    // Vitesse maximale de la pièce pour activer un support.
+
+    "snapSpeed": 0.8,
+
+    // Écart autorisé autour d’un repère, en degrés.
+
+    "angleTolerance": 12,
+
+    // Distance au pivot sous laquelle une pincée ne tourne pas.
+
+    "dialRadius": 0.02,
+
+    // Part de la course nécessaire pour valider un mouvement.
+
+    "pullFraction": 0.9,
+
+    // Distance locale maximale avant de replacer une pièce perdue.
+
+    "recoveryRadius": 8,
+
+    // Chute sous le plateau qui signale une pièce passée sous le sol.
+
+    "recoveryDrop": 1.4,
+
+    // Longueur relative du bras gauche de la balance.
+
+    "longArm": 0.24,
+
+    // Longueur relative du bras droit de la balance.
+
+    "shortArm": 0.12,
+
+    // Masse du petit poids. Le gros est calculé à partir du rapport des bras.
+
+    "lightMass": 0.2,
+
+    // Écart maximal de moments autour de l’équilibre.
+
+    "balanceTolerance": 0.006,
+
+    // Amplitude en degrés de l’aiguille de balance.
+
+    "needleAngle": 58,
+
+    // Angle de projection qui complète le motif de la lanterne.
+
+    "shadowAngle": 132,
+
+    // Rune de la vanne gauche, de 0 à 3.
+
+    "valveLeft": 1,
+
+    // Rune de la vanne centrale, de 0 à 3.
+
+    "valveMiddle": 3,
+
+    // Rune de la vanne droite, de 0 à 3.
+
+    "valveRight": 2,
+
+    // Rune gauche du coffre, de 0 à 3.
+
+    "chestLeft": 2,
+
+    // Rune centrale du coffre, de 0 à 3.
+
+    "chestMiddle": 1,
+
+    // Rune droite du coffre, de 0 à 3.
+
+    "chestRight": 3,
+
+    // Rune du disque extérieur, de 0 à 3.
+
+    "sealOuter": 3,
+
+    // Rune du disque intérieur, de 0 à 3.
+
+    "sealInner": 1
+
+  },
+
+  "difficulty": {
+
+    "peaceful": {
+
+      // Angle du champ de vision (degrés).
+
+      "visionFov": 58,
+
+      // Distance de détection initiale (m).
+
+      "investigateDistance": 2.5999999,
+
+      // Distance de poursuite (m).
+
+      "chaseDistance": 1.7,
+
+      // Distance de détection de la cible pour attaquer (m).
+
+      "attackDistance": 1.1,
+
+      // Délai de confirmation visuelle (s).
+
+      "visionAcquireDelay": 0.65,
+
+      // Tolérance à la perte de vision (s).
+
+      "visionLoseDelay": 0.3,
+
+      // Portée auditive (m).
+
+      "hearingRange": 2.7,
+
+      // Intensité minimale audible.
+
+      "hearingThreshold": 1.1,
+
+      // Durée de mémoire visuelle (s).
+
+      "visualMemoryDuration": 7,
+
+      // Durée de mémoire sonore (s).
+
+      "noiseMemoryDuration": 5,
+
+      // Temps de recherche du bruit (s).
+
+      "investigateDuration": 6,
+
+      // Distance estimée dans la direction du bruit (m).
+
+      "noiseEstimate": 1.5,
+
+      // Durée de recherche (s).
+
+      "searchDuration": 8,
+
+      // Rayon de recherche (m).
+
+      "searchRadius": 1.2,
+
+      // Durée de poursuite après perte de contact (s).
+
+      "chasePersistence": 0.9,
+
+      // Vitesse de patrouille (m/s).
+
+      "patrolSpeed": 0.36,
+
+      // Vitesse d’inspection (m/s).
+
+      "investigateSpeed": 0.44,
+
+      // Vitesse de recherche (m/s).
+
+      "searchSpeed": 0.33,
+
+      // Vitesse de poursuite (m/s).
+
+      "chaseSpeed": 0.58,
+
+      // Temps entre deux attaques (s).
+
+      "attackCooldown": 3.5,
+
+      // Multiplicateur de résistance aux impacts.
+
+      "impactThresholdMultiplier": 0.75,
+
+      // Multiplicateur de vitesse pendant un ralentissement.
+
+      "slowSpeedMultiplier": 0.45,
+
+      // Multiplicateur de durée du ralentissement.
+
+      "slowDurationMultiplier": 1.3,
+
+      // Multiplicateur de durée de l’étourdissement.
+
+      "stunDurationMultiplier": 1.25,
+
+      // 0 = sans monstre, 1 = avec monstre.
+
+      "monsterEnabled": 0
+
+    },
+
+    "easy": {
+
+      // Angle du champ de vision (degrés).
+
+      "visionFov": 58,
+
+      // Distance de détection initiale (m).
+
+      "investigateDistance": 2.5999999,
+
+      // Distance de poursuite (m).
+
+      "chaseDistance": 1.7,
+
+      // Distance de détection de la cible pour attaquer (m).
+
+      "attackDistance": 1.1,
+
+      // Délai de confirmation visuelle (s).
+
+      "visionAcquireDelay": 0.65,
+
+      // Tolérance à la perte de vision (s).
+
+      "visionLoseDelay": 0.3,
+
+      // Portée auditive (m).
+
+      "hearingRange": 2.7,
+
+      // Intensité minimale audible.
+
+      "hearingThreshold": 1.1,
+
+      // Durée de mémoire visuelle (s).
+
+      "visualMemoryDuration": 7,
+
+      // Durée de mémoire sonore (s).
+
+      "noiseMemoryDuration": 5,
+
+      // Temps de recherche du bruit (s).
+
+      "investigateDuration": 6,
+
+      // Distance estimée dans la direction du bruit (m).
+
+      "noiseEstimate": 1.5,
+
+      // Durée de recherche (s).
+
+      "searchDuration": 8,
+
+      // Rayon de recherche (m).
+
+      "searchRadius": 1.2,
+
+      // Durée de poursuite après perte de contact (s).
+
+      "chasePersistence": 0.9,
+
+      // Vitesse de patrouille (m/s).
+
+      "patrolSpeed": 0.36,
+
+      // Vitesse d’inspection (m/s).
+
+      "investigateSpeed": 0.44,
+
+      // Vitesse de recherche (m/s).
+
+      "searchSpeed": 0.33,
+
+      // Vitesse de poursuite (m/s).
+
+      "chaseSpeed": 0.58,
+
+      // Temps entre deux attaques (s).
+
+      "attackCooldown": 3.5,
+
+      // Multiplicateur de résistance aux impacts.
+
+      "impactThresholdMultiplier": 0.75,
+
+      // Multiplicateur de vitesse pendant un ralentissement.
+
+      "slowSpeedMultiplier": 0.45,
+
+      // Multiplicateur de durée du ralentissement.
+
+      "slowDurationMultiplier": 1.3,
+
+      // Multiplicateur de durée de l’étourdissement.
+
+      "stunDurationMultiplier": 1.25,
+
+      // 0 = sans monstre, 1 = avec monstre.
+
+      "monsterEnabled": 1
+
+    },
+
+    "normal": {
+
+      // Angle du champ de vision (degrés).
+
+      "visionFov": 70.3333359,
+
+      // Distance de détection initiale (m).
+
+      "investigateDistance": 3.3333333,
+
+      // Distance de poursuite (m).
+
+      "chaseDistance": 2.2333333,
+
+      // Distance de détection de la cible pour attaquer (m).
+
+      "attackDistance": 1.2833333,
+
+      // Délai de confirmation visuelle (s).
+
+      "visionAcquireDelay": 0.4933333,
+
+      // Tolérance à la perte de vision (s).
+
+      "visionLoseDelay": 0.4166667,
+
+      // Portée auditive (m).
+
+      "hearingRange": 3.5333333,
+
+      // Intensité minimale audible.
+
+      "hearingThreshold": 0.85,
+
+      // Durée de mémoire visuelle (s).
+
+      "visualMemoryDuration": 10.666667,
+
+      // Durée de mémoire sonore (s).
+
+      "noiseMemoryDuration": 7.3333335,
+
+      // Temps de recherche du bruit (s).
+
+      "investigateDuration": 8.333333,
+
+      // Distance estimée dans la direction du bruit (m).
+
+      "noiseEstimate": 1.8,
+
+      // Durée de recherche (s).
+
+      "searchDuration": 12.666667,
+
+      // Rayon de recherche (m).
+
+      "searchRadius": 1.6,
+
+      // Durée de poursuite après perte de contact (s).
+
+      "chasePersistence": 1.6666666,
+
+      // Vitesse de patrouille (m/s).
+
+      "patrolSpeed": 0.42,
+
+      // Vitesse d’inspection (m/s).
+
+      "investigateSpeed": 0.5166667,
+
+      // Vitesse de recherche (m/s).
+
+      "searchSpeed": 0.3933333,
+
+      // Vitesse de poursuite (m/s).
+
+      "chaseSpeed": 0.6866667,
+
+      // Temps entre deux attaques (s).
+
+      "attackCooldown": 2.9666667,
+
+      // Multiplicateur de résistance aux impacts.
+
+      "impactThresholdMultiplier": 0.9666666,
+
+      // Multiplicateur de vitesse pendant un ralentissement.
+
+      "slowSpeedMultiplier": 0.5333334,
+
+      // Multiplicateur de durée du ralentissement.
+
+      "slowDurationMultiplier": 1.0833334,
+
+      // Multiplicateur de durée de l’étourdissement.
+
+      "stunDurationMultiplier": 1.0333333,
+
+      // 0 = sans monstre, 1 = avec monstre.
+
+      "monsterEnabled": 1
+
+    },
+
+    "hard": {
+
+      // Angle du champ de vision (degrés).
+
+      "visionFov": 82.6666641,
+
+      // Distance de détection initiale (m).
+
+      "investigateDistance": 4.0666666,
+
+      // Distance de poursuite (m).
+
+      "chaseDistance": 2.7666667,
+
+      // Distance de détection de la cible pour attaquer (m).
+
+      "attackDistance": 1.4666667,
+
+      // Délai de confirmation visuelle (s).
+
+      "visionAcquireDelay": 0.3366667,
+
+      // Tolérance à la perte de vision (s).
+
+      "visionLoseDelay": 0.5333334,
+
+      // Portée auditive (m).
+
+      "hearingRange": 4.3666668,
+
+      // Intensité minimale audible.
+
+      "hearingThreshold": 0.6,
+
+      // Durée de mémoire visuelle (s).
+
+      "visualMemoryDuration": 14.333333,
+
+      // Durée de mémoire sonore (s).
+
+      "noiseMemoryDuration": 9.666667,
+
+      // Temps de recherche du bruit (s).
+
+      "investigateDuration": 10.666667,
+
+      // Distance estimée dans la direction du bruit (m).
+
+      "noiseEstimate": 2.0999999,
+
+      // Durée de recherche (s).
+
+      "searchDuration": 17.333334,
+
+      // Rayon de recherche (m).
+
+      "searchRadius": 2,
+
+      // Durée de poursuite après perte de contact (s).
+
+      "chasePersistence": 2.4333334,
+
+      // Vitesse de patrouille (m/s).
+
+      "patrolSpeed": 0.48,
+
+      // Vitesse d’inspection (m/s).
+
+      "investigateSpeed": 0.5933333,
+
+      // Vitesse de recherche (m/s).
+
+      "searchSpeed": 0.4566667,
+
+      // Vitesse de poursuite (m/s).
+
+      "chaseSpeed": 0.7933334,
+
+      // Temps entre deux attaques (s).
+
+      "attackCooldown": 2.4333334,
+
+      // Multiplicateur de résistance aux impacts.
+
+      "impactThresholdMultiplier": 1.1833333,
+
+      // Multiplicateur de vitesse pendant un ralentissement.
+
+      "slowSpeedMultiplier": 0.6166667,
+
+      // Multiplicateur de durée du ralentissement.
+
+      "slowDurationMultiplier": 0.8666667,
+
+      // Multiplicateur de durée de l’étourdissement.
+
+      "stunDurationMultiplier": 0.8166667,
+
+      // 0 = sans monstre, 1 = avec monstre.
+
+      "monsterEnabled": 1
+
+    },
+
+    "hardcore": {
+
+      // Angle du champ de vision (degrés).
+
+      "visionFov": 95,
+
+      // Distance de détection initiale (m).
+
+      "investigateDistance": 4.8000002,
+
+      // Distance de poursuite (m).
+
+      "chaseDistance": 3.3,
+
+      // Distance de détection de la cible pour attaquer (m).
+
+      "attackDistance": 1.65,
+
+      // Délai de confirmation visuelle (s).
+
+      "visionAcquireDelay": 0.18,
+
+      // Tolérance à la perte de vision (s).
+
+      "visionLoseDelay": 0.65,
+
+      // Portée auditive (m).
+
+      "hearingRange": 5.1999998,
+
+      // Intensité minimale audible.
+
+      "hearingThreshold": 0.35,
+
+      // Durée de mémoire visuelle (s).
+
+      "visualMemoryDuration": 18,
+
+      // Durée de mémoire sonore (s).
+
+      "noiseMemoryDuration": 12,
+
+      // Temps de recherche du bruit (s).
+
+      "investigateDuration": 13,
+
+      // Distance estimée dans la direction du bruit (m).
+
+      "noiseEstimate": 2.4000001,
+
+      // Durée de recherche (s).
+
+      "searchDuration": 22,
+
+      // Rayon de recherche (m).
+
+      "searchRadius": 2.4000001,
+
+      // Durée de poursuite après perte de contact (s).
+
+      "chasePersistence": 3.2,
+
+      // Vitesse de patrouille (m/s).
+
+      "patrolSpeed": 0.54,
+
+      // Vitesse d’inspection (m/s).
+
+      "investigateSpeed": 0.67,
+
+      // Vitesse de recherche (m/s).
+
+      "searchSpeed": 0.52,
+
+      // Vitesse de poursuite (m/s).
+
+      "chaseSpeed": 0.9,
+
+      // Temps entre deux attaques (s).
+
+      "attackCooldown": 1.9,
+
+      // Multiplicateur de résistance aux impacts.
+
+      "impactThresholdMultiplier": 1.4,
+
+      // Multiplicateur de vitesse pendant un ralentissement.
+
+      "slowSpeedMultiplier": 0.7,
+
+      // Multiplicateur de durée du ralentissement.
+
+      "slowDurationMultiplier": 0.65,
+
+      // Multiplicateur de durée de l’étourdissement.
+
+      "stunDurationMultiplier": 0.6,
+
+      // 0 = sans monstre, 1 = avec monstre.
+
+      "monsterEnabled": 1
+
+    }
+
+  },
+
+  "monster": {
+
+    "combat": {
+
+      // Portée physique de l’attaque (m).
+
+      "attackRange": 1.15,
+
+      // Number of hits before the defeat screen.
+
+      "hitsToKill": 3
+
+    },
+
+    "proximityCue": {
+
+      // Horizontal distances in metres with separate enter and exit radii.
+
+      "enter": 2.6,
+
+      "exit": 3.35,
+
+      "cooldown": 5.0,
+
+      "sampleInterval": 0.10,
+
+      "volume": 0.38
+
+    },
+
+    "spawn": {
+
+      "distanceWeight": 0.5,
+
+      // Tolérance numérique.
+
+      "facingEpsilon": 0.001
+
+    },
+
+    "animation": {
+
+      "crossfade": 0.16,
+
+      "footstepNoise": 0.5,
+
+      "attackHitProgress": 0.52,
+
+      // Passer du recul à la perte d’équilibre sans repasser au repos.
+
+      "recoilExit": 0.4,
+
+      "sequenceEndProgress": 0.98,
+
+      "sequenceEndTolerance": 0.35,
+
+      "walkThreshold": 0.04,
+
+      "walkStartProgress": 0.98,
+
+      "baseWalkSpeed": 0.62,
+
+      "minPlaybackSpeed": 0.65,
+
+      "maxPlaybackSpeed": 1.0,
+
+      // Cadence des gestes et des poses hors marche.
+
+      "playback": 0.8,
+
+      // Inclinaison du dos au repos en degrés.
+
+      "stoop": 23.0,
+
+      // Marge main-corps en mètres avant mise à l'échelle du modèle.
+
+      "clearance": 0.008,
+
+      // Retour du bras à sa pose en degrés par seconde.
+
+      "armRelease": 85.0,
+
+      "turnThreshold": 40.0,
+
+      // Rotation du corps pendant le pivot, après anticipation du regard.
+
+      "turnDegrees": 90.0,
+
+      "turnBegin": 0.08,
+
+      "turnEnd": 0.92,
+
+      "walkStopProgress": 0.98,
+
+      "contact": {
+
+        // Vitesse de mélange de la correction IK (poids par seconde).
+
+        "blendSpeed": 5.0,
+
+        // Marge intérieure sur le dessus du meuble (m).
+
+        "edgeMargin": 0.025,
+
+        // Marge latérale des mains dans le passage de porte (m).
+
+        "clearance": 0.006,
+
+        // Épaisseur sous la paume divisée par la longueur poignet-majeur.
+
+        "palmDepthRatio": 0.26747,
+
+        // Petite marge de contact du maillage sur une table (m).
+
+        "tableClearance": 0.0008,
+
+        // Rotation maximale de la clavicule en degrés.
+
+        "clavicleLimit": 14,
+
+        // Correction maximale de chaque phalange en degrés.
+
+        "fingerLimit": 48,
+
+        // Passes de cinématique inverse par doigt sollicité.
+
+        "fingerPasses": 4,
+
+        // Début du guidage du bras pendant la frappe.
+
+        "strikeStart": 0.43,
+
+        // Fin du retour au geste enregistré après la frappe.
+
+        "strikeEnd": 0.59,
+
+        // Prise finale uniquement, sous le casque (m). Les autres le visent.
+
+        "neckOffset": 0.10,
+
+        // Rayon de la prise en U sur le cou (m).
+
+        "neckRadius": 0.065,
+
+        // Début de l’approche du bord mobile.
+
+        "gripStart": 0.22,
+
+        // Relâchement du bord mobile.
+
+        "gripEnd": 0.78,
+
+        // Rayon de prise par défaut quand le bord est mince (m).
+
+        "gripRadius": 0.035,
+
+        // Écart toléré avant d’interrompre la traction (m).
+
+        "gripGap": 0.08,
+
+        // Départ et fin de la levée du coffre dans la phase de prise.
+
+        "chestStart": 0.139,
+
+        "chestEnd": 0.509,
+
+        // Irrégularités du rideau sur sa course, en demi-périodes.
+
+        "curtainRipple": 0.004,
+
+        "curtainPrimary": 3,
+
+        "curtainSecondary": 5,
+
+        "curtainMix": 0.26,
+
+        // Saisie et fin de levée dans le clip d’ouverture du tonneau.
+
+        "lidGrip": 0.358,
+
+        "lidRaised": 0.623,
+
+        // Fin de la descente dans le clip de fermeture.
+
+        "lidRest": 0.43,
+
+        // Durée de chute libre du couvercle en secondes.
+
+        "lidDropSeconds": 0.24,
+
+        // Décalage vers la droite du monstre, en mètres dans le jeu.
+
+        "lidCarry": 0.235175,
+
+        // Fraction du geste à laquelle les doigts libèrent le couvercle.
+
+        "lidRelease": 0.32,
+
+        // Distance pour amorcer la flexion avant le seuil (m).
+
+        "doorApproach": 1.05,
+
+        // Marge autour des limites du passage (m).
+
+        "doorMargin": 0.035,
+
+        // Hauteur minimale du couloir en marche fléchie (m).
+
+        "doorHeight": 1.64,
+
+        // Largeur minimale de la silhouette ramassée (m).
+
+        "doorWidth": 0.62,
+
+        // Flexion supplémentaire maximale du tronc (degrés).
+
+        "doorBend": 25,
+
+        // Tolérance de portée pour choisir un bras (m).
+
+        "reachTolerance": 0.045,
+
+        // Tolérance numérique du solveur (m).
+
+        "epsilon": 0.001,
+
+        // Début de l'appui pendant la flexion.
+
+        "startProgress": 0.025,
+
+        // Paume immobile durant l’inspection sous la table.
+
+        "plantProgress": 0.285,
+
+        "liftProgress": 0.735,
+
+        // Descente supplémentaire maximale sur une table basse (m).
+
+        "maxTableDip": 0.18,
+
+        // Ouverture des genoux pendant l'inspection (degrés par jambe).
+
+        "tableTurn": 48,
+
+        // Distance au bord le plus proche du plateau (m).
+
+        "tableStance": 0.64,
+
+        // Rayon libre pour les genoux et les bras, hors table cible (m).
+
+        "tableSpace": 0.78,
+
+        // Fin de l'appui pendant le redressement.
+
+        "releaseProgress": 0.978
+
+      },
+
+      "reach": {
+
+        // Descente maximale supplémentaire du bassin (m).
+
+        "crouch": 0.56,
+
+        // Flexion supplémentaire maximale du tronc (°).
+
+        "spineBend": 36,
+
+        // Redressement maximal du tronc (°).
+
+        "straighten": 12,
+
+        // Vitesse angulaire du dos (°/s).
+
+        "spineSpeed": 105,
+
+        // Distance du pivot de tête au sommet du crâne (m).
+
+        "headRadius": 0.15,
+
+        // Épaisseur estimée du plateau pour un bloc plein (m).
+
+        "topThickness": 0.045,
+
+        // Fraction du geste consacrée à anticiper la prise.
+
+        "anticipation": 0.2,
+
+        // Distance de travail devant la prise (m).
+
+        "stance": 0.59,
+
+        // Tolérance pour éviter les microdéplacements (m).
+
+        "stanceSlack": 0.105,
+
+        // Distance maximum pour préparer une approche (m).
+
+        "approach": 1.45,
+
+        // Hauteur minimale pour une prise debout (m).
+
+        "minGrip": 0.32,
+
+        // Hauteur maximale avant abandon de la prise (m).
+
+        "maxGrip": 1.95,
+
+        // Angle d'ouverture des battants (°).
+
+        "hinge": 62,
+
+        // Levée verticale du couvercle du tonneau (m).
+
+        "lidLift": 0.33,
+
+        // Fraction de largeur dégagée par un rideau.
+
+        "slide": 0.64,
+
+        // Hauteur relative de la poignée du battant.
+
+        "handleHeight": 0.61,
+
+        // Marge de prise relative au bord libre.
+
+        "handleInset": 0.12,
+
+        // Fraction de profondeur réservée au panneau mobile.
+
+        "panelDepth": 0.12,
+
+        // Ouverture des genoux pendant une flexion profonde (°).
+
+        "kneeTurn": 33,
+
+        // Recul du bassin par mètre de flexion profonde.
+
+        "setback": 0.25,
+
+        // Rotation de la paume autour de la normale du support (°).
+
+        "wristRoll": 48
+
+      },
+
+      "ground": {
+
+        // Portée de chaque sonde au-dessus et sous le sol prévu (m).
+
+        "range": 0.22,
+
+        // Composante verticale minimale de la normale du sol.
+
+        "minUp": 0.82,
+
+        // Hauteur de cheville divisée par la longueur cheville-orteils.
+
+        "soleRatio": 0.506,
+
+        // Hauteur de libération des appuis pendant un pas (m).
+
+        "releaseHeight": 0.09,
+
+        // Glissement horizontal maximal que l'appui peut absorber (m).
+
+        "lockRadius": 0.075,
+
+        // Vitesse de compensation verticale du bassin (m/s).
+
+        "pelvisSpeed": 0.9
+
+      }
+
+    },
+
+    "threat": {
+
+      "chase": 0.85,
+
+      "alert": 0.57,
+
+      "investigate": 0.48,
+
+      "search": 0.4,
+
+      "stunned": 0.12,
+
+      "patrol": 0.22
+
+    },
+
+    "brain": {
+
+      "decisionInterval": 0.12,
+
+      "estimateInterval": 0.35,
+
+      "investigateRepathDistance": 0.3,
+
+      "searchRepathDistance": 0.65,
+
+      "lookDownInterval": 2,
+
+      "chaseRepathDistance": 0.3,
+
+      "recovery": {
+
+        "stunnedTimeout": 3.5,
+
+        "hitTimeout": 0.45
+
+      },
+
+      "estimate": {
+
+        // Tolérance numérique.
+
+        "directionEpsilon": 0.01,
+
+        "attackMultiplier": 0.7,
+
+        "chaseMultiplier": 0.5,
+
+        "investigateMultiplier": 0.5,
+
+        "nearMultiplier": 0.72,
+
+        "farMultiplier": 1.24,
+
+        "veryNearMultiplier": 0.48,
+
+        "leftAngle": 23.0,
+
+        "rightAngle": 23.0,
+
+        "wideLeftAngle": 45.0,
+
+        "wideRightAngle": 45.0,
+
+        "projectionRadius": 0.55
+
+      },
+
+      "repathInterval": 0.5,
+
+      "patrol": {
+
+        "minDistance": 0.6,
+
+        "historyDistance": 0.45,
+
+        "historySize": 3
+
+      },
+
+      "search": {
+
+        "minDistance": 0.4,
+
+        "visitedDistance": 0.45
+
+      },
+
+      "inspectTable": {
+
+        "eyeHeight": 0.7,
+
+        "minDistance": 0.45,
+
+        "maxDistance": 0.85
+
+      },
+
+      "noiseInterval": 0.12,
+
+      "minStunDuration": 0.2
+
+    },
+
+    "movement": {
+
+      // Tolérance numérique.
+
+      "facingEpsilon": 1e-06,
+
+      "turnSpeed": 95.0,
+
+      // Tolérance de distance pour atteindre un point de passage (m).
+
+      "waypointRadius": 0.035,
+
+      "turnThreshold": 40.0,
+
+      "blockedTimeout": 0.45,
+
+      "retreatSpeed": 0.58,
+
+      "retreatProjectionRadius": 0.025,
+
+      // Tolérance numérique.
+
+      "stepEpsilon": 0.0001,
+
+      "castFootHeight": 0.32,
+
+      "castHeightMargin": 0.25,
+
+      "castRadiusMargin": 0.025,
+
+      "castDistanceMargin": 0.015
+
+    },
+
+    "navigation": {
+
+      // Tolérance numérique.
+
+      "triangleEpsilon": 1e-07,
+
+      "weldPrecision": 1000.0,
+
+      // Tolérance numérique.
+
+      "containsEpsilon": 1e-10,
+
+      "portalMidpoint": 0.5,
+
+      // Tolérance numérique.
+
+      "pointEpsilon": 1e-08,
+
+      // Tolérance numérique.
+
+      "closestPointEpsilon": 1e-05,
+
+      // Tolérance numérique.
+
+      "closestEdgeEpsilon": 1e-05,
+
+      // Tolérance numérique.
+
+      "closestVertexEpsilon": 1e-05,
+
+      // Tolérance numérique.
+
+      "segmentEpsilon": 1e-08,
+
+      "build": {
+
+        "expandArgument2": {
+
+          "y": 5.0
+
+        },
+
+        "agentClimb": 0.07,
+
+        "agentSlope": 12.0,
+
+        "voxelSize": 0.055,
+
+        "tileSize": 128,
+
+        "minRegionArea": 0.035,
+
+        "offset": 1000.0,
+
+        "offset2": 1000.0
+
+      },
+
+      // Rayon du corps de navigation (m).
+
+      "radius": 0.23,
+
+      // Hauteur du corps de navigation (m).
+
+      "height": 2.05,
+
+      "retreatAngle": 35,
+
+      "wideRetreatAngle": 70
+
+    },
+
+    "perception": {
+
+      "lookDown": 0.22,
+
+      "minSightDistance": 0.001,
+
+      "fovFactor": 0.5,
+
+      // Tolérance numérique.
+
+      "soundEpsilon": 1e-06,
+
+      "attack": {
+
+        "minHeight": 0.25,
+
+        "maxHeight": 2.35,
+
+        // Tolérance numérique.
+
+        "directionEpsilon": 0.0001,
+
+        "facingDot": 0.57,
+
+        "originHeight": 1.3,
+
+        "targetOffset": 0.2
+
+      },
+
+      "clearance": {
+
+        // Distance minimale de blocage autour du joueur (m).
+
+        "blockingRadius": 0.78,
+
+        // Tolérance numérique.
+
+        "distanceEpsilon": 1e-06,
+
+        // Distance qui déclenche le recul du monstre (m).
+
+        "retreatRadius": 0.68,
+
+        // Tolérance numérique.
+
+        "directionEpsilon": 0.0001
+
+      },
+
+      // Tolérance numérique.
+
+      "rayEpsilon": 0.0001,
+
+      "rayMargin": 0.025
+
+    },
+
+    "sound": {
+
+      "minWalkSpeed": 0.04,
+
+      "stepDistance": 0.34,
+
+      "stepAdvance": 0.34,
+
+      "heavyPitch": 0.89,
+
+      "lightPitch": 1.02,
+
+      "lightVolume": 0.76,
+
+      "alertVolume": 0.85
+
+    }
+
+  },
+
+  "ui": {
+
+    "update": {
+
+      "pollArg4": 0.45
+
+    },
+
+    "hudPlacement": {
+
+      "localScale": 0.00066
+
+    },
+
+    "pausePlacement": {
+
+      "nextPausePlacement": 0.5
+
+    },
+
+    "render": {
+
+      "panel": {
+
+        // Largeur dans le canevas.
+
+        "width": 620,
+
+        // Hauteur dans le canevas.
+
+        "height": 190
+
+      },
+
+      "title": {
+
+        // Position verticale dans le canevas.
+
+        "y": 39,
+
+        // Largeur dans le canevas.
+
+        "width": 580,
+
+        // Hauteur dans le canevas.
+
+        "height": 80,
+
+        // Taille du texte dans le canevas.
+
+        "fontSize": 37
+
+      },
+
+      "pauseStatus": {
+
+        // Position signée dans le canevas.
+
+        "y": -34,
+
+        // Largeur dans le canevas.
+
+        "width": 580,
+
+        // Hauteur dans le canevas.
+
+        "height": 100,
+
+        // Taille du texte dans le canevas.
+
+        "fontSize": 30
+
+      }
+
+    },
+
+    "home": {
+
+      "intro": {
+
+        // Position signée dans le canevas.
+
+        "x": -220,
+
+        // Position verticale dans le canevas.
+
+        "y": 49,
+
+        // Largeur dans le canevas.
+
+        "width": 325,
+
+        // Hauteur dans le canevas.
+
+        "height": 128,
+
+        // Taille du texte dans le canevas.
+
+        "fontSize": 31
+
+      },
+
+      "aligned": {
+
+        // Position signée dans le canevas.
+
+        "x": -220,
+
+        // Position signée dans le canevas.
+
+        "y": -144,
+
+        // Largeur dans le canevas.
+
+        "width": 340,
+
+        // Hauteur dans le canevas.
+
+        "height": 80,
+
+        // Taille du texte dans le canevas.
+
+        "fontSize": 31
+
+      },
+
+      "selectHint": {
+
+        // Position signée dans le canevas.
+
+        "x": -220,
+
+        // Position signée dans le canevas.
+
+        "y": -229,
+
+        // Largeur dans le canevas.
+
+        "width": 340,
+
+        // Hauteur dans le canevas.
+
+        "height": 75,
+
+        // Taille du texte dans le canevas.
+
+        "fontSize": 27
+
+      },
+
+      "play": {
+
+        // Position horizontale dans le canevas.
+
+        "x": 220,
+
+        // Position verticale dans le canevas.
+
+        "y": 185
+
+      },
+
+      "settings": {
+
+        // Position horizontale dans le canevas.
+
+        "x": 220,
+
+        // Position verticale dans le canevas.
+
+        "y": 88
+
+      },
+
+      "help": {
+
+        // Position horizontale dans le canevas.
+
+        "x": 220,
+
+        // Position signée dans le canevas.
+
+        "y": -9
+
+      },
+
+      "quit": {
+
+        // Position horizontale dans le canevas.
+
+        "x": 220,
+
+        // Position signée dans le canevas.
+
+        "y": -106
+
+      }
+
+    },
+
+    "prepare": {
+
+      "title": {
+
+        // Position signée dans le canevas.
+
+        "x": -220,
+
+        // Position verticale dans le canevas.
+
+        "y": 259,
+
+        // Largeur dans le canevas.
+
+        "width": 390,
+
+        // Hauteur dans le canevas.
+
+        "height": 70,
+
+        // Taille du texte dans le canevas.
+
+        "fontSize": 38
+
+      },
+
+      "difficultyCount": 5,
+
+      "difficultyButton": {
+
+        // Position signée dans le canevas.
+
+        "x": -220,
+
+        // Position verticale dans le canevas.
+
+        "y": 176,
+
+        "y2": 84,
+
+        // Hauteur dans le canevas.
+
+        "height": 66
+
+      },
+
+      "difficultyName": {
+
+        // Position horizontale dans le canevas.
+
+        "x": 220,
+
+        // Position verticale dans le canevas.
+
+        "y": 244,
+
+        // Largeur dans le canevas.
+
+        "width": 360,
+
+        // Hauteur dans le canevas.
+
+        "height": 65,
+
+        // Taille du texte dans le canevas.
+
+        "fontSize": 38
+
+      },
+
+      "difficultyDescription": {
+
+        // Position horizontale dans le canevas.
+
+        "x": 220,
+
+        // Position verticale dans le canevas.
+
+        "y": 142,
+
+        // Largeur dans le canevas.
+
+        "width": 326,
+
+        // Hauteur dans le canevas.
+
+        "height": 132,
+
+        // Taille du texte dans le canevas.
+
+        "fontSize": 29
+
+      },
+
+      "calibrationStatus": {
+
+        // Position horizontale dans le canevas.
+
+        "x": 220,
+
+        // Position signée dans le canevas.
+
+        "y": -12,
+
+        // Largeur dans le canevas.
+
+        "width": 340,
+
+        // Hauteur dans le canevas.
+
+        "height": 100,
+
+        // Taille du texte dans le canevas.
+
+        "fontSize": 30
+
+      },
+
+      "start": {
+
+        // Position horizontale dans le canevas.
+
+        "x": 220,
+
+        // Position signée dans le canevas.
+
+        "y": -132
+
+      },
+
+      "back": {
+
+        // Position horizontale dans le canevas.
+
+        "x": 220,
+
+        // Position signée dans le canevas.
+
+        "y": -222
+
+      }
+
+    },
+
+    "hud": {
+
+      "objectivePanel": {
+
+        // Position verticale dans le canevas.
+
+        "y": 369,
+
+        // Largeur dans le canevas.
+
+        "width": 846,
+
+        // Hauteur dans le canevas.
+
+        "height": 134
+
+      },
+
+      "objectiveTitle": {
+
+        // Position verticale dans le canevas.
+
+        "y": 403,
+
+        // Largeur dans le canevas.
+
+        "width": 800,
+
+        // Hauteur dans le canevas.
+
+        "height": 34,
+
+        // Taille du texte dans le canevas.
+
+        "fontSize": 29
+
+      },
+
+      "objective": {
+
+        "y": 350,
+
+        "width": 800,
+
+        "height": 62,
+
+        "fontSize": 38
+
+      },
+
+      "statusPanel": {
+
+        // Position signée dans le canevas.
+
+        "y": -344,
+
+        // Largeur dans le canevas.
+
+        "width": 846,
+
+        // Hauteur dans le canevas.
+
+        "height": 110
+
+      },
+
+      "time": {
+
+        // Position signée dans le canevas.
+
+        "x": -277,
+
+        // Position signée dans le canevas.
+
+        "y": -320,
+
+        // Largeur dans le canevas.
+
+        "width": 220,
+
+        // Hauteur dans le canevas.
+
+        "height": 32,
+
+        // Taille du texte dans le canevas.
+
+        "fontSize": 27
+
+      },
+
+      "clock": {
+
+        // Position signée dans le canevas.
+
+        "x": -277,
+
+        // Position signée dans le canevas.
+
+        "y": -360,
+
+        // Largeur dans le canevas.
+
+        "width": 220,
+
+        // Hauteur dans le canevas.
+
+        "height": 46,
+
+        // Taille du texte dans le canevas.
+
+        "fontSize": 38
+
+      },
+
+      "hearts": {
+
+        // Espacement horizontal entre deux cœurs.
+
+        "spacing": 55.0,
+
+        // Position signée dans le canevas.
+
+        "y": -328,
+
+        // Taille d’un cœur dans le canevas.
+
+        "size": 48
+
+      },
+
+      "health": {
+
+        // Position signée dans le canevas.
+
+        "y": -371,
+
+        // Largeur dans le canevas.
+
+        "width": 240,
+
+        // Hauteur dans le canevas.
+
+        "height": 30,
+
+        // Taille du texte dans le canevas.
+
+        "fontSize": 24
+
+      },
+
+      "threat": {
+
+        // Position horizontale dans le canevas.
+
+        "x": 277,
+
+        // Position signée dans le canevas.
+
+        "y": -329,
+
+        // Largeur dans le canevas.
+
+        "width": 240,
+
+        // Hauteur dans le canevas.
+
+        "height": 40,
+
+        // Taille du texte dans le canevas.
+
+        "fontSize": 28
+
+      },
+
+      "threatMeter": {
+
+        // Position horizontale dans le canevas.
+
+        "x": 277,
+
+        // Position signée dans le canevas.
+
+        "y": -366,
+
+        // Composante rouge.
+
+        "r": 0.68,
+
+        // Composante verte.
+
+        "g": 0.22,
+
+        // Composante bleue.
+
+        "b": 0.16,
+
+        // Largeur dans le canevas.
+
+        "width": 220,
+
+        // Hauteur dans le canevas.
+
+        "height": 12
+
+      },
+
+      "hintPanel": {
+
+        // Position verticale dans le canevas.
+
+        "y": 235,
+
+        // Largeur dans le canevas.
+
+        "width": 846,
+
+        // Hauteur dans le canevas.
+
+        "height": 110
+
+      },
+
+      "noHint": {
+
+        // Position verticale dans le canevas.
+
+        "y": 235,
+
+        // Largeur dans le canevas.
+
+        "width": 790,
+
+        // Hauteur dans le canevas.
+
+        "height": 94,
+
+        // Taille du texte dans le canevas.
+
+        "fontSize": 30
+
+      },
+
+      "gestures": {
+
+        // Position signée dans le canevas.
+
+        "y": -426,
+
+        // Largeur dans le canevas.
+
+        "width": 846,
+
+        // Hauteur dans le canevas.
+
+        "height": 42,
+
+        // Taille du texte dans le canevas.
+
+        "fontSize": 25
+
+      }
+
+    },
+
+    "pause": {
+
+      "relocalized": {
+
+        // Position signée dans le canevas.
+
+        "x": -220,
+
+        // Position verticale dans le canevas.
+
+        "y": 17,
+
+        // Largeur dans le canevas.
+
+        "width": 332,
+
+        // Hauteur dans le canevas.
+
+        "height": 155,
+
+        // Taille du texte dans le canevas.
+
+        "fontSize": 32
+
+      },
+
+      "elapsed": {
+
+        // Position signée dans le canevas.
+
+        "x": -220,
+
+        // Position signée dans le canevas.
+
+        "y": -136,
+
+        // Largeur dans le canevas.
+
+        "width": 340,
+
+        // Hauteur dans le canevas.
+
+        "height": 48,
+
+        // Taille du texte dans le canevas.
+
+        "fontSize": 29
+
+      },
+
+      "clock": {
+
+        // Position signée dans le canevas.
+
+        "x": -220,
+
+        // Position signée dans le canevas.
+
+        "y": -204,
+
+        // Largeur dans le canevas.
+
+        "width": 340,
+
+        // Hauteur dans le canevas.
+
+        "height": 65,
+
+        // Taille du texte dans le canevas.
+
+        "fontSize": 47
+
+      },
+
+      "resume": {
+
+        // Position horizontale dans le canevas.
+
+        "x": 220,
+
+        // Position verticale dans le canevas.
+
+        "y": 185
+
+      },
+
+      "settings": {
+
+        // Position horizontale dans le canevas.
+
+        "x": 220,
+
+        // Position verticale dans le canevas.
+
+        "y": 88
+
+      },
+
+      "quit": {
+
+        // Position horizontale dans le canevas.
+
+        "x": 220,
+
+        // Position signée dans le canevas.
+
+        "y": -9
+
+      },
+
+      "restart": {
+
+        // Position horizontale dans le canevas.
+
+        "x": 220,
+
+        // Position signée dans le canevas.
+
+        "y": -106
+
+      },
+
+      "mainMenu": {
+
+        // Position horizontale dans le canevas.
+
+        "x": 220,
+
+        // Position signée dans le canevas.
+
+        "y": -203
+
+      }
+
+    },
+
+    "options": {
+
+      "audio": {
+
+        // Position signée dans le canevas.
+
+        "x": -220,
+
+        // Position verticale dans le canevas.
+
+        "y": 68
+
+      },
+
+      "interface": {
+
+        // Position signée dans le canevas.
+
+        "x": -220,
+
+        // Position signée dans le canevas.
+
+        "y": -29
+
+      },
+
+      "back": {
+
+        // Position signée dans le canevas.
+
+        "x": -220,
+
+        // Position signée dans le canevas.
+
+        "y": -220
+
+      },
+
+      "volume": {
+
+        // Position horizontale dans le canevas.
+
+        "x": 220,
+
+        // Position verticale dans le canevas.
+
+        "y": 235,
+
+        // Largeur dans le canevas.
+
+        "width": 350,
+
+        // Hauteur dans le canevas.
+
+        "height": 60,
+
+        // Taille du texte dans le canevas.
+
+        "fontSize": 35
+
+      },
+
+      "percent": {
+
+        // Position horizontale dans le canevas.
+
+        "x": 220,
+
+        // Position verticale dans le canevas.
+
+        "y": 140,
+
+        // Largeur dans le canevas.
+
+        "width": 320,
+
+        // Hauteur dans le canevas.
+
+        "height": 70,
+
+        // Taille du texte dans le canevas.
+
+        "fontSize": 48
+
+      },
+
+      "decrease": {
+
+        // Position horizontale dans le canevas.
+
+        "x": 122,
+
+        // Position verticale dans le canevas.
+
+        "y": 34,
+
+        // Hauteur dans le canevas.
+
+        "height": 68,
+
+        // Largeur dans le canevas.
+
+        "width": 140
+
+      },
+
+      "setVolumeArg1": 0.1,
+
+      "increase": {
+
+        // Position horizontale dans le canevas.
+
+        "x": 318,
+
+        // Position verticale dans le canevas.
+
+        "y": 34,
+
+        // Hauteur dans le canevas.
+
+        "height": 68,
+
+        // Largeur dans le canevas.
+
+        "width": 140
+
+      },
+
+      "setVolumeArg12": 0.1,
+
+      "hudSize": {
+
+        // Position horizontale dans le canevas.
+
+        "x": 220,
+
+        // Position verticale dans le canevas.
+
+        "y": 234,
+
+        // Hauteur dans le canevas.
+
+        "height": 63
+
+      },
+
+      "uiScale": 1.15,
+
+      "uiScale2": 0.85,
+
+      "uiScale3": 0.95,
+
+      "uiScale4": 1.2,
+
+      "leftHand": {
+
+        // Position horizontale dans le canevas.
+
+        "x": 220,
+
+        // Position verticale dans le canevas.
+
+        "y": 72,
+
+        // Hauteur dans le canevas.
+
+        "height": 63
+
+      },
+
+      "highContrast": {
+
+        // Position horizontale dans le canevas.
+
+        "x": 220,
+
+        // Position signée dans le canevas.
+
+        "y": -9,
+
+        // Hauteur dans le canevas.
+
+        "height": 63
+
+      },
+
+      "reducedMotion": {
+
+        // Position horizontale dans le canevas.
+
+        "x": 220,
+
+        // Position signée dans le canevas.
+
+        "y": -90,
+
+        // Hauteur dans le canevas.
+
+        "height": 63
+
+      }
+
+    },
+
+    "help": {
+
+      "pauseGesture": {
+
+        // Position signée dans le canevas.
+
+        "x": -220,
+
+        // Position signée dans le canevas.
+
+        "y": -30,
+
+        // Largeur dans le canevas.
+
+        "width": 345,
+
+        // Hauteur dans le canevas.
+
+        "height": 258,
+
+        // Taille du texte dans le canevas.
+
+        "fontSize": 31
+
+      },
+
+      "select": {
+
+        // Position horizontale dans le canevas.
+
+        "x": 220,
+
+        // Position verticale dans le canevas.
+
+        "y": 241,
+
+        // Largeur dans le canevas.
+
+        "width": 350,
+
+        // Hauteur dans le canevas.
+
+        "height": 65,
+
+        // Taille du texte dans le canevas.
+
+        "fontSize": 38
+
+      },
+
+      "controls": {
+
+        // Position horizontale dans le canevas.
+
+        "x": 220,
+
+        // Position verticale dans le canevas.
+
+        "y": 16,
+
+        // Largeur dans le canevas.
+
+        "width": 345,
+
+        // Hauteur dans le canevas.
+
+        "height": 300,
+
+        // Taille du texte dans le canevas.
+
+        "fontSize": 30
+
+      },
+
+      "back": {
+
+        // Position horizontale dans le canevas.
+
+        "x": 220,
+
+        // Position signée dans le canevas.
+
+        "y": -219
+
+      }
+
+    },
+
+    "confirm": {
+
+      "confirmMessage": {
+
+        // Position signée dans le canevas.
+
+        "x": -220,
+
+        // Largeur dans le canevas.
+
+        "width": 340,
+
+        // Hauteur dans le canevas.
+
+        "height": 200,
+
+        // Taille du texte dans le canevas.
+
+        "fontSize": 36
+
+      },
+
+      "accept": {
+
+        // Position horizontale dans le canevas.
+
+        "x": 220,
+
+        // Position verticale dans le canevas.
+
+        "y": 94
+
+      },
+
+      "cancel": {
+
+        // Position horizontale dans le canevas.
+
+        "x": 220,
+
+        // Position signée dans le canevas.
+
+        "y": -21
+
+      }
+
+    },
+
+    "result": {
+
+      "resultReason": {
+
+        // Position signée dans le canevas.
+
+        "x": -220,
+
+        // Position verticale dans le canevas.
+
+        "y": 46,
+
+        // Largeur dans le canevas.
+
+        "width": 345,
+
+        // Hauteur dans le canevas.
+
+        "height": 155,
+
+        // Taille du texte dans le canevas.
+
+        "fontSize": 30
+
+      },
+
+      "elapsed": {
+
+        // Position signée dans le canevas.
+
+        "x": -220,
+
+        // Position signée dans le canevas.
+
+        "y": -95,
+
+        // Largeur dans le canevas.
+
+        "width": 340,
+
+        // Hauteur dans le canevas.
+
+        "height": 50,
+
+        // Taille du texte dans le canevas.
+
+        "fontSize": 29
+
+      },
+
+      "clock": {
+
+        // Position signée dans le canevas.
+
+        "x": -220,
+
+        // Position signée dans le canevas.
+
+        "y": -164,
+
+        // Largeur dans le canevas.
+
+        "width": 340,
+
+        // Hauteur dans le canevas.
+
+        "height": 75,
+
+        // Taille du texte dans le canevas.
+
+        "fontSize": 52
+
+      },
+
+      "difficultyName": {
+
+        // Position horizontale dans le canevas.
+
+        "x": 220,
+
+        // Position verticale dans le canevas.
+
+        "y": 240,
+
+        // Largeur dans le canevas.
+
+        "width": 340,
+
+        // Hauteur dans le canevas.
+
+        "height": 60,
+
+        // Taille du texte dans le canevas.
+
+        "fontSize": 34
+
+      },
+
+      "hints": {
+
+        // Position horizontale dans le canevas.
+
+        "x": 220,
+
+        // Position verticale dans le canevas.
+
+        "y": 112,
+
+        // Largeur dans le canevas.
+
+        "width": 340,
+
+        // Hauteur dans le canevas.
+
+        "height": 130,
+
+        // Taille du texte dans le canevas.
+
+        "fontSize": 30
+
+      },
+
+      "replay": {
+
+        // Position horizontale dans le canevas.
+
+        "x": 220,
+
+        // Position signée dans le canevas.
+
+        "y": -61
+
+      },
+
+      "mainMenu": {
+
+        // Position horizontale dans le canevas.
+
+        "x": 220,
+
+        // Position signée dans le canevas.
+
+        "y": -158
+
+      }
+
+    },
+
+    "b": {
+
+      "playOneShotArg2": 0.4
+
+    },
+
+    "preferences": {
+
+      "uiScale": 0.85,
+
+      "uiScale2": 1.2,
+
+      // Volume général normalisé de 0 à 1.
+
+      "volume": 1,
+
+      // Échelle initiale de l’ATH.
+
+      "hudScale": 1,
+
+      // 1 = main gauche, 0 = main droite.
+
+      "leftHand": 1,
+
+      // 1 = contraste fort, 0 = contraste normal.
+
+      "highContrast": 0,
+
+      // 1 = animations réduites, 0 = normales.
+
+      "reducedMotion": 0
+
+    },
+
+    "audio": {
+
+      "rate": 22050,
+
+      "samples": 1323,
+
+      "samplesI": 2.0,
+
+      "samplesI2": 570.0,
+
+      "samplesI3": 74.0,
+
+      "samplesI4": 0.3
+
+    },
+
+    "injury": {
+
+      // Opacité maximale du sang en bord d’image.
+
+      "bloodOpacity": 0.86,
+      "criticalBloodOpacity": 0.98,
+
+      // La saturation est exprimée de -100 à 100.
+
+      "criticalSaturation": -100
+
+    },
+
+    "death": {
+
+      "play": {
+
+        "localPosition": {
+
+          "z": 0.7
+
+        },
+
+        "localScale": 0.00135
+
+      },
+
+      // Début de la disparition du texte (s).
+
+      "fadeOutStart": 4.05,
+
+      "backgroundFadeIn": 0.52,
+
+      "titleFadeStart": 0.4,
+
+      "titleFadeEnd": 1.25,
+
+      "applyFrame": {
+
+        "value": 0.001,
+
+        "value2": 0.001,
+
+        "localScale": 0.96,
+
+        "localScale2": 0.4,
+
+        "localScale3": 1.25
+
+      },
+
+      // Durée de l’écran de défaite (s).
+
+      "duration": 5
+
+    },
+
+    "hands": {
+
+      // Hold time before selecting a button or physical object (s).
+
+      "pressHold": 0.055,
+
+      // Fingertip contact tolerance around a button (m).
+
+      "touchDepth": 0.025,
+
+      // Maximum distance from the headset to a pointed button (m).
+
+      "rayRange": 4.0,
+
+      // Radius of the item grab query (m).
+
+      "grabRadius": 0.09,
+
+      // Maximum throw velocity (m/s).
+
+
+
+
+      // Intervalle maximal exploitable entre deux poses en secondes.
+
+      "throwSampleGap": 0.090,
+
+      // Déplacement maximal par échantillon avant rejet du geste.
+
+      "throwSampleDistance": 0.22,
+
+      "throwSpeed": 5.0,
+
+      // Rayon des sphères virtuelles des doigts, en mètres.
+
+      "gripPadRadius": 0.022,
+
+      // Distance pouce-index qui confirme le pincement d’un bouchon.
+
+      // Ecart de réouverture d'un pincement déjà verrouillé.
+
+      "pinchReleaseGap": 0.048,
+
+      // Distance maximale des doigts à la surface pour verrouiller une prise.
+
+      "gripPinchReach": 0.019,
+
+      // Temps de conservation d'une prise lors d'une occlusion brève.
+
+      "gripTrackingGrace": 0.24,
+
+      // Marge de visée autour des boutons du grimoire en mètres.
+
+      "pointerPadding": 0.014,
+
+      // Durée de conservation d'un bouton visé quand le doigt se replie.
+
+      "pointerMemory": 0.18,
+
+      // Distance maximale entre la main et la surface ciblée au laser.
+
+      "laserReach": 0.30,
+
+      // Tolérance latérale du rayon depuis le bout de l'index.
+
+      "laserPad": 0.014,
+
+      // Distance finale de l'objet à la main après saisie au laser.
+
+      "laserCarry": 0.075,
+
+      // Vitesse de rapprochement de l'objet en mètres par seconde.
+
+      "laserReelSpeed": 1.65,
+
+      // Épaisseur du rayon près du point de contact.
+
+      "laserWidth": 0.002,
+
+      // Marge autour du bouchon pour que les deux doigts le touchent.
+
+      "capContactRadius": 0.0105,
+      "capPinchGap": 0.042,
+
+      // Ecart maximal admis avant d'abandonner un dévissage.
+
+      "capRetention": 0.022,
+
+      "indexPinchGap": 0.027,
+
+      // Distance pouce-majeur pour ouvrir le grimoire et réarmer le geste.
+
+      "menuPinchGap": 0.031,
+
+      "menuPinchRelease": 0.043,
+
+      "indexTrackingRelease": 0.038,
+
+      "pinchFingerMargin": 0.004,
+
+      // Ouverture et fermeture pour sélectionner au grimoire, en mètres.
+
+      "bookPinchGap": 0.034,
+
+      "bookPinchRelease": 0.051,
+
+      "pinchPalmLength": 0.085,
+
+      // Courte reprise du suivi et stabilité du bouton sélectionné.
+
+      "bookTrackingGrace": 0.095,
+
+      "bookAimMemory": 0.26,
+
+      "bookAimPadding": 0.022,
+
+      // Tolérance un peu plus large tant que la fiole est tenue.
+
+      "gripHoldRadius": 0.034,
+
+      // Délai de relâchement après la perte des contacts, en secondes.
+
+      "gripGrace": 0.085,
+
+      // Distances, lissage et volumes des prises à une ou deux mains.
+
+      "twoHandSpan": 0.06,
+
+      "heldRotationTime": 0.021,
+
+      "palmHitRadius": 0.032,
+
+      // Minimum approach speed along the surface normal, in m/s.
+
+      "handPushSpeed": 0.48,
+
+      "handPushMass": 0.12,
+
+      // Limit speed transferred by a hand contact, in metres per second.
+
+      "handPushMaxSpeed": 0.30,
+
+      // Offset from the palm skin toward the gripping fingers, in metres.
+
+      "palmGripDepth": 0.020,
+
+      // Durée du lissage de la vitesse de lâcher, en secondes.
+
+      "releaseFilter": 0.05,
+
+      // Vitesse de rotation maximale au lâcher, en rad/s.
+
+      "releaseSpin": 16.0,
+
+      // Les lâchers plus lents démarrent avec la gravité seule, en m/s.
+
+      "dropSpeed": 0.22,
+
+      "poll": {
+
+        "facingUp": 0.62,
+
+        "facingUp2": 1.21,
+
+        "facingUp3": 0.15,
+
+        "palmOpen": 0.28
+
+      },
+
+      "knn": {
+
+        // Intervalle entre classifications. Les articulations restent lues à chaque image.
+
+        "samplePeriod": 0.0277,
+
+        // Number of nearest labeled samples participating in the vote.
+
+        "neighbors": 3,
+
+        // Reject pose samples too distant from the training examples.
+
+        "poseDistance": 0.45,
+
+        // 0 uses Quest examples. 1 uses the 688 converted webcam examples.
+
+        "webcamProfile": 0,
+
+        "webcamDistance": 0.30,
+
+        // Maximum normalized distance accepted for a fingertip pinch.
+
+        "contactLimit": 0.4,
+
+        // Reject movement vectors too distant from a known direction.
+
+        "motionDistance": 0.85,
+
+        // Ignore invalid or collapsed skeleton samples (meters).
+
+        "minFingerLength": 0.008,
+
+        // Wrist velocity below this threshold is stationary (m/s).
+
+        "minMotionSpeed": 0.18,
+
+        // Reacquire movement after tracking interruptions (seconds).
+
+        "maxSampleGap": 0.15
+
+      }
+
+    },
+
+    "hearts": {
+
+      "mesh": {
+
+        "scale": 34.0,
+
+        "angle": 2.0,
+
+        "outline": 16.0,
+
+        "outline2": 13.0,
+
+        "outline3": 5.0,
+
+        "outline4": 2.0,
+
+        "outline5": 2.0,
+
+        "outline6": 3.0,
+
+        "outline7": 4.0,
+
+        "outline8": 2.0,
+
+        "addVertArg1": 0.86,
+
+        "inner": 2,
+
+        "next": 2
+
+      }
+
+    },
+
+    "pageCapture": {
+
+      "resources": {
+
+        "nearClipPlane": 0.03,
+
+        "farClipPlane": 1.5
+
+      },
+
+      "texture": {
+
+        "target": 768,
+
+        "target2": 1192,
+
+        "target3": 24
+
+      },
+
+      "render": {
+
+        "sortingOrder": 20,
+
+        "localPosition": {
+
+          "z": 22.0
+
+        },
+
+        "transformPointArgument3": {
+
+          "z": 650
+
+        },
+
+        "orthographicSize": 0.5
+
+      }
+
+    },
+
+    "pauseZone": {
+
+      "begin": {
+
+        // Position verticale dans le canevas.
+
+        "y": 0.045,
+
+        "endWidth": 0.032,
+
+        "angle": 2
+
+      },
+
+      "isInside": {
+
+        "value": 0.025
+
+      },
+
+      "returnMessage": {
+
+        "direction": 135,
+
+        "direction2": 35,
+
+        "direction3": 35
+
+      },
+
+      "updateRing": {
+
+        "color": {
+
+          // Composante rouge.
+
+          "r": 0.14,
+
+          // Composante verte.
+
+          "g": 0.78,
+
+          // Composante bleue.
+
+          "b": 0.59,
+
+          "g2": 0.26,
+
+          "b2": 0.13
+
+        },
+
+        "setColorArg2": 2.0
+
+      },
+
+      "tryPlace": {
+
+        "value": 0.01,
+
+        "value2": 0.88,
+
+        "value3": 1.12,
+
+        "value4": 1.38,
+
+        "value5": 1.65,
+
+        "value6": 1.95,
+
+        "value7": 30.0,
+
+        "value8": 30.0,
+
+        "value9": 60.0,
+
+        "value10": 60.0,
+
+        "value11": 95.0,
+
+        "value12": 95.0,
+
+        "value13": 145.0,
+
+        "value14": 145.0,
+
+        "value15": 180.0,
+
+        "value16": 0.28,
+
+        "value17": 0.28,
+
+        "value18": 0.21,
+
+        "value19": 0.21,
+
+        "count": 0.51,
+
+        "countX": 0.35,
+
+        "countY": 0.47,
+
+        "countZ": 0.27,
+
+        "target": 0.92,
+
+        "count5": 0.04
+
+      },
+
+      "hasFloor": {
+
+        "count": 0.15,
+
+        "count2": 0.32
+
+      },
+
+      // Rayon autorisé pendant la pause (m).
+
+      "radius": 1.25,
+
+      "minDisplayDistance": 0.1
+
+    },
+
+    "book": {
+
+      "turn": {
+
+        "clamp01Arg1": 0.86
+
+      },
+
+      "deformLeaf": {
+
+        "curvature": 1.65,
+
+        "u": 0.345,
+
+        "twist": 0.65,
+
+        "angle": 0.5,
+
+        "value": 0.001,
+
+        "radius": 0.345,
+
+        "turnedVerticesI": {
+
+          // Position horizontale dans le canevas.
+
+          "x": 0.006
+
+        }
+
+      },
+
+      "lateUpdate": {
+
+        "t": 0.95,
+
+        "pulse": 0.8,
+
+        "pulse2": 0.86,
+
+        "pulse3": 0.1,
+
+        "pulse4": 1.15,
+
+        "color": {
+
+          // Composante rouge.
+
+          "r": 0.49,
+
+          // Composante verte.
+
+          "g": 0.94,
+
+          // Composante bleue.
+
+          "b": 0.77,
+
+          "g2": 0.77,
+
+          "b2": 0.48
+
+        },
+
+        "intensity": 0.65,
+
+        "intensity2": 0.95,
+
+        "intensity3": 0.65,
+
+        "setColorArgument1": {
+
+          // Composante rouge.
+
+          "r": 0.18
+
+        },
+
+        "setColorArgument2": {
+
+          // Composante verte.
+
+          "g": 0.65
+
+        },
+
+        "setColorArgument3": {
+
+          // Composante bleue.
+
+          "b": 0.47
+
+        },
+
+        "setColorArg22": 1.6,
+
+        "setColorArg23": 0.12
+
+      }
+
+    },
+
+    "view": {
+
+      "turnSides": {
+
+        "value": 0.23,
+
+        "value2": 0.77
+
+      },
+
+      "begin": {
+
+        "sizeDelta": {
+
+          // Position horizontale dans le canevas.
+
+          "x": 1000,
+
+          // Position verticale dans le canevas.
+
+          "y": 800
+
+        },
+
+        "value": 220.0,
+
+        "value2": 220.0,
+
+        "surface": 390,
+
+        "surface2": 615,
+
+        "color": {
+
+          // Composante rouge.
+
+          "r": 0.99,
+
+          // Composante verte.
+
+          "g": 0.94,
+
+          // Composante bleue.
+
+          "b": 0.84
+
+        }
+
+      },
+
+      "hudPanelAt": {
+
+        "color": {
+
+          // Composante rouge.
+
+          "r": 0.49,
+
+          // Composante verte.
+
+          "g": 0.31,
+
+          // Composante bleue.
+
+          "b": 0.14,
+
+          // Alpha.
+
+          "a": 0.88,
+
+          "r2": 0.035,
+
+          "g2": 0.025,
+
+          "b2": 0.02,
+
+          "a2": 0.99,
+
+          "r3": 0.026,
+
+          "g3": 0.018,
+
+          "b3": 0.015,
+
+          "a3": 0.91
+
+        },
+
+        "face": 4,
+
+        "face2": 4,
+
+        "sx": 2,
+
+        "sy": 2,
+
+        "horizontal": 0.5,
+
+        "horizontal2": 18,
+
+        "horizontal3": 0.5,
+
+        "horizontal4": 2,
+
+        "horizontal5": 36,
+
+        "horizontal6": 4,
+
+        "vertical": 0.5,
+
+        "vertical2": 2,
+
+        "vertical3": 0.5,
+
+        "vertical4": 15,
+
+        "vertical5": 4,
+
+        "vertical6": 30
+
+      },
+
+      "meterAt": {
+
+        "color": {
+
+          // Composante rouge.
+
+          "r": 0.24,
+
+          // Composante verte.
+
+          "g": 0.17,
+
+          // Composante bleue.
+
+          "b": 0.11
+
+        }
+
+      },
+
+      "configureText": {
+
+        "fontSizeMin": 24
+
+      },
+
+      "heading": {
+
+        "textAtArg2": 220,
+
+        "textAtArg3": 244,
+
+        "textAtArg4": 390,
+
+        "textAtArg5": 105,
+
+        "textAtArg6": 47,
+
+        "textAtArg22": 220,
+
+        "textAtArg32": 173,
+
+        "textAtArg42": 365,
+
+        "textAtArg52": 52,
+
+        "textAtArg62": 27,
+
+        "textAtArgument1": {
+
+          // Composante rouge.
+
+          "r": 0.42
+
+        },
+
+        "textAtArgument2": {
+
+          // Composante verte.
+
+          "g": 0.11
+
+        },
+
+        "textAtArgument3": {
+
+          // Composante bleue.
+
+          "b": 0.07
+
+        },
+
+        "ruleArg1": 220,
+
+        "ruleArg2": 136
+
+      },
+
+      "rule": {
+
+        "line": 270,
+
+        "line2": 2
+
+      },
+
+      "buttonAt": {
+
+        "color": {
+
+          // Composante verte.
+
+          "g": 0.85,
+
+          // Composante bleue.
+
+          "b": 0.54,
+
+          // Alpha.
+
+          "a": 0.35
+
+        },
+
+        "localPosition": {
+
+          "z": 8
+
+        },
+
+        "localScale": {
+
+          "z": 12
+
+        },
+
+        "normalColor": {
+
+          // Alpha.
+
+          "a": 0.14
+
+        },
+
+        "highlightedColor": {
+
+          // Composante verte.
+
+          "g": 0.85,
+
+          // Composante bleue.
+
+          "b": 0.49,
+
+          // Alpha.
+
+          "a": 0.85
+
+        },
+
+        "pressedColor": {
+
+          // Composante rouge.
+
+          "r": 0.75,
+
+          // Composante verte.
+
+          "g": 0.45,
+
+          // Composante bleue.
+
+          "b": 0.22
+
+        },
+
+        "disabledColor": {
+
+          // Composante rouge.
+
+          "r": 0.46,
+
+          // Composante verte.
+
+          "g": 0.43,
+
+          // Composante bleue.
+
+          "b": 0.4,
+
+          // Alpha.
+
+          "a": 0.65
+
+        },
+
+        "fadeDuration": 0.07,
+
+        "t": 22,
+
+        "t2": 8,
+
+        "configureTextArg3": 33
+
+      },
+
+      "make": {
+
+        "pivot": {
+
+          // Position horizontale dans le canevas.
+
+          "x": 0.5,
+
+          // Position verticale dans le canevas.
+
+          "y": 0.5
+
+        }
+
+      }
+
+    },
+
+    "colors": {
+
+      "hudGold": {
+
+        // Composante rouge.
+
+        "r": 0.85,
+
+        // Composante verte.
+
+        "g": 0.67,
+
+        // Composante bleue.
+
+        "b": 0.4
+
+      },
+
+      "ink": {
+
+        // Composante rouge.
+
+        "r": 0.13,
+
+        // Composante verte.
+
+        "g": 0.075,
+
+        // Composante bleue.
+
+        "b": 0.035
+
+      },
+
+      "gold": {
+
+        // Composante rouge.
+
+        "r": 0.77,
+
+        // Composante verte.
+
+        "g": 0.52,
+
+        // Composante bleue.
+
+        "b": 0.24
+
+      },
+
+      "ivory": {
+
+        // Composante rouge.
+
+        "r": 0.98,
+
+        // Composante verte.
+
+        "g": 0.93,
+
+        // Composante bleue.
+
+        "b": 0.82
+
+      },
+
+      "heartEdge": {
+
+        // Composante rouge.
+
+        "r": 0.83,
+
+        // Composante verte.
+
+        "g": 0.58,
+
+        // Composante bleue.
+
+        "b": 0.31
+
+      },
+
+      "heartFull": {
+
+        // Composante rouge.
+
+        "r": 0.76,
+
+        // Composante verte.
+
+        "g": 0.14,
+
+        // Composante bleue.
+
+        "b": 0.16
+
+      },
+
+      "heartEmpty": {
+
+        // Composante rouge.
+
+        "r": 0.16,
+
+        // Composante verte.
+
+        "g": 0.09,
+
+        // Composante bleue.
+
+        "b": 0.08
+
+      }
+
+    }
+
+  },
+
+  "room": {
+
+    "alignment": {
+
+      "update": {
+
+        "nextCheck": 0.5,
+
+        "value": 6,
+
+        "value2": 5.0
+
+      },
+
+      "toNativeGuid": {
+
+        "reverseArg3": 4,
+
+        "reverseArg2": 4,
+
+        "reverseArg32": 2,
+
+        "reverseArg22": 6,
+
+        "reverseArg33": 2
+
+      },
+
+      "trySolve": {
+
+        "value": 3
+
+      },
+
+      // Erreur RMS maximale de recalage (m).
+
+      "maxRms": 0.12,
+
+      // Seuil de corrélation horizontale au carré.
+
+      "minCorrelation": 0.01
+
+    },
+
+    "lod": {
+
+      // Distance minimale utilisée dans le calcul du LOD (m).
+
+      "minDistance": 0.01,
+
+      // Marge de stabilisation entre deux niveaux de détail.
+
+      "hysteresis": 0.12,
+
+      // Intervalle de mise à jour des niveaux de détail (s).
+
+      "interval": 0.12
+
+    },
+
+    "furniture": {
+
+      "customPrefabSelection": {
+
+        "score": 12.0
+
+      },
+
+      "storageForm": {
+
+        "value": 0.42,
+
+        "value2": 1.55,
+
+        "value3": 2
+
+      },
+
+      "validSize": {
+
+        "value": 0.001,
+
+        "value2": 0.001,
+
+        "value3": 0.001
+
+      },
+
+      "distortion": {
+
+        "mean": 3.0,
+
+        "value": 0.08
+
+      },
+
+      "measureInAnchor": {
+
+        "point": {
+
+          "y": 2,
+
+          "z": 4
+
+        }
+
+      }
+
+    },
+
+    "masonry": {
+
+      "stone": {
+
+        "palette": 15,
+
+        "palette2": 47,
+
+        "palette3": 16.0,
+
+        "swatch": {
+
+          "x": 4,
+
+          "y": 4
+
+        },
+
+        "height": 0.7,
+
+        "height2": 1.15,
+
+        "height3": 133,
+
+        "tilt": 57,
+
+        "tilt2": 0.5,
+
+        "tilt3": 0.14,
+
+        "baseI": 0.94,
+
+        "baseI2": 0.003,
+
+        "topI": 0.82,
+
+        "topI2": 0.78
+
+      },
+
+      "textureUv": {
+
+        "local": 0.5,
+
+        "local2": 0.45,
+
+        "x": 0.1,
+
+        "x2": 0.9,
+
+        "y": 0.1,
+
+        "y2": 0.9,
+
+        "value": 0.25
+
+      },
+
+      "corner": {
+
+        "hashArg3": 12,
+
+        "value": 0.5,
+
+        "value2": 0.12,
+
+        "hashArg32": 31,
+
+        "value3": 0.5,
+
+        "value4": 0.12
+
+      },
+
+      "site": {
+
+        "value": 0.5,
+
+        "hashArg3": 13,
+
+        "value2": 0.5,
+
+        "value3": 0.72,
+
+        "value4": 0.5,
+
+        "hashArg32": 29,
+
+        "value5": 0.5,
+
+        "value6": 0.72
+
+      },
+
+      "fieldstone": {
+
+        "polygon": 10,
+
+        "polygonX": 1.5,
+
+        "polygonY": 1.5,
+
+        "polygonX2": 1.5,
+
+        "polygonY2": 1.5,
+
+        "polygonX3": 1.5,
+
+        "polygonY3": 1.5,
+
+        "polygonX4": 1.5,
+
+        "polygonY4": 1.5,
+
+        "clipped": 10,
+
+        "middle": 0.5
+
+      },
+
+      "valid": {
+
+        "value": 1e-06
+
+      },
+
+      "emit": {
+
+        "value": 3,
+
+        "value2": 1e-12
+
+      },
+
+      "hash": {
+
+        "value": 16777215.0
+
+      }
+
+    },
+
+    "parametricFurniture": {
+
+      "resize": {
+
+        "modules": 1.55,
+
+        "modules2": 8,
+
+        "moduleOffset": 0.5,
+
+        "moduleOffset2": 0.5,
+
+        "materialIndex": 2,
+
+        "fittedPart": 0.5,
+
+        "value": {
+
+          // Composante rouge.
+
+          "r": 255,
+
+          // Composante verte.
+
+          "g": 255,
+
+          // Composante bleue.
+
+          "b": 255,
+
+          // Alpha.
+
+          "a": 255
+
+        }
+
+      },
+
+      "panelUv": {
+
+        "perpendicular": 2,
+
+        "u": 3,
+
+        "v": 2,
+
+        "v2": 3,
+
+        "value": {
+
+          "x": 0.6,
+
+          "x2": 0.95,
+
+          "y": 0.22,
+
+          "y2": 0.28
+
+        }
+
+      },
+
+      "findParts": {
+
+        "key": 10000.0
+
+      },
+
+      "axisFit": {
+
+        "border": 0.045,
+
+        "border2": 0.2,
+
+        "border3": 0.2,
+
+        "extended": 0.012
+
+      },
+
+      "create": {
+
+        "targetMin": 0.5,
+
+        "spans": 0.24,
+
+        "spans2": 0.1,
+
+        "spans3": 0.6,
+
+        "spans4": 0.3,
+
+        "spans5": 0.0001,
+
+        "spans6": 0.0001,
+
+        "protectedEdge": 0.16,
+
+        "protectedEdge2": 0.22,
+
+        "protectedEdge3": 0.22,
+
+        "center": 0.5,
+
+        "left": 0.5,
+
+        "value": 0.0001,
+
+        "value2": 0.0001
+
+      },
+
+      "slope": {
+
+        "maxArg1": 0.001,
+
+        "maxArg2": 2.0,
+
+        "maxArg12": 1e-05,
+
+        "maxArg22": 2.0
+
+      },
+
+      "slice": {
+
+        "value": 1e-05
+
+      }
+
+    },
+
+    "appearance": {
+
+      "start": {
+
+        "ambientSkyColor": {
+
+          // Composante rouge.
+
+          "r": 0.075,
+
+          // Composante verte.
+
+          "g": 0.09,
+
+          // Composante bleue.
+
+          "b": 0.12
+
+        },
+
+        "ambientEquatorColor": {
+
+          // Composante rouge.
+
+          "r": 0.038,
+
+          // Composante verte.
+
+          "g": 0.043,
+
+          // Composante bleue.
+
+          "b": 0.051
+
+        },
+
+        "ambientGroundColor": {
+
+          // Composante rouge.
+
+          "r": 0.025,
+
+          // Composante verte.
+
+          "g": 0.025,
+
+          // Composante bleue.
+
+          "b": 0.033
+
+        }
+
+      },
+
+      "update": {
+
+        "nextCheck": 0.5
+
+      },
+
+      "dressRoom": {
+
+        "value": 0.15,
+
+        "value2": 0.15,
+
+        "addWindowArg4": 3,
+
+        "addWindowArg42": 3
+
+      },
+
+      "addMasonry": {
+
+        "blocks": 0.13,
+
+        "blocks2": 0.16,
+
+        "blocks3": 0.022,
+
+        "blocks4": 0.038,
+
+        "triangleCount": 3
+
+      },
+
+      "inward": {
+
+        "value": 0.1,
+
+        "isPositionInRoomArg1": 0.2,
+
+        "isPositionInRoomArg12": 0.2
+
+      },
+
+      "tryFindWindow": {
+
+        "value": 1.65,
+
+        "value2": 1.95,
+
+        "width": 1.25,
+
+        "width2": 0.6,
+
+        "height": 1.45,
+
+        "height2": 0.9,
+
+        "bottom": 0.85,
+
+        "bottom2": 0.25,
+
+        "value3": 0.5,
+
+        "value4": 0.28,
+
+        "value5": 0.72,
+
+        "left": 0.2,
+
+        "left2": 0.2,
+
+        "clearance": 0.12,
+
+        "clearance2": 0.12,
+
+        "clearance3": 0.24,
+
+        "clearance4": 0.24
+
+      },
+
+      "tryProjectObstacle": {
+
+        "localBounds": {
+
+          "z": 0.01
+
+        },
+
+        "p": {
+
+          "y": 2,
+
+          "z": 4
+
+        },
+
+        "value": 0.4,
+
+        "value2": 0.15
+
+      },
+
+      "addWindow": {
+
+        "setPositionAndRotationArg1": 0.045,
+
+        "width": 0.84,
+
+        "frame": 0.12,
+
+        "frame2": 0.15,
+
+        "bottom": 0.5,
+
+        "spring": 0.1,
+
+        "top": 0.5,
+
+        "half": 0.5,
+
+        "maxArg2": 3.0,
+
+        "maxArg22": 3.0,
+
+        "outline": 0.018,
+
+        "outline2": 0.018,
+
+        "segments": 14,
+
+        "addArgument3": {
+
+          "z": 0.018
+
+        },
+
+        "addArgument1": {
+
+          "x": 0.5
+
+        },
+
+        "barArgument3": {
+
+          "z": 0.065,
+
+          "z2": 0.065
+
+        },
+
+        "barArg6": 0.18,
+
+        "boxArgument3": {
+
+          "z": 0.075,
+
+          "z2": 0.19,
+
+          "z3": 0.065,
+
+          "z4": 0.18,
+
+          "z5": 0.115,
+
+          "z6": 0.035,
+
+          "z7": 0.12,
+
+          "z8": 0.046,
+
+          "z9": 0.125,
+
+          "z10": 0.038
+
+        },
+
+        "boxArgument1": {
+
+          "x": 2.0,
+
+          "x2": 0.025,
+
+          "x3": 0.046
+
+        },
+
+        "boxArgument2": {
+
+          "y": 0.5,
+
+          "y2": 0.5,
+
+          "y3": 0.43,
+
+          "y4": 0.047,
+
+          "y5": 0.026
+
+        },
+
+        "bars": 0.17,
+
+        "bars2": 3,
+
+        "bars3": 9,
+
+        "barTop": 0.25,
+
+        "value": 0.22,
+
+        "value2": 0.43,
+
+        "localPosition": {
+
+          "y": 0.16,
+
+          "z": 0.16
+
+        },
+
+        "localRotation": {
+
+          "x": 0.14,
+
+          "y": 0.55
+
+        },
+
+        "color": {
+
+          // Composante rouge.
+
+          "r": 0.33,
+
+          // Composante verte.
+
+          "g": 0.57,
+
+          // Composante bleue.
+
+          "b": 0.76
+
+        },
+
+        "intensity": 1.05,
+
+        "range": 3.3,
+
+        "spotAngle": 86.0,
+
+        "innerSpotAngle": 47.0,
+
+        "shadowStrength": 0.96,
+
+        "shadowBias": 0.025,
+
+        "shadowNormalBias": 0.12,
+
+        "shadowNearPlane": 0.08
+
+      },
+
+      "addSconces": {
+
+        "value": 2,
+
+        "value2": 0.65,
+
+        "value3": 1.65,
+
+        "value4": 0.5,
+
+        "value5": 0.2,
+
+        "value6": 0.8,
+
+        "x": 0.25,
+
+        "x2": 0.25,
+
+        "y": 1.48,
+
+        "y2": 0.45,
+
+        "clearance": 0.22,
+
+        "clearance2": 0.4,
+
+        "clearance3": 0.44,
+
+        "clearance4": 0.75
+
+      },
+
+      "addSconce": {
+
+        "setPositionAndRotationArg1": 0.045,
+
+        "boxArgument2": {
+
+          "y": 0.1,
+
+          "y2": 0.33,
+
+          "y3": 0.07,
+
+          "y4": 0.075,
+
+          "y5": 0.17,
+
+          "y6": 0.035
+
+        },
+
+        "boxArgument3": {
+
+          "z": 0.02,
+
+          "z2": 0.045,
+
+          "z3": 0.21,
+
+          "z4": 0.09,
+
+          "z5": 0.21,
+
+          "z6": 0.12
+
+        },
+
+        "boxArgument1": {
+
+          "x": 0.13,
+
+          "x2": 0.09,
+
+          "x3": 0.14
+
+        },
+
+        "barArgument2": {
+
+          "y": 0.23,
+
+          "y2": 0.06,
+
+          "y3": 0.26,
+
+          "y4": 0.14,
+
+          "y5": 0.07,
+
+          "y6": 0.21
+
+        },
+
+        "barArgument3": {
+
+          "z": 0.04,
+
+          "z2": 0.19,
+
+          "z3": 0.16,
+
+          "z4": 0.21,
+
+          "z5": 0.21,
+
+          "z6": 0.21
+
+        },
+
+        "barArg5": 0.035,
+
+        "barArg6": 0.035,
+
+        "barArg52": 0.055,
+
+        "barArg62": 0.055,
+
+        "barArgument1": {
+
+          "x": 0.025,
+
+          "x2": 0.063
+
+        },
+
+        "barArg53": 0.018,
+
+        "barArg63": 0.025,
+
+        "localPosition": {
+
+          "y": 0.245,
+
+          "z": 0.29,
+
+          "y2": 0.245,
+
+          "z2": 0.26
+
+        },
+
+        "localRotation": {
+
+          "x": 0.12,
+
+          "y": 0.24
+
+        },
+
+        "color": {
+
+          // Composante verte.
+
+          "g": 0.48,
+
+          // Composante bleue.
+
+          "b": 0.16
+
+        },
+
+        "range": 3.0,
+
+        "spotAngle": 125.0,
+
+        "innerSpotAngle": 65.0,
+
+        "shadowStrength": 0.93,
+
+        "shadowBias": 0.035,
+
+        "shadowNormalBias": 0.1,
+
+        "shadowNearPlane": 0.06,
+
+        "range2": 1.45,
+
+        "intensity": 1.55,
+
+        "configureArg3": 5.4,
+
+        "configureArg4": 19.3
+
+      },
+
+      "createTorchFlame": {
+
+        "sides": 8,
+
+        "heights": 0.22,
+
+        "heights2": 0.47,
+
+        "heights3": 0.73,
+
+        "heights4": 0.93,
+
+        "radii": 0.24,
+
+        "radii2": 0.49,
+
+        "radii3": 0.39,
+
+        "radii4": 0.22,
+
+        "radii5": 0.045,
+
+        "angle": 2.0,
+
+        "taper": 0.14,
+
+        "addArgument1": {
+
+          "x": 0.19
+
+        },
+
+        "addArgument3": {
+
+          "z": 0.02
+
+        },
+
+        "localPosition": {
+
+          "y": 0.185,
+
+          "z": 0.21,
+
+          "y2": 0.04,
+
+          "z2": 0.24
+
+        },
+
+        "localScale": {
+
+          "x": 0.044,
+
+          "y": 0.07,
+
+          "z": 0.04,
+
+          "x2": 0.64,
+
+          "y2": 0.62,
+
+          "z2": 0.64
+
+        },
+
+        "setColorArgument2": {
+
+          // Composante verte.
+
+          "g": 0.76
+
+        },
+
+        "setColorArgument3": {
+
+          // Composante bleue.
+
+          "b": 0.19
+
+        }
+
+      },
+
+      "addTorchEmbers": {
+
+        "localPosition": {
+
+          "y": 0.24,
+
+          "z": 0.21
+
+        },
+
+        "maxParticles": 12,
+
+        "startLifetime": 0.45,
+
+        "startLifetime2": 1.2,
+
+        "startSize": 0.002,
+
+        "startSize2": 0.0045,
+
+        "startSpeed": 0.018,
+
+        "startSpeed2": 0.045,
+
+        "startColor": {
+
+          // Composante verte.
+
+          "g": 0.26,
+
+          // Composante bleue.
+
+          "b": 0.04,
+
+          // Alpha.
+
+          "a": 0.78,
+
+          "g2": 0.75,
+
+          "b2": 0.25,
+
+          "a2": 0.85
+
+        },
+
+        "rateOverTime": 3.6,
+
+        "radius": 0.009,
+
+        "x": 0.02,
+
+        "x2": 0.02,
+
+        "y": 0.09,
+
+        "y2": 0.16,
+
+        "z": 0.02,
+
+        "z2": 0.02,
+
+        "setKeysArg1": 0.9,
+
+        "setKeysArg2": 0.2
+
+      },
+
+      "bar": {
+
+        "bar": 0.5
+
+      },
+
+      "addAmbientLight": {
+
+        "value": {
+
+          "x": 0.5,
+
+          "z": 0.4,
+
+          "x2": 0.5,
+
+          "y": 0.3,
+
+          "z2": 0.4
+
+        },
+
+        "color": {
+
+          // Composante rouge.
+
+          "r": 0.45,
+
+          // Composante verte.
+
+          "g": 0.61,
+
+          // Composante bleue.
+
+          "b": 0.78
+
+        },
+
+        "intensity": 0.045
+
+      },
+
+      "minWindows": 0
+
+    },
+
+    "atmosphere": {
+
+      "configure": {
+
+        "mistCount": 1.1,
+
+        "mistCount2": 18,
+
+        "mistCount3": 38,
+
+        "dustCount": 4.0,
+
+        "dustCount2": 48,
+
+        "dustCount3": 130
+
+      },
+
+      "createSystem": {
+
+        "maxParticles": 8,
+
+        "startLifetime": 26.0,
+
+        "startLifetime2": 16.0,
+
+        "strength": 0.075,
+
+        "strength2": 0.16,
+
+        "frequency": 0.17,
+
+        "frequency2": 0.45,
+
+        "scrollSpeed": 0.11,
+
+        "scrollSpeed2": 0.28,
+
+        "setKeysArg2": 0.18,
+
+        "setKeysArg1": 0.8,
+
+        "setKeysArg22": 0.76,
+
+        "size": 0.75,
+
+        "size2": 1.15,
+
+        "z": 0.06,
+
+        "z2": 0.06,
+
+        "maxParticleSize": 0.5,
+
+        "maxParticleSize2": 0.035
+
+      },
+
+      "update": {
+
+        "nextRefill": 0.4,
+
+        "minArg1": 6,
+
+        "minArg12": 10
+
+      },
+
+      "refill": {
+
+        "size": 0.9,
+
+        "size2": 1.75,
+
+        "size3": 0.0025,
+
+        "size4": 0.008,
+
+        "opacity": 0.13,
+
+        "opacity2": 0.28,
+
+        "opacity3": 0.16,
+
+        "opacity4": 0.48,
+
+        "tint": {
+
+          // Composante rouge.
+
+          "r": 0.61,
+
+          // Composante verte.
+
+          "g": 0.65,
+
+          // Composante bleue.
+
+          "b": 0.58,
+
+          "r2": 0.94,
+
+          "g2": 0.77,
+
+          "b2": 0.52
+
+        },
+
+        "velocity": 0.06,
+
+        "velocity2": 0.06,
+
+        "velocity3": 0.014,
+
+        "velocity4": 0.024,
+
+        "velocity5": 0.06,
+
+        "velocity6": 0.06,
+
+        "startLifetime": 19.0,
+
+        "startLifetime2": 34.0,
+
+        "startLifetime3": 8.0,
+
+        "startLifetime4": 21.0,
+
+        "startSize3D": {
+
+          "x": 1.4,
+
+          "y": 0.6
+
+        },
+
+        "rotation": 12.0,
+
+        "rotation2": 12.0,
+
+        "rotation3": 360.0
+
+      },
+
+      "tryPosition": {
+
+        "height": 0.12,
+
+        "height2": 0.72,
+
+        "height3": 1.55,
+
+        "height4": 0.22,
+
+        "height5": 0.25,
+
+        "height6": 0.15
+
+      },
+
+      "staggerAge": {
+
+        "remainingLifetime": 0.25,
+
+        "remainingLifetime2": 0.9
+
+      }
+
+    },
+
+    "shadow": {
+
+      // Déplacement horizontal avant une nouvelle mesure du sol.
+
+      "resample": 0.021,
+
+      // Longueur maximale de la mesure de hauteur.
+
+      "range": 2.8,
+
+      // Écart vertical entre les yeux et le sommet du crâne.
+
+      "crown": 0.115,
+
+      "shortest": 0.65,
+
+      "tallest": 2.25,
+
+      // Vitesse d'adaptation à la posture en mètres par seconde.
+
+      "adjustSpeed": 3.5
+
+    },
+
+    "fog": {
+
+      "nonSpotPriority": 0.25,
+
+      // Spot fixe sous la voûte, commun aux ombres du Salon.
+
+      "keyIntensity": 0.62,
+
+      "keyHeight": 2.02,
+
+      "keyAngle": 118.0,
+
+      "keyInner": 104.0,
+
+      "keyRange": 4.2,
+
+      "keyShadowStrength": 0.85,
+
+      "keyBias": 0.18,
+
+      "keyNormalBias": 0.32,
+
+      // Torches prises en compte par le voile atmosphérique du Quest.
+
+      "questLights": 2,
+
+      "color": {
+
+        // Composante rouge.
+
+        "r": 0.007,
+
+        // Composante verte.
+
+        "g": 0.01,
+
+        // Composante bleue.
+
+        "b": 0.008
+
+      },
+
+      // Extinction du brouillard dans l’obscurité (par mètre).
+
+      "density": 1.32,
+
+      // Distance initiale sans brouillard (m).
+
+      "clearDistance": 0.22,
+
+      // Extinction sur les surfaces éclairées (par mètre).
+
+      "litDensity": 0.23,
+
+      "scattering": 0.065,
+
+      "uiLightMinRadius": 0.2,
+
+      "uiLightIntensity": 1.5,
+
+      "roomLightMinRadius": 0.2,
+
+      "pointLightIntensity": 1.5,
+
+      "spotLightIntensity": 4.5,
+
+      // Tolérance numérique.
+
+      "spotEpsilon": 0.0001,
+
+      "spotFalloff": 0.12
+
+    },
+
+    "locomotion": {
+
+      "update": {
+
+        "value": 0.18,
+
+        "value2": 0.18,
+
+        "value3": 0.01,
+
+        "delta": 1.25,
+
+        "delta2": 0.05,
+
+        "value4": 0.3,
+
+        "value5": 0.68,
+
+        "rotation": 30.0
+
+      },
+
+      "translate": {
+
+        "value": 1e-07
+
+      },
+
+      "updateFloor": {
+
+        "value": 3
+
+      },
+
+      "clampToFloor": {
+
+        "value": 1e-06
+
+      }
+
+    },
+
+    "vault": {
+
+      "build": {
+
+        "rise": 0.36,
+
+        "rise2": 0.95,
+
+        "rise3": 1.65,
+
+        "value": 3,
+
+        "value2": 4,
+
+        "ribArg3": 0.16,
+
+        "ribArg4": 0.15,
+
+        "ribArg32": 0.16,
+
+        "ribArg42": 0.15,
+
+        "ribArg33": 0.14,
+
+        "ribArg43": 0.14,
+
+        "value3": 0.025,
+
+        "ribArg34": 0.12,
+
+        "ribArg35": 0.18,
+
+        "ribArg44": 0.15,
+
+        "addMasonryArg5": 0.19,
+
+        "addMasonryArg6": 0.031,
+
+        "addMasonryArg52": 0.16,
+
+        "addMasonryArg62": 0.038
+
+      },
+
+      "partition": {
+
+        "value": 4
+
+      },
+
+      "quadScore": {
+
+        "value": 0.0001
+
+      },
+
+      "arch": {
+
+        "maxArg2": 3.0,
+
+        "maxArg22": 3.0
+
+      },
+
+      "quadVault": {
+
+        "y": 2.0,
+
+        "y2": 2.0
+
+      },
+
+      "triangleVault": {
+
+        "y": 2.0
+
+      },
+
+      "archPath": {
+
+        "absArg1": 2.0
+
+      },
+
+      "radialPath": {
+
+        "clamp01Arg1": 4.0,
+
+        "clamp01Arg12": 3.0
+
+      },
+
+      "lunette": {
+
+        "bottom": 0.004
+
+      },
+
+      "cornice": {
+
+        "value": 0.02,
+
+        "value2": 0.02,
+
+        "value3": 3,
+
+        "value4": 0.1,
+
+        "miter": 0.35,
+
+        "inset": 0.045,
+
+        "inset2": 0.035,
+
+        "addArg1": 0.13,
+
+        "ribArg3": 0.22,
+
+        "ribArg4": 0.17,
+
+        "ribArg32": 0.25,
+
+        "ribArg42": 0.055
+
+      },
+
+      "rib": {
+
+        "value": 0.1,
+
+        "value2": 0.1,
+
+        "miter": 0.35,
+
+        "outward": 0.5,
+
+        "outward2": 0.4
+
+      },
+
+      "timberProfile": {
+
+        "outline": 0.5,
+
+        "outline2": 0.5,
+
+        "outline3": 0.36,
+
+        "outline4": 0.32,
+
+        "outline5": 0.8,
+
+        "outline6": 0.32,
+
+        "outline7": 0.8,
+
+        "outline8": 0.5,
+
+        "outline9": 0.36,
+
+        "outline10": 0.5,
+
+        "grooves": 0.025,
+
+        "t": 0.5,
+
+        "halfWidth": 0.004,
+
+        "halfWidth2": 0.2,
+
+        "notch": 0.0025,
+
+        "notch2": 3,
+
+        "notch3": 0.0012
+
+      },
+
+      "triangle": {
+
+        "value": 1e-09
+
+      }
+
+    },
+
+    "torch": {
+
+      // Peak-to-peak intensity range of local firelight.
+
+      "lightDepth": 0.26,
+
+      "update": {
+
+        "pulse": 3.2,
+
+        "pulse2": 1.7,
+
+        "tremor": 8.5,
+
+        "strength": 0.76,
+
+        "strength2": 0.36,
+
+        "strength3": 0.08,
+
+        "localScale": {
+
+          "x": 1.13,
+
+          "x2": 0.24,
+
+          "z": 1.13,
+
+          "z2": 0.24
+
+        },
+
+        "localRotation": 0.5,
+
+        "localRotation2": 13.0
+
+      }
+
+    },
+
+    "wood": {
+
+      "carve": {
+
+        "value": 4e-08,
+
+        "perpendicular": 2,
+
+        "value2": 0.97,
+
+        "longitudinal": 3,
+
+        "across": 2,
+
+        "across2": 3,
+
+        "value3": 0.075,
+
+        "value4": 0.025,
+
+        "panel": 0.085,
+
+        "panel2": 0.16,
+
+        "depth": 0.017,
+
+        "depth2": 0.007,
+
+        "depth3": 0.3,
+
+        "value5": 0.0007,
+
+        // Espacement horizontal entre deux cœurs.
+
+        "spacing": 0.093,
+
+        "spacing2": 0.026,
+
+        "band": 8,
+
+        "polygon": 8,
+
+        "buffer": 8,
+
+        "variation": 17.17,
+
+        "variation2": 4.7,
+
+        "variation3": 437.3,
+
+        "center": 0.32,
+
+        "center2": 0.27,
+
+        "halfWidth": 0.003,
+
+        "halfWidth2": 0.0065,
+
+        "grainDepth": 0.52,
+
+        "grainDepth2": 0.006,
+
+        "joint": 0.0035,
+
+        "bevel": 0.011,
+
+        "levels": 0.045,
+
+        "levels2": 0.025,
+
+        "value6": 3,
+
+        "value7": 3,
+
+        "taper": 0.012,
+
+        "fibre": 8.5,
+
+        "fibre2": 21.0,
+
+        "chip": 0.42,
+
+        "chip2": 0.58,
+
+        "chip3": 3.0,
+
+        "weathering": 0.8,
+
+        "weathering2": 0.2,
+
+        "weathering3": 0.62,
+
+        "weathering4": 0.38,
+
+        "wear": 0.06,
+
+        "wear2": 0.29,
+
+        "value8": 1e-12
+
+      }
+
+    }
+
+  },
+
+  // Galerie du monstre. Durées en secondes, allure en m/s, distances en m.
+
+  "gallery": {
+
+    "hold": 0.1,
+
+    "rest": 1.35,
+
+    "pace": 0.42,
+
+    "reach": 0.69,
+
+    "eyeLevel": 1.62
+
+  },
+
+  // Décor placé sur le mobilier du scan. Distances en mètres, masses en kg.
+
+  "decor": {
+
+    "reach": 0.036,
+
+    "fitRatio": 1.35,
+
+    "tableInset": 0.002,
+
+    "potionSize": 0.18,
+
+    "potionMass": 0.25,
+
+    "impact": 0.6,
+
+    "corkTravel": 0.045,
+
+    "bookSize": 0.24,
+
+    "bookMass": 0.65,
+
+    // Masse de la bougie et de son support en kilogrammes.
+
+    "candleSize": 0.19,
+
+    "lanternSize": 0.27,
+
+    "lightRange": 2.1,
+
+    "lightPower": 0.55,
+
+    "candleRange": 2.15,
+
+    "candlePower": 1.55,
+
+    "barrelHeight": 0.76,
+
+    "stoolHeight": 0.46
+
+  },
+
+  "items": {
+
+    "ambience": {
+
+      // Gain discret de la musique continue.
+
+      "music": 0.48,
+
+      // Niveau faible de l'ambiance dès l'entrée dans la pièce.
+
+      "lobby": 0.24,
+
+      // Gain de repos de la respiration du joueur.
+
+
+      // Gain des bruits rares de la piece.
+
+      "noise": 0.16,
+
+      // Delai minimal entre deux bruits du decor.
+
+      "nearDelay": 10.0,
+
+      // Delai maximal entre deux bruits du decor.
+
+      "farDelay": 24.0,
+
+      // Distance cible des bruits du decor en metres.
+
+      "radius": 2.3,
+
+      // Portee maximale des bruits du decor en metres.
+
+      "far": 5.8
+
+    },
+
+    "feedback": {
+
+      // Maximum simultaneous room sounds.
+
+      "voices": 8,
+
+      // Radius of full-volume sound in metres.
+
+      "near": 0.32,
+
+      // Range of a room cue in metres.
+
+      "far": 5.2,
+
+      // Master gain for interactions and footsteps.
+
+      "gain": 0.76,
+
+      // Small random variation for repeated clips.
+
+      "pitchSpread": 0.075,
+
+      // Reject discontinuous tracking movements in metres.
+
+      "maxSample": 0.34,
+
+      // Minimum walking speed in metres per second.
+
+      "minWalkSpeed": 0.12,
+
+      // Travel distance between steps in metres.
+
+      "stride": 0.48,
+
+      // Lateral position of the footfalls in metres.
+
+      "stepSpread": 0.10,
+
+      // Maximum footstep floor probe length in metres.
+
+      "floorProbe": 2.8
+
+    },
+
+    "impact": {
+
+      "minSpeed": 0.15,
+
+      "noise": 1,
+
+      "breakSpeed": 3,
+
+      // Released glass is recovered after a long flight or floor contact.
+
+      // Distance en mètres parcourue après lâcher avant la casse.
+
+      "vialRange": 2.2,
+
+      // Vitesse équivalente requise pour déloger un objet posé.
+
+      "restPushSpeed": 0.065,
+
+      // Délai en secondes avant le retour de la fiole à son emplacement.
+
+      "vialReturn": 0.6,
+
+      // Only a deliberate release arms the first substantial impact.
+
+      "throwMinSpeed": 0.9,
+
+      "throwWindow": 2,
+
+      "throwImpact": 0.65,
+
+      "throwNoiseMultiplier": 1.6,
+
+      "throwProjection": 0.95
+
+    }
+
+  }
+
+}
+

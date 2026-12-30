@@ -1,0 +1,638 @@
+// Configuration Tohannic. Les commentaires sont acceptés par le chargeur.
+{
+  // Configuration Tohannic. Les commentaires sont acceptés par le chargeur.
+  "version": 2,
+  "locale": "fr",
+  // These motifs must be distinct and match the six numbered clue entries.
+  "bookMarks": {
+    "one": "I",
+    "two": "II",
+    "three": "III",
+    "four": "IV",
+    "five": "V",
+    "six": "VI"
+  },
+  "escape": {
+    "audioOutput": "[Audio Salon] Volume {0:F2}, crête du mix {1:F4}, sortie {2} Hz, musique active {3}, crête de la piste {4:F4}.",
+    "cabinet": "L’armoire des livres interdits",
+    "cabinetHelp": "1. Relève les motifs sur les tranches.\n2. Compare les essais consignés sur cette page.\n3. Range quatre livres distincts, de gauche à droite.",
+    "bookClue": "{0}  /  {1} justes · {2} ailleurs · {3} absents",
+    "alchemy": "Le laboratoire d’alchimie",
+    "dose": "{0}  /  {1} dose(s)",
+    "carmine": "Rouge carmin",
+    "amber": "Ambre",
+    "emerald": "Vert émeraude",
+    "cobalt": "Bleu cobalt",
+    "violet": "Violet",
+    "fullVial": "1 fiole",
+    "recipeHeading": "Recette",
+    "potion": "RÉVÉLATION",
+    "chain": "La chaîne du contrepoids",
+    "chainHelp": "1. Cherche le lest dans un casier bas.\n\n2. Suspends-le au crochet.\n\n3. Suis le bruit de la trappe et recueille la clé.",
+    "crystals": "Le sanctuaire des cristaux",
+    "crystalsHelp": "1. Oriente le premier miroir vers le second.\n\n2. Dirige le second vers le cristal récepteur.\n\n3. Laisse la lumière se fixer : le coffre s’ouvrira.",
+    "shadows": "Le sceau des ombres",
+    "shadowsHelp": "1. Tourne les deux figures devant la lanterne.\n\n2. Superpose leurs ombres jusqu’à former le signe +.\n\n3. Attends que le sceau libère la clé.",
+    "maze": "Le labyrinthe de la bille",
+    "mazeHelp": "1. Saisis une poignée dans chaque main.\n\n2. Incline le bois pour guider la bille entre les trous.\n\n3. Vise le disque vert. Si tu lâches une poignée, la bille s’arrête.",
+    // Repères imprimés sur les feuilles du grimoire.
+    "folio": "Folio {0} sur {1}",
+    "method": "Marche à suivre",
+    "closeFolio": "Refermer",
+    "page": "{0}   ·   {1}/{2}",
+    "previous": "‹",
+    "next": "›",
+    "journalHelp": "Ouvre ton grimoire pour consulter les énigmes de cette pièce.",
+    "objective": "Sortie scellée   ·   {0}/{1} clés",
+    "openExit": "Serrure ouverte. Pince et tire la poignée."
+  },
+  "desktop": {
+    "controls": "Salon PC. ZQSD ou WASD pour marcher, clic droit pour regarder, clic gauche pour pincer, G et clic gauche pour saisir les objets à pleine main. Maintiens T en pinçant le bouchon pour dévisser. F maintient l’autre main, R incline la fiole, H ouvre les indices et Échap met en pause."
+  },
+  "puzzle": {
+    "plaque": "<b>{0}</b>\n{1}",
+    "objective": "Libérer la sortie · {0}/{1} sceaux",
+    "objectiveExit": "Ouvrir la porte scellée",
+    "exitHint": "La porte est prête. Pince sa poignée et tire-la vers toi.",
+    "exitReady": "PORTE DÉVERROUILLÉE\nPince la poignée et tire vers toi.",
+    "exitLocked": "PORTE SCELLÉE · {0}/{1}",
+    "won": "La porte s’est ouverte. Tu t’es échappé du Salon.",
+    "installFailed": "Impossible de placer toutes les énigmes dans cette pièce.",
+    "missingAsset": "Ressource manquante pour les énigmes du Salon : {0}.",
+    "installResult": "Salon : {0} énigmes liées au grimoire et une sortie vérifiée.",
+    "lever": "Compartiment à levier",
+    "leverInstruction": "Abaisse le levier. La clé ouvre la serrure du panneau.",
+    "leverHint": "Pince le levier, descends-le et dépose la clé sur la serrure marquée.",
+    "chain": "Chaîne de la trappe",
+    "chainInstruction": "Tire l’anneau vers le bas. Garde le médaillon.",
+    "chainHint": "Pince le dernier anneau et tire vers le bas. Le médaillon libéré sert au sceau à disques.",
+    "scale": "Balance du marchand",
+    "scaleInstruction": "L’aiguille doit retrouver le trait central.",
+    "scaleHint": "Pose le petit poids sur le bras long et le gros poids sur le bras court.",
+    "valves": "Vannes de l’alambic",
+    "valvesInstruction": "Lis la plaque gravée au-dessus des vannes.",
+    "valvesHint": "Tourne les trois vannes vers les runes indiquées, puis relâche les poignées.",
+    "recipe": "Recette de l’apothicaire",
+    "recipeInstruction": "Débouche puis dépose : feuille, cendre, braise.",
+    "recipeHint": "Tire les bouchons vers le haut et pose les fioles de gauche à droite : feuille, cendre, braise.",
+    "books": "Étagère des livres",
+    "booksInstruction": "Un symbole relie chaque livre à un emplacement.",
+    "booksHint": "Place les livres devant les marques identiques à celles de leur dos.",
+    "chest": "Coffre à symboles",
+    "chestInstruction": "Une plaque dans la pièce porte le code du coffre.",
+    "chestHint": "Cherche une plaque marquée « Coffre » près de l’étagère.",
+    "lantern": "Ombre de la lanterne",
+    "lanternInstruction": "Tourne la lanterne pour compléter le motif.",
+    "lanternHint": "Pince la poignée de la lanterne. Aligne l’ombre mobile avec les pointes du motif gravé.",
+    "seal": "Sceau à disques",
+    "sealInstruction": "Insère le médaillon, puis aligne les deux aiguilles.",
+    "sealHint": "Le médaillon de la trappe indique d’abord le disque extérieur, puis l’intérieur.",
+    "cabinet": "Verrou de l’armoire",
+    "cabinetInstruction": "Maintiens le loquet et tire le pêne de côté.",
+    "cabinetHint": "Pince le loquet de gauche avec une main et le pêne de droite avec l’autre. Fais coulisser le pêne vers la droite.",
+    "clueValves": "ALAMBIC · {0}   {1}   {2}",
+    "clueChest": "COFFRE · {0}   {1}   {2}",
+    "clueSeal": "{0} · {1}",
+    "runeOne": "I",
+    "runeTwo": "II",
+    "runeThree": "III",
+    "runeFour": "IV",
+    "leaf": "FEUILLE",
+    "ash": "CENDRE",
+    "ember": "BRAISE"
+  },
+  "gallery": {
+    "title": "{0:00} / {1:00}    ·    {2}",
+    "hands": "Paume en haut   ·   Pince à gauche pour revenir, à droite pour avancer",
+    "keyboard": "Flèche gauche   ·   Précédente               Suivante   ·   Flèche droite",
+    "invalid": "Scène de test incompatible avec les animations du monstre.",
+    "idle": "Repos",
+    "idleExhausted": "Épuisement",
+    "alert": "Alerte",
+    "lookAround": "Regard autour",
+    "lookDown": "Regard vers le bas",
+    "targetLost": "Cible perdue",
+    "walkStart": "Départ de marche",
+    "limpWalk": "Marche boiteuse",
+    "walkStop": "Arrêt de marche",
+    "turnLeft": "Virage à gauche",
+    "turnRight": "Virage à droite",
+    "doorDuck": "Porte · se baisser",
+    "doorWalk": "Porte · franchir",
+    "doorStand": "Porte · se relever",
+    "attackBackhand": "Attaque · revers",
+    "attackDown": "Attaque · descendante",
+    "attackUp": "Attaque · montante",
+    "attackFinal": "Attaque · prise au cou",
+    "hitReaction": "Réaction au coup",
+    "hitToStunned": "Perte d’équilibre",
+    "stunned": "Étourdissement",
+    "stunRecovery": "Reprise après le choc",
+    "lookUnderTable": "Inspection sous la table",
+    "barrelOpen": "Tonneau · soulever",
+    "barrelClose": "Tonneau · reposer",
+    "barrelDrop": "Tonneau · lâcher",
+    "chestOpen": "Coffre · ouvrir",
+    "lockerOpen": "Armoire · ouvrir",
+    "lockerClose": "Armoire · fermer",
+    "curtainOpenLeft": "Rideau · vers la gauche",
+    "curtainOpenRight": "Rideau · vers la droite"
+  },
+  "workspace": {
+    "adbMissing": "ADB est introuvable dans le SDK Android sélectionné par Unity.",
+    "adbTimeout": "Le casque n’a pas répondu dans le délai de la commande ADB.",
+    "questMissing": "Branche un Meta Quest et autorise le débogage USB.",
+    "multipleQuests": "Plusieurs Quest sont connectés. Garde uniquement le casque à utiliser.",
+    "questStarted": "Tohannic est installé et lancé sur le Quest.",
+    "questDeliveryFailed": "Le lancement sur le Quest a échoué. {0}",
+    "scanImported": "Export ScanSpace validé. La commande de combinaison utilisera {0}.",
+    "practiceStatus": "Énigme résolue. La clé est disponible.",
+    "practiceReset": "Recommencer l’énigme",
+    "noQuestApk": "Aucun APK disponible. Lance une compilation Quest depuis le menu Game.",
+    "observationRoute": "Trajet A* en cours",
+    "observationVision": "Cône de vision avant occultation",
+    "observationHearing": "Sons détectés récemment"
+  },
+  "editor": {
+    "roomBudget": {
+      // Paramètres : {0}, {1}, {2}, {3}, {4}.
+      "lodSummary": "[FixedRoomBudget] Fitted furniture triangles close={0:N0}, medium={1:N0}, far={2:N0}; exact vertex compaction {3:N0} → {4:N0}.",
+      // Paramètres : {0}.
+      "boundsChanged": "LOD changed measured furniture bounds or materials: {0}.",
+      // Paramètres : {0}, {1}.
+      "materialLost": "LOD lost material {0} on {1}.",
+      // Paramètres : {0}, {1}.
+      "streamingSummary": "[FixedRoomBudget] {0} streamed PBR textures, {1} mesh UV metrics updated."
+    },
+    "surfaceRepair": {
+      // Paramètres : {0}, {1}, {2}, {3}, {4}, {5}.
+      "summary": "[FixedRoomAudit] {0} mesh filters, {1:N0} triangles ({2:N0} ScanSpace furniture); {3} separated mortar backings, {4} exact duplicate renderers disabled. XR rigs: {5}."
+    },
+    "furniture": {
+      // Paramètres : {0}.
+      "modelMissing": "Missing furniture model {0}",
+      // Paramètres : {0}, {1}, {2}.
+      "boundsMismatch": "{0}: expected {1:F3}, generated {2:F3}",
+      // Paramètres : {0}, {1}, {2}, {3}.
+      "templateSummary": "[FurnitureTemplate] {0}: source {1:F3}, fitted {2:F3}, {3} parts",
+      // Paramètres : {0}.
+      "textureDecodeFailed": "Could not decode {0}",
+      // Paramètres : {0}.
+      "textureMissing": "Missing furniture texture {0}"
+    },
+    "grimoireValidation": {
+      "timeout": "Timed out waiting for grimoire animation.",
+      "forwardAnimation": "The forward sheet did not animate.",
+      "forwardNavigation": "Forward navigation failed.",
+      "reverseAnimation": "The reverse sheet did not animate.",
+      "reverseNavigation": "Reverse navigation failed.",
+      "lecternDissolve": "The whole lectern did not dissolve.",
+      "pausePlacement": "The pause lectern was not summoned into available space.",
+      "outsideResume": "Resume escaped the pause perimeter.",
+      "returningResume": "Returning to the perimeter did not restore resume.",
+      "resumeDissolve": "Resume did not dissolve the summoned lectern.",
+      "passed": "[GrimoireAnimation] PASS: both page directions, complete dissolve, collision-free pause summon, perimeter lock and resume.",
+      "buttonMissing": "Missing ",
+      "faceMissing": "No captured sheet texture."
+    },
+    "grimoirePreview": {
+      "capture": "[Grimoire] Preview capture: "
+    },
+    "grimoire": {
+      "roomRequired": "Open a saved fixed MRUK / ScanSpace room first.",
+      "handsMissing": "Missing hand tracking rig.",
+      "saveFailed": "Could not save interface.",
+      "wallUnavailable": "[Grimoire] No empty wall location; keeping the nearest clear floor placement.",
+      // Paramètres : {0}, {1}.
+      "lecternPlaced": "[Grimoire] Lectern authored at {0}, clear location={1}.",
+      "setupMissing": "Missing 3D grimoire, overlay, SDF text or hands-only input.",
+      "hideBook": "Start must hide the book and show the overlay.",
+      "hudPosition": "HUD must be centered with an objective at the top.",
+      "heartPosition": "HUD must contain three hearts at the bottom.",
+      "heartCount": "Health and displayed hearts disagree.",
+      "hintOverlay": "Hint must remain on the overlay during active play.",
+      "pauseRestore": "Pause must restore the physical book.",
+      "outsideResume": "Resume was allowed outside the pause perimeter.",
+      "returningResume": "The pause perimeter did not accept the returning player.",
+      "resumeHud": "Resume must show only the HUD.",
+      "replayFailed": "Replay failed.",
+      "defeatOverlay": "Missing head-tracked defeat overlay.",
+      "defeatTimeout": "Defeat sequence did not finish after five seconds.",
+      "defeatPassed": "[Grimoire] PASS: five-second unscaled defeat overlay.",
+      "validationPassed": "[Grimoire] PASS: room-bound mesh prop, SDF labels, hand input, overlay HUD, hints, pause, resume, replay.",
+      "buttonMissing": "Missing button "
+    },
+    "monster": {
+      "roomRequired": "Open the calibrated fixed room with its grimoire first.",
+      "exportRequired": "Export the original monster GLBs with tools/motion/export_unity_monster.py first.",
+      // Paramètres : {0}, {1}.
+      "clipsMissing": "Expected {0} animation clips; imported: {1}.",
+      // Paramètres : {0}, {1}, {2}.
+      "renderBounds": "[MonsterAssets] Render bounds={0:F3}, baked rest={1:F3}, animated idle={2:F3}.",
+      "rigScale": "Rig scale is inconsistent between rest and animation. Check FBX unit conversion.",
+      "lodMissing": "Expected two rigged monster LODs.",
+      // Paramètres : {0}, {1}, {2}, {3}, {4}, {5}, {6}.
+      "assetSummary": "[MonsterAssets] {0} clips, {1} skinned LODs, rest={2:F3}m, idle={3:F3}m, scaled idle={4:F2}m, scale={5:F2}, reverse={6}.",
+      // Paramètres : {0}.
+      "audioMissing": "Missing audio: {0}",
+      "navigationMissing": "No connected navigation area found in the calibrated room.",
+      "astarDisconnected": "Custom A* cannot connect two points in the main region.",
+      // Paramètres : {0}, {1}, {2}, {3}.
+      "navigationPassed": "[MonsterValidation] PASS: room navmesh {0} triangles; main region {1}; A* {2} waypoints over {3:F2}m.",
+      "corridorFailed": "A* corridor fixture failed.",
+      "disconnectedRegions": "A* connected two disconnected regions.",
+      "corridorPassed": "[MonsterValidation] PASS: A* obstacle detour, welded edges, funnel, disconnected region rejection.",
+      "funnelOutside": "A* funnel left the navigable surface."
+    },
+    "roomBuild": {
+      // Paramètres : {0}.
+      "failed": "Room preview build failed: {0}"
+    },
+    "roomImport": {
+      "selectSnapshot": "Import Quest room snapshot",
+      "sceneRequired": "Open an imported fixed room scene before building",
+      "scanRequired": "The matching MRUK scan is required to align a fixed room",
+      "anchorsMissing": "The captured room needs at least three structural anchors",
+      "unsupportedSnapshot": "Unsupported Quest room snapshot",
+      // Paramètres : {0}.
+      "materialMissing": "[RoomSnapshot] Material not found: {0}",
+      // Paramètres : {0}, {1}, {2}, {3}.
+      "summary": "[RoomSnapshot] Imported {0} editable meshes, {1} lights and {2} calibration anchors into {3}"
+    },
+    "scan": {
+      "title": "Importer le mobilier d'une pièce scannée",
+      "instruction": "Choisis la scène fixe Unity créée à partir du scan Quest de la même pièce, puis l'export RoomPlan JSON ou l'archive .scanspace.",
+      "fixedScene": "Scène MRUK fixe",
+      "export": "Export ScanSpace",
+      "browse": "Parcourir…",
+      "exportFile": "Export RoomPlan ScanSpace",
+      "analyze": "Analyser et aligner les deux scans",
+      // Paramètres : {0}, {1}, {2}.
+      "summary": "ScanSpace : {0} murs, {1} meubles · MRUK : {2} murs",
+      // Paramètres : {0}.
+      "ignored": "{0} objets hors catégories ignorés.",
+      // Paramètres : {0}.
+      "lowConfidence": "RoomPlan indique une confiance faible pour {0} meubles. Vérifie leurs volumes dans la scène générée.",
+      "alignment": "Alignement proposé",
+      "orientation": "Plusieurs orientations concordent avec les murs. Compare les meubles et choisis celle qui correspond à la pièce réelle.",
+      "rotation": "Rotation Y (°)",
+      "translation": "Translation (m)",
+      // Paramètres : {0}, {1}, {2}.
+      "metrics": "Murs concordants : {0:P0}  ·  Écart RMS : {1}\nÉcart de niveau : {2:F1} cm",
+      "keepUnmatched": "Conserver les meubles MRUK non associés à un meuble ScanSpace",
+      "uncertain": "Le recalage de la pièce est incertain. Vérifie que les scans viennent de la même pièce et ajuste la superposition.",
+      "manualVerified": "J'ai vérifié manuellement le recalage",
+      "generate": "Générer la nouvelle scène fixe",
+      "originalSceneRequired": "Sélectionne la scène originale créée par Tohannic > Rooms > Import Fixed Room.",
+      "alignmentFailed": "Aucun recalage rigide entre les deux pièces n'a pu être proposé.",
+      // Paramètres : {0}.
+      "generated": "[ScanSpace] Scène fixe prête : {0}"
+    },
+    "scanRead": {
+      "archiveMissing": "The ScanSpace archive does not contain a Room Plan scan.",
+      "formatUnsupported": "Expected a ScanSpace floor plan or an Apple RoomPlan JSON export.",
+      "singleRoom": "Export one room at a time to match a single Quest room.",
+      "wallDimensions": "A ScanSpace wall has invalid dimensions.",
+      "wallsMissing": "At least two walls are needed for alignment.",
+      // Paramètres : {0}.
+      "furnitureDimensions": "Invalid furniture dimensions for {0}.",
+      "versionUnsupported": "Unsupported ScanSpace floor plan version.",
+      "contentMissing": "No RoomPlan walls or objects found in the JSON file.",
+      "mrukExpected": "Expected a native MRUK room export.",
+      "mrukSingleRoom": "The fixed scene must have exactly one MRUK room.",
+      "floorMissing": "The MRUK room has no valid floor or wall layout.",
+      "wallPose": "A MRUK wall is missing its pose or bounds.",
+      "mrukWallsMissing": "The MRUK scan needs at least two walls.",
+      "sizeInvalid": "Invalid ScanSpace dimensions.",
+      "transformInvalid": "Invalid ScanSpace transform matrix.",
+      "rotationInvalid": "A ScanSpace transform is not a rigid rotation."
+    },
+    "scanBuild": {
+      "duplicateFailed": "Could not duplicate the fixed room scene.",
+      "originalRequired": "Select an original fixed room created with Import Fixed Room.",
+      "scanMismatch": "The selected scene and MRUK room export do not match.",
+      "alreadyImported": "Select the original fixed room before importing ScanSpace again.",
+      "progressTitle": "ScanSpace → scène fixe",
+      // Paramètres : {0}, {1}, {2}.
+      "progress": "{0}/{1} : {2}",
+      "saveFailed": "Could not save the combined room scene.",
+      // Paramètres : {0}, {1}, {2}, {3}, {4}.
+      "summary": "[ScanSpace] {0} measured furniture objects, {1} captured models replaced, wall coverage {2:P0}, RMS {3:F3}m. {4}",
+      // Paramètres : {0}, {1}.
+      "fitFailed": "The model {0} could not match the measured dimensions of {1}.",
+      "firstFurnitureMismatch": "The original ScanSpace furniture dimensions do not match the first imported mesh.",
+      // Paramètres : {0}.
+      "overlapsRemoved": "[ScanSpace] Removed overlapping MRUK furniture: {0}."
+    }
+  },
+  "pauseZone": {
+    // Paramètres : {0}, {1}.
+    "placed": "[Grimoire] Pause lectern placed at {0}; perimeter radius {1:F2} m.",
+    "behind": "derrière vous",
+    "right": "à droite",
+    "left": "à gauche",
+    "ahead": "devant vous",
+    // Paramètres : {0}, {1}.
+    "returnMessage": "Revenez {0} dans le cercle ({1:F1} m)."
+  },
+  "hud": {
+    // Paramètres : {0}.
+    "lives": "Vies · {0}",
+    // Paramètres : {0}.
+    "health": "Santé · {0} %",
+    // Paramètres : {0}.
+    "threat": "Menace · {0} %",
+    "healthUnavailable": "Santé indisponible",
+    "peaceful": "Mode paisible",
+    "threatUnavailable": "Menace indisponible",
+    // Paramètres : {0}.
+    "objective": "OBJECTIF · {0}",
+    "time": "TEMPS",
+    "noHint": "Aucun indice disponible",
+    "left": "G",
+    "right": "D",
+    // Paramètres : {0}, {1}.
+    "gestures": "Pouce et majeur pour mettre en pause. Main {0} ou {1}.",
+    // Paramètres : {0}, {1}.
+    "timeFormat": "{0:00}:{1:00}"
+  },
+  "calibration": {
+    "realigning": "Recalage de la pièce…",
+    "wait": "Patientez quelques instants",
+    "aligned": "Pièce alignée",
+    "scanning": "Calibrage de la pièce…"
+  },
+  "pause": {
+    "outside": "Hors du périmètre de pause",
+    "active": "Partie en pause",
+    "findSpace": "Cherchez un espace libre dans le cercle. Si le grimoire ne peut pas se poser, refaites le geste pour reprendre.",
+    "title": "PAUSE",
+    "relocalized": "Pièce relocalisée. Reprenez lorsque vous êtes prêt.",
+    "calibrationLost": "Recalage perdu. La partie reprendra après relocalisation.",
+    "stayInside": "Partie suspendue. Restez dans le cercle pour reprendre.",
+    "elapsed": "Temps joué",
+    "restart": "Recommencer",
+    "restartConfirm": "Recommencer ? La progression sera perdue.",
+    "mainMenu": "Menu principal",
+    "leaveConfirm": "Quitter cette partie ? La progression sera perdue."
+  },
+  "menu": {
+    "title": "Tohannic: No Way Out",
+    "subtitle": "NO WAY OUT",
+    "intro": "Explorez la pièce. Résolvez les énigmes.",
+    "selectHint": "Touchez ou pincez pour choisir.",
+    "help": "Comment jouer",
+    "quit": "Quitter",
+    "quitConfirm": "Quitter Tohannic: No Way Out ?",
+    "play": "Nouvelle partie",
+    "tipsTitle": "Conseils",
+    "tips": "Pincez le pouce et l’index pour sélectionner.\n\nLes petits grimoires donnent les indices.\n\nChaque clé ouvre un verrou de la sortie.",
+    "start": "Démarrer",
+    "settings": "Paramètres",
+    "back": "Retour",
+    "resume": "Reprendre",
+    "replay": "Rejouer"
+  },
+  "prepare": {
+    "title": "Choisir la difficulté",
+    "ready": "Pièce alignée",
+    "realign": "Recalage en cours…"
+  },
+  "objective": {
+    "explore": "Explorer la pièce",
+    "survive": "Explorer la pièce et survivre au monstre"
+  },
+  "options": {
+    "audio": "Audio",
+    "interface": "Interface",
+    "volume": "Volume général",
+    // Paramètres : {0}.
+    "percent": "{0} %",
+    "decrease": "−",
+    "increase": "+",
+    // Paramètres : {0}.
+    "hudSize": "Taille ATH · {0:P0}",
+    "leftHand": "Main · gauche",
+    "rightHand": "Main · droite",
+    "highContrast": "Contraste · fort",
+    "normalContrast": "Contraste · normal",
+    "reducedMotion": "Animations · réduites",
+    "fullMotion": "Animations · fluides"
+  },
+  "help": {
+    "pauseGesture": "Paume vers le haut, maintenez le pouce et le majeur pour mettre en pause. Le même geste de l’autre main ouvre les indices.",
+    "select": "Sélectionner",
+    "controls": "Touchez un bouton avec l’index. À distance, dirigez votre main vers le bouton et pincez.\n\nLe grimoire repose sur son pupitre. Pour saisir un objet au laser, visez sa surface à moins de 30 cm de votre main, puis pincez le pouce et l’index."
+  },
+  "confirm": {
+    "accept": "Confirmer",
+    "cancel": "Annuler"
+  },
+  "result": {
+    "win": "VICTOIRE",
+    "lose": "DÉFAITE",
+    // Paramètres : {0}.
+    "hints": "Indices utilisés · {0}",
+    // Paramètres : {0}, {1}.
+    "puzzles": "\nÉnigmes · {0}/{1}",
+    "localSaved": "Résultat enregistré dans l’historique local.",
+    "localSaveFailed": "Le résultat n’a pas pu être enregistré localement."
+  },
+  "difficulty": {
+    "easy": {
+      "name": "Facile",
+      "description": "Une menace plus permissive."
+    },
+    "normal": {
+      "name": "Normal",
+      "description": "La difficulté de référence."
+    },
+    "hard": {
+      "name": "Difficile",
+      "description": "Le monstre est plus persistant."
+    },
+    "hardcore": {
+      "name": "Hardcore",
+      "description": "La difficulté la plus exigeante."
+    },
+    "peaceful": {
+      "description": "Énigmes sans présence du monstre.",
+      "name": "Paisible"
+    }
+  },
+  "book": {
+    "tapSound": "Grimoire tap",
+    "renderUnavailable": "[Grimoire] Page render request unavailable.",
+    // Paramètres : {0}.
+    "captureFailed": "[Grimoire] Page capture failed: {0}",
+    // Paramètres : {0}.
+    "facesCaptured": "[Grimoire] Both sheet faces captured, reverse={0}."
+  },
+  "monster": {
+    "noWalkableSpace": "[Monster] No walkable space in the calibrated room.",
+    // Paramètres : {0}, {1}, {2}.
+    "spawned": "[MonsterSession] {0}; spawned at {1}, {2} triangles.",
+    // Paramètres : {0}.
+    "playerHit": "[MonsterSession] Player hit, remaining hearts={0}.",
+    "caughtPlayer": "Le monstre vous a rattrapé.",
+    // Paramètres : {0}.
+    "stateChanged": "[Monster] {0}",
+    // Paramètres : {0}, {1}.
+    "navigationBuilt": "[MonsterNavigation] {0} navigable triangles from {1} sources; custom A*."
+  },
+  "configuration": {
+    "loading": "Chargement de la configuration du jeu…",
+    "failed": "Configuration invalide ou inaccessible. Vérifiez les fichiers puis relancez le jeu."
+  },
+  "death": {
+    "title": "YOU'RE DEAD"
+  },
+  "database": {
+    "databasePathRequired": "A database path is required.",
+    "schemaResourcesMissing": "The packaged database schema or initial catalog is unavailable.",
+    "playerNameRequired": "A player name is required.",
+    "playerIdRequired": "A player ID is required.",
+    "playerIdAndNameRequired": "A player ID and name are required.",
+    "invalidLeaderboardRequest": "A content version, a ruleset and a positive leaderboard limit are required.",
+    "catalogVersionRequired": "A catalog version ID is required.",
+    "activeCatalogNotFound": "No catalog version is active.",
+    "sessionIdRequired": "A session ID is required.",
+    "finishedSessionRequired": "A finished session with an ID is required.",
+    "measurementsMismatch": "All measurements must belong to the finished session.",
+    // Paramètres : {0}.
+    "unsupportedSchema": "Unsupported Tohannic database schema version {0}.",
+    // Paramètres : {0}.
+    "playerNotFound": "Player '{0}' was not found.",
+    // Paramètres : {0}.
+    "catalogVersionNotFound": "Catalog version '{0}' was not found.",
+    // Paramètres : {0}.
+    "sessionNotFound": "Session '{0}' was not found.",
+    "invalidArgument": "A database argument is invalid.",
+    "busy": "The database is busy. Please try again.",
+    "rejected": "The database rejected the supplied data.",
+    "operationFailed": "The database operation did not complete.",
+    "configurationInvalid": "Le document de configuration est invalide ou inaccessible."
+  },
+  "room": {
+    "alignment": {
+      // Paramètres : {0}, {1}.
+      "foveation": "[FixedRoom] Foveation {0}, dynamic={1}.",
+      // Paramètres : {0}, {1}.
+      "visibility": "[FixedRoom] Passthrough visible={0}; fixed room visible={1}.",
+      // Paramètres : {0}, {1}.
+      "fps": "[FixedRoom] Measured frame rate: {0:F1} fps over {1:F1}s.",
+      // Paramètres : {0}, {1}.
+      "aligned": "[FixedRoom] Aligned fixed geometry on {0} structural anchors, RMS error {1:F1} mm"
+    },
+    "furniture": {
+      // Paramètres : {0}, {1}, {2}, {3}, {4}, {5}.
+      "fitted": "[RoomFurniture] {0} -> {1}; {2} fitted parts; scan {3:F3}, model {4:F3}, size error {5:F3}m"
+    },
+    "parametricFurniture": {
+      // Paramètres : {0}, {1}, {2}, {3}.
+      "reliefStats": "[FurnitureRelief] {0}: {1} source vertices, {2} fitted vertices, carved wood {3}"
+    },
+    "snapshot": {
+      // Paramètres : {0}.
+      "scanExported": "[RoomSnapshot] Current MRUK room exported to {0}",
+      // Paramètres : {0}.
+      "scanExportFailed": "[RoomSnapshot] MRUK JSON export failed: {0}",
+      // Paramètres : {0}.
+      "renderExportFailed": "[RoomSnapshot] Render export failed: {0}",
+      // Paramètres : {0}.
+      "meshUnreadable": "[RoomSnapshot] Mesh is not readable: {0}",
+      // Paramètres : {0}, {1}, {2}.
+      "renderExported": "[RoomSnapshot] Exported {0} mesh renderers and {1} lights to {2}"
+    },
+    "appearance": {
+      // Paramètres : {0}.
+      "vaultUnavailable": "[RoomAppearance] Vault unavailable: {0}",
+      // Paramètres : {0}.
+      "wallSummary": "[RoomAppearance] Current room: {0} walls, ",
+      // Paramètres : {0}, {1}.
+      "surfaceSummary": "{0} textured surfaces, {1} scanned and ",
+      // Paramètres : {0}, {1}, {2}.
+      "openingSummary": "{0} Gothic openings and {1} torch sconces. Bounds: {2:F2}"
+    },
+    "masonry": {
+      // Paramètres : {0}, {1}.
+      "summary": "[RoomMasonry] {0} scanned surfaces; {1} relief triangles",
+      // Paramètres : {0}, {1}.
+      "reliefTriangles": "[RoomMasonry] {0}: {1} relief triangles"
+    },
+    "atmosphere": {
+      // Paramètres : {0}, {1}.
+      "summary": "[RoomAtmosphere] {0} mist wisps, {1} drifting dust particles"
+    },
+    "locomotion": {
+      "restored": "[RoomLocomotion] Restored calibrated tracking offset",
+      "enabled": "[RoomLocomotion] Controller exploration enabled",
+      // Paramètres : {0}.
+      "floorCount": "[RoomLocomotion] Exploring {0} complete scanned floor polygons"
+    },
+    "vault": {
+      // Paramètres : {0}, {1}, {2}, {3}.
+      "summary": "[RoomVault] {0} bays; spring {1:F2}m, rise {2:F2}m; {3} triangles"
+    }
+  },
+  "catalog": {
+    "contentVersions": {
+      "documentation001": "Catalogue de travail"
+    },
+    "difficulties": {
+      "peaceful": "Peaceful",
+      "easy": "Easy",
+      "normal": "Normal",
+      "hard": "Hard",
+      "hardcore": "Hardcore"
+    },
+    "items": {
+      "portableTorch": "Torche portable",
+      "candle": "Bougie",
+      "stone": "Caillou",
+      "bottle": "Bouteille",
+      "emptyVial": "Fiole vide",
+      "smallVial": "Petite fiole",
+      "smallBottles": "Ensemble de petites bouteilles",
+      "vialStopper": "Bouchon de fiole",
+      "coloredPotion": "Fiole de potion colorée",
+      "potion4": "Potion, modèle 4",
+      "cauldron": "Chaudron",
+      "distillationDevice": "Appareil de distillation",
+      "scale": "Balance",
+      "mortarAndPestle": "Mortier et pilon",
+      "ingredientJar": "Bocal d’ingrédients",
+      "chalice": "Calice",
+      "mug": "Chope",
+      "crystal": "Cristal",
+      "mushroomCluster": "Groupe de champignons",
+      "ingredientPouch": "Bourse d’ingrédients",
+      "bookGroup": "Groupe de livres",
+      "book": "Livre",
+      "bookStack": "Pile de livres",
+      "spellbook": "Grimoire",
+      "scroll": "Parchemin",
+      "openManuscript": "Manuscrit ouvert sur lutrin",
+      "unrolledScroll": "Parchemin déroulé",
+      "pegRack": "Râtelier mural à chevilles",
+      "largePouch": "Grande bourse",
+      "chain": "Chaîne",
+      "hatch": "Trappe",
+      "cluePlate": "Plaque à symbole",
+      "graduatedDisc": "Disque gradué",
+      "clueFragment": "Fragment d’indice",
+      "keypad": "Clavier virtuel"
+    },
+    "puzzles": {
+      "chainPull": "Tirage de chaîne",
+      "plateObservation": "Observation de la plaque",
+      "discAlignment": "Alignement du disque gradué",
+      "fragmentAssembly": "Assemblage des fragments",
+      "keypadUnlock": "Déverrouillage au clavier",
+      "ingredientMixing": "Mélange d’ingrédients"
+    },
+    "monsters": {
+      "monster": "Monstre de Tohannic"
+    }
+  }
+}

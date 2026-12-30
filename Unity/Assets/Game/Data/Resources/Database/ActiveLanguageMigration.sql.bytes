@@ -1,0 +1,31 @@
+CREATE TABLE configuration_documents_v4 (
+    document_kind TEXT NOT NULL CHECK (document_kind IN ('settings', 'language')),
+    source_hash TEXT NOT NULL CHECK (length(source_hash) = 64),
+    payload TEXT NOT NULL CHECK (length(payload) > 0),
+    PRIMARY KEY (document_kind, source_hash)
+) STRICT;
+
+CREATE TABLE configuration_active_v4 (
+    document_kind TEXT PRIMARY KEY,
+    source_hash TEXT NOT NULL,
+    FOREIGN KEY (document_kind, source_hash)
+        REFERENCES configuration_documents_v4 (document_kind, source_hash)
+) STRICT;
+
+INSERT INTO configuration_documents_v4 (document_kind, source_hash, payload)
+SELECT CASE document_kind WHEN 'language.fr' THEN 'language' ELSE document_kind END,
+       source_hash, payload
+FROM runtime_configuration_documents;
+
+INSERT INTO configuration_active_v4 (document_kind, source_hash)
+SELECT CASE document_kind WHEN 'language.fr' THEN 'language' ELSE document_kind END,
+       source_hash
+FROM runtime_configuration_active;
+
+DROP TABLE runtime_configuration_active;
+DROP TABLE runtime_configuration_documents;
+
+ALTER TABLE configuration_documents_v4 RENAME TO runtime_configuration_documents;
+ALTER TABLE configuration_active_v4 RENAME TO runtime_configuration_active;
+
+PRAGMA user_version = 4;

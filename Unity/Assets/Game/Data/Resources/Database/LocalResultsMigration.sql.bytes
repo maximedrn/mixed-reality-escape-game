@@ -1,0 +1,16 @@
+CREATE TABLE IF NOT EXISTS local_playtest_results (
+    id TEXT PRIMARY KEY NOT NULL,
+    room_key TEXT NOT NULL CHECK (length(trim(room_key)) > 0),
+    build_version TEXT NOT NULL,
+    difficulty TEXT NOT NULL CHECK (
+        difficulty IN ('Peaceful', 'Easy', 'Normal', 'Hard', 'Hardcore')
+    ),
+    outcome TEXT NOT NULL CHECK (outcome IN ('Won', 'Lost')),
+    started_at_utc_ms INTEGER NOT NULL CHECK (started_at_utc_ms >= 0),
+    finished_at_utc_ms INTEGER NOT NULL,
+    duration_ms INTEGER NOT NULL CHECK (duration_ms >= 0),
+    hints_used INTEGER NOT NULL CHECK (hints_used >= 0),
+    CHECK (finished_at_utc_ms >= started_at_utc_ms)
+) STRICT;
+
+PRAGMA user_version = 3;

@@ -1,0 +1,104 @@
+INSERT INTO item_capability_kinds (id) VALUES
+    ('Grabbable'),
+    ('Manipulable'),
+    ('Activatable'),
+    ('Breakable');
+
+INSERT INTO interaction_kinds (id) VALUES
+    ('Free'),
+    ('Rotate'),
+    ('Slide'),
+    ('Press');
+
+INSERT INTO impact_effect_kinds (id) VALUES
+    ('Reaction'),
+    ('Slow'),
+    ('Stun');
+
+INSERT INTO monster_ability_kinds (id) VALUES
+    ('Vision'),
+    ('Hearing'),
+    ('Attack'),
+    ('InspectTable');
+
+INSERT INTO content_versions (id, label, created_at_utc_ms) VALUES
+    ('documentation-001', 'documentation-001', CAST(unixepoch('subsec') * 1000 AS INTEGER));
+
+INSERT INTO difficulties (content_version_id, id, label, display_order, allows_monster) VALUES
+    ('documentation-001', 'Peaceful', 'Peaceful', 0, 0),
+    ('documentation-001', 'Easy',     'Easy',     1, 1),
+    ('documentation-001', 'Normal',   'Normal',   2, 1),
+    ('documentation-001', 'Hard',     'Hard',     3, 1),
+    ('documentation-001', 'Hardcore', 'Hardcore', 4, 1);
+
+-- Candidates from the item catalog and the proposed puzzle sequence.
+INSERT INTO items (content_version_id, id, label) VALUES
+    ('documentation-001', 'portable-torch',      'portable-torch'),
+    ('documentation-001', 'candle',              'candle'),
+    ('documentation-001', 'stone',               'stone'),
+    ('documentation-001', 'bottle',              'bottle'),
+    ('documentation-001', 'empty-vial',          'empty-vial'),
+    ('documentation-001', 'small-vial',          'small-vial'),
+    ('documentation-001', 'small-bottles',      'small-bottles'),
+    ('documentation-001', 'vial-stopper',       'vial-stopper'),
+    ('documentation-001', 'colored-potion',     'colored-potion'),
+    ('documentation-001', 'potion-4',            'potion-4'),
+    ('documentation-001', 'cauldron',            'cauldron'),
+    ('documentation-001', 'distillation-device', 'distillation-device'),
+    ('documentation-001', 'scale',               'scale'),
+    ('documentation-001', 'mortar-and-pestle',  'mortar-and-pestle'),
+    ('documentation-001', 'ingredient-jar',     'ingredient-jar'),
+    ('documentation-001', 'chalice',             'chalice'),
+    ('documentation-001', 'mug',                 'mug'),
+    ('documentation-001', 'crystal',             'crystal'),
+    ('documentation-001', 'mushroom-cluster',    'mushroom-cluster'),
+    ('documentation-001', 'ingredient-pouch',    'ingredient-pouch'),
+    ('documentation-001', 'book-group',          'book-group'),
+    ('documentation-001', 'book',                'book'),
+    ('documentation-001', 'book-stack',          'book-stack'),
+    ('documentation-001', 'spellbook',           'spellbook'),
+    ('documentation-001', 'scroll',              'scroll'),
+    ('documentation-001', 'open-manuscript',     'open-manuscript'),
+    ('documentation-001', 'unrolled-scroll',     'unrolled-scroll'),
+    ('documentation-001', 'peg-rack',            'peg-rack'),
+    ('documentation-001', 'large-pouch',         'large-pouch'),
+    ('documentation-001', 'chain',               'chain'),
+    ('documentation-001', 'hatch',               'hatch'),
+    ('documentation-001', 'clue-plate',          'clue-plate'),
+    ('documentation-001', 'graduated-disc',      'graduated-disc'),
+    ('documentation-001', 'clue-fragment',       'clue-fragment'),
+    ('documentation-001', 'keypad',              'keypad');
+
+INSERT INTO puzzles (content_version_id, id, title, technical_difficulty) VALUES
+    ('documentation-001', 'chain-pull',          'chain-pull', 'Medium'),
+    ('documentation-001', 'plate-observation',  'plate-observation', NULL),
+    ('documentation-001', 'disc-alignment',     'disc-alignment', NULL),
+    ('documentation-001', 'fragment-assembly',   'fragment-assembly', NULL),
+    ('documentation-001', 'keypad-unlock',      'keypad-unlock', NULL),
+    ('documentation-001', 'ingredient-mixing',  'ingredient-mixing', NULL);
+
+INSERT INTO monsters (content_version_id, id, label) VALUES
+    ('documentation-001', 'monster', 'monster');
+
+INSERT INTO monster_clips (content_version_id, monster_id, id, clip_name) VALUES
+    ('documentation-001', 'monster', 'A01', 'idle'),
+    ('documentation-001', 'monster', 'A02', 'idle_exhausted'),
+    ('documentation-001', 'monster', 'A03', 'limp_walk'),
+    ('documentation-001', 'monster', 'A04', 'walk_start'),
+    ('documentation-001', 'monster', 'A05', 'walk_stop'),
+    ('documentation-001', 'monster', 'A06', 'turn_left'),
+    ('documentation-001', 'monster', 'A07', 'turn_right'),
+    ('documentation-001', 'monster', 'A08', 'alert'),
+    ('documentation-001', 'monster', 'A09', 'look_around'),
+    ('documentation-001', 'monster', 'A10', 'look_down'),
+    ('documentation-001', 'monster', 'A11', 'bend_down'),
+    ('documentation-001', 'monster', 'A12', 'bend_up'),
+    ('documentation-001', 'monster', 'A13', 'door_duck'),
+    ('documentation-001', 'monster', 'A14', 'door_walk'),
+    ('documentation-001', 'monster', 'A15', 'door_stand'),
+    ('documentation-001', 'monster', 'A16', 'arm_attack'),
+    ('documentation-001', 'monster', 'A17', 'hit_reaction'),
+    ('documentation-001', 'monster', 'A18', 'stunned'),
+    ('documentation-001', 'monster', 'A19', 'stun_recovery'),
+    ('documentation-001', 'monster', 'A20', 'target_lost'),
+    ('documentation-001', 'monster', 'A21', 'look_under_table');

@@ -1,0 +1,10 @@
+{
+  "name": "Project.Spatial",
+  "rootNamespace": "Project.Spatial",
+  "references": [
+    "Project.Core",
+    "Oculus.VR",
+    "meta.xr.mrutilitykit",
+    "Unity.RenderPipelines.Universal.Runtime"
+  ]
+}

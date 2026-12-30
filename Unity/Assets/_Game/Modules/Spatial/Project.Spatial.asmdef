@@ -1,7 +1,0 @@
-{
-  "name": "Project.Spatial",
-  "rootNamespace": "Project.Spatial",
-  "references": [
-    "Project.Core"
-  ]
-}

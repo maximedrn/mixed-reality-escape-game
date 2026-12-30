@@ -1,0 +1,4 @@
+# Enum declarations use the project filename suffix.
+# The enum type itself follows the C# convention and omits the suffix.
+[**/*Enum.cs]
+dotnet_diagnostic.SA1649.severity = none
