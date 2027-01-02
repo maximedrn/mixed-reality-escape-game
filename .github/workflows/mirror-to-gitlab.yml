@@ -2,20 +2,22 @@ name: Mirror to GitLab
 
 on:
   push:
-  delete:
+    branches:
+      - master
   workflow_dispatch:
 
 permissions:
   contents: read
 
-# All branches share one mirror; never let two runs overwrite each other.
+# Serialize updates to the mirrored branch.
 concurrency:
   group: mirror-to-gitlab
   cancel-in-progress: false
 
 jobs:
   mirror:
-    name: Mirror Git history and LFS objects
+    name: Mirror master history and LFS objects
+    if: ${{ github.ref == 'refs/heads/master' }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
     defaults:
@@ -73,20 +75,16 @@ jobs:
             printf '::add-mask::%s\n' "$mirror_value"
           done
 
-      # The triggering branch or tag may already have been deleted.
       - name: Check out the repository
         uses: actions/checkout@v7.0.1
         with:
-          ref: ${{ github.event.repository.default_branch }}
+          ref: master
           fetch-depth: 0
 
-      # Refresh the source snapshot and exclude GitHub's internal pull-request refs.
-      - name: Fetch the latest GitHub branches, tags, and notes
+      - name: Fetch the latest master from GitHub
         run: |
-          git fetch --prune --no-tags origin \
-            '+refs/heads/*:refs/mirror/heads/*' \
-            '+refs/tags/*:refs/mirror/tags/*' \
-            '+refs/notes/*:refs/mirror/notes/*'
+          git fetch --no-tags origin \
+            '+refs/heads/master:refs/mirror/heads/master'
 
       # Read the destination exclusively from its repository secret.
       - name: Configure the GitLab remote
@@ -101,26 +99,20 @@ jobs:
           git config --local --add "credential.${GITLAB_REPOSITORY_URL}.helper" \
             '!f() { if [ "$1" = get ]; then printf "username=oauth2\npassword=%s\n" "$GITLAB_TOKEN"; fi; }; f'
 
-      # Include LFS objects referenced only by old commits or other branches.
-      - name: Download all historical Git LFS objects from GitHub
+      # Include LFS objects used by earlier commits reachable from master.
+      - name: Download historical LFS objects for master
         run: |
-          git for-each-ref --format='%(refname)' refs/mirror/ \
-            | git lfs fetch --all origin --stdin
+          git lfs fetch --all origin refs/mirror/heads/master
 
       # Make the binary objects available before publishing their Git references.
-      - name: Upload all historical Git LFS objects to GitLab
+      - name: Upload historical LFS objects for master
         env:
           GITLAB_TOKEN: ${{ secrets.GITLAB_TOKEN }}
         run: |
-          git for-each-ref --format='%(refname)' refs/mirror/ \
-            | git lfs push --all gitlab --stdin
+          git lfs push --all gitlab refs/mirror/heads/master
 
-      # Preserve commit IDs, force-pushes and deletions in one atomic transaction.
-      - name: Mirror branches, tags, and notes atomically to GitLab
+      - name: Mirror master to GitLab
         env:
           GITLAB_TOKEN: ${{ secrets.GITLAB_TOKEN }}
         run: |
-          git push --atomic --prune gitlab \
-            '+refs/mirror/heads/*:refs/heads/*' \
-            '+refs/mirror/tags/*:refs/tags/*' \
-            '+refs/mirror/notes/*:refs/notes/*'
+          git push gitlab '+refs/mirror/heads/master:refs/heads/master'
