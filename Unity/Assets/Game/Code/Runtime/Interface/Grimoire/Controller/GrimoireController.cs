@@ -1,7 +1,6 @@
 namespace Project.Interface
 {
     using System;
-    using Oculus.Interaction.Input;
     using Project.Core;
     using Project.Core.Configuration;
     using Project.Core.Constants;
@@ -22,13 +21,11 @@ namespace Project.Interface
     /// Session navigation, player-relative placement and actual game data for
     /// the grimoire.
     /// </summary>
-    public sealed class GrimoireController : MonoBehaviour
+    public sealed partial class GrimoireController : MonoBehaviour
     {
         private readonly GrimoirePauseZone _pauseZone = new();
-        private readonly GrimoirePointerController _menuPointer = new();
-        private readonly GrimoirePointerController _hintPointer = new();
-        private readonly HandItemController _menuGrab = new();
-        private readonly HandItemController _hintGrab = new();
+        private readonly HandInteractionSession _hands = new();
+        private RoomHidingSession _hiding;
 
         [SerializeField]
         private PlayerShadow _playerShadow;
@@ -75,7 +72,6 @@ namespace Project.Interface
         private GrimoirePage _page;
         private GrimoirePage _returnPage;
         private Action _confirmAction;
-        private string _confirmMessage;
         private Difficulty _difficulty = Difficulty.Normal;
         private double _elapsed;
         private long _runStartedAt;
@@ -93,12 +89,6 @@ namespace Project.Interface
         private bool _lastConfigurationFailed;
         private bool _frozen;
         private float _originalTimeScale = 1f;
-        private bool _leftMenuHand = true;
-        private bool _highContrast;
-        private bool _reducedMotion;
-        private float _uiScale = 1f;
-        private float _volume = 1f;
-        private bool _audioSettings = true;
         private TMP_Text _clockLabel;
         private TMP_Text _objectiveLabel;
         private int _clockSecond = -1;
@@ -133,7 +123,8 @@ namespace Project.Interface
 
         /// <summary>Gets a value indicating whether can resume.</summary>
         public bool CanResume =>
-            this.IsLocalized && this._pauseZone.IsInside(this.Head());
+            this.IsLocalized
+            && (this._menuPreview || this._pauseZone.IsInside(this.Head()));
 
         /// <summary>Gets the state.</summary>
         public GameState State => this._session.State;
@@ -152,7 +143,12 @@ namespace Project.Interface
 
         /// <summary>Gets a value indicating whether localized.</summary>
         public bool IsLocalized =>
-            this._alignment && this._alignment.IsLocalized;
+            this._menuPreview
+                ? this._previewPlaced
+                : this._alignment && this._alignment.IsLocalized;
+
+        /// <summary>Gets the page canvas on the main grimoire.</summary>
+        public GrimoireView BookView => this._view;
 
         /// <summary>
         /// Gets the visible simulated player for observations.
@@ -172,6 +168,10 @@ namespace Project.Interface
 
         /// <summary>Gets a value indicating whether HUD page.</summary>
         private bool IsHudPage => this._page == GrimoirePage.Hud;
+
+        /// <summary>Gets the station books during an active run.</summary>
+        private PuzzleFolio[] PlayableFolios =>
+            this.State == GameState.Playing ? this._folios : null;
 
         /// <summary>Gets the display.</summary>
         private GrimoireView Display =>
@@ -304,6 +304,13 @@ namespace Project.Interface
                 return;
             }
 
+            if (this._menuPreview)
+            {
+                this._showPreviewDefeat = false;
+                this.Show(GrimoirePage.Pause);
+                return;
+            }
+
             this.Unfreeze();
             SessionService
                 .Create(new SessionId(Guid.NewGuid()))
@@ -314,6 +321,7 @@ namespace Project.Interface
             }
 
             this.RestoreRoomItems();
+            this.StartHiding();
             this._runStartedAt = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
             this._elapsed = 0;
             this._revealedHints = 0;
@@ -398,6 +406,15 @@ namespace Project.Interface
         /// <summary>Resumes.</summary>
         public void Resume()
         {
+            if (this._menuPreview)
+            {
+                this._resultReason = GameConfiguration.Text(
+                    TextId.Workspace_MenusSampleResult
+                );
+                this.Show(GrimoirePage.Result);
+                return;
+            }
+
             if (!this.CanResume || !this.Transition(GameState.Playing))
             {
                 return;
@@ -431,6 +448,7 @@ namespace Project.Interface
             this._pauseZone.End();
             this._pauseBookPlaced = false;
             this.HideFolios();
+            this._hiding?.ClearFeedback();
             this._resultReason = reason ?? string.Empty;
             this._solved = this._escape ? this._escape.Solved : solvedPuzzles;
             this._total = this._escape ? this._escape.Total : totalPuzzles;
@@ -451,10 +469,10 @@ namespace Project.Interface
             {
                 this._page = GrimoirePage.Death;
                 this._prop.CancelTurn();
-                this._prop.Show(false, false, false, this._reducedMotion);
+                this._prop.Show(false, false, false, false);
                 this._view.gameObject.SetActive(false);
                 this._hudView.gameObject.SetActive(false);
-                this._deathOverlay.Play(this.Head(), this._reducedMotion);
+                this._deathOverlay.Play(this.Head(), false);
             }
             else
             {
@@ -523,46 +541,6 @@ namespace Project.Interface
                 layout.H * page.y
             );
 
-        /// <summary>Computes difficulty name.</summary>
-        /// <param name="value">The value.</param>
-        /// <returns>The resulting string.</returns>
-        private static string DifficultyName(Difficulty value) =>
-            value switch
-            {
-                Difficulty.Peaceful => GameConfiguration.Text(
-                    TextId.Difficulty_Peaceful_Name
-                ),
-                Difficulty.Easy => GameConfiguration.Text(
-                    TextId.Difficulty_Easy_Name
-                ),
-                Difficulty.Normal => GameConfiguration.Text(
-                    TextId.Difficulty_Normal_Name
-                ),
-                Difficulty.Hard => GameConfiguration.Text(
-                    TextId.Difficulty_Hard_Name
-                ),
-                _ => GameConfiguration.Text(TextId.Difficulty_Hardcore_Name),
-            };
-
-        /// <summary>Uses the shared hand ray during menus and pause.</summary>
-        /// <param name="hand">The current tracked hand.</param>
-        /// <param name="grab">The beam owner used in gameplay.</param>
-        /// <param name="pointer">The same hand's active book target.</param>
-        private static void PreviewBookRay(
-            IGameHand hand,
-            HandItemController grab,
-            GrimoirePointerController pointer
-        )
-        {
-            if (grab.Busy)
-            {
-                grab.Cancel();
-            }
-
-            Pose? aim = hand?.Tracked == true ? pointer.ActiveAim : null;
-            grab.ShowInterfaceBeam(aim, pointer.BeamPoint(aim));
-        }
-
         /// <summary>
         /// Capture the completed session before resetting its state.
         /// </summary>
@@ -600,8 +578,8 @@ namespace Project.Interface
         /// <summary>Release both grabs before moving any room object.</summary>
         private void RestoreRoomItems()
         {
-            this._menuGrab.Cancel();
-            this._hintGrab.Cancel();
+            this._hands.Cancel();
+            this._hiding?.Reset();
             if (this._alignment)
             {
                 RoomSessionReset.Restore(this._alignment.ContentTransform);
@@ -635,7 +613,6 @@ namespace Project.Interface
         /// </summary>
         private void Start()
         {
-            this.ReadPreferences();
             this._prop.Bind(this._alignment);
 #if UNITY_EDITOR
             this._desktop = DesktopRoomInput.TryStart(
@@ -644,7 +621,7 @@ namespace Project.Interface
             );
 #endif
             this.AttachHud();
-            QuestInteractionSource.DisableGameInteractions();
+            this._hands.Bind(this._mainLaser, this._secondaryLaser);
 
             this.PrepareAudio();
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
@@ -658,13 +635,16 @@ namespace Project.Interface
 #endif
             this.TryGetComponent(out this._roomSound);
             this.TryGetComponent(out this._ambience);
-            this._menuGrab.PairWith(this._hintGrab);
-            this._menuGrab.BindReach(this._mainLaser);
-            this._hintGrab.BindReach(this._secondaryLaser);
             this._lastLocalized = this.IsLocalized;
             this._lastConfigurationReady = ConfigurationReady;
             this._lastConfigurationFailed =
                 GameConfiguration.InitializationFailed;
+            if (this._menuPreview)
+            {
+                this._prop.gameObject.SetActive(false);
+                return;
+            }
+
             if (this._escape)
             {
                 // MRUK can keep the fixtures inactive until the room aligns.
@@ -707,7 +687,7 @@ namespace Project.Interface
         /// </summary>
         private void Update()
         {
-            if (!this._view)
+            if (!this.EnsureInterfaceReady())
             {
                 return;
             }
@@ -715,8 +695,7 @@ namespace Project.Interface
             if (this._page == GrimoirePage.Death)
             {
                 this.UpdateRoomFeedback(null, false);
-                this._menuGrab.Cancel();
-                this._hintGrab.Cancel();
+                this._hands.Cancel();
                 if (
                     !this._deathOverlay
                     || this._deathOverlay.Advance(Time.unscaledDeltaTime)
@@ -766,6 +745,12 @@ namespace Project.Interface
             }
 
             Transform head = this.Head();
+            if (this.State != GameState.Playing)
+            {
+                this._hiding?.ClearFeedback();
+            }
+
+            this.UpdateOpeningBook(head);
             this.UpdateRoomFeedback(head, this.State == GameState.Playing);
             if (this._playerShadow)
             {
@@ -836,6 +821,11 @@ namespace Project.Interface
         /// <returns>The resulting transform.</returns>
         private Transform Head()
         {
+            if (this._menuPreview)
+            {
+                return this._menuPreview.Eye;
+            }
+
             if (
                 Application.isEditor
                 && Camera.main
@@ -877,11 +867,7 @@ namespace Project.Interface
             this._hudView.transform.localRotation = Quaternion.identity;
             this._hudView.transform.localScale =
                 Vector3.one
-                * (
-                    GameConfiguration.Float(
-                        SettingId.Ui_HudPlacement_LocalScale
-                    ) * this._uiScale
-                );
+                * GameConfiguration.Float(SettingId.Ui_HudPlacement_LocalScale);
             if (head.TryGetComponent(out Camera camera))
             {
                 this._hudView.Canvas.worldCamera = camera;
@@ -969,7 +955,7 @@ namespace Project.Interface
                 if (this.PlacePauseBook(head))
                 {
                     this._view.gameObject.SetActive(true);
-                    this._prop.Show(true, true, true, this._reducedMotion);
+                    this._prop.Show(true, true, true, false);
                     changed = true;
                 }
             }
@@ -1023,6 +1009,7 @@ namespace Project.Interface
 
             this._objective = this._hint = string.Empty;
             this._elapsed = 0;
+            this._openingBookPending = destination == GrimoirePage.Home;
             this.Show(destination, destination == GrimoirePage.Home);
         }
 
@@ -1051,9 +1038,9 @@ namespace Project.Interface
                 this.WhenSessionStateChanged -= this.UpdateEscapeState;
             }
 
-            this._menuGrab.Cancel();
-            this._hintGrab.Cancel();
+            this._hands.Cancel();
             this._pauseZone.Dispose();
+            this._hiding?.Dispose();
             this.Unfreeze();
             if (this._click)
             {
@@ -1085,16 +1072,25 @@ namespace Project.Interface
                 && (this.State != GameState.Paused || this._pauseBookPlaced);
             if (bookVisible && this.State != GameState.Paused)
             {
-                this._prop.UseAuthoredAnchor();
+                this.AnchorOpeningPage();
+            }
+
+            if (!bookVisible || this.State != GameState.Ready)
+            {
+                this.StopOpeningCue();
             }
 
             this._view.gameObject.SetActive(bookVisible);
-            this._hudView.gameObject.SetActive(!this.IsLocalized);
+            if (this._hudView)
+            {
+                this._hudView.gameObject.SetActive(!this.IsLocalized);
+            }
+
             this._prop.Show(
                 bookVisible,
                 this.State == GameState.Ready || this.State == GameState.Paused,
                 true,
-                this._reducedMotion
+                false
             );
             if (
                 changed
@@ -1102,7 +1098,6 @@ namespace Project.Interface
                 && bookVisible
                 && this.IsLocalized
                 && Application.isPlaying
-                && !this._reducedMotion
             )
             {
                 RectTransform oldPage = this._view.RetainPage();
@@ -1141,26 +1136,6 @@ namespace Project.Interface
             );
         }
 
-        /// <summary>Opens settings.</summary>
-        /// <param name="origin">The origin.</param>
-        private void OpenSettings(GrimoirePage origin)
-        {
-            this._returnPage = origin;
-            this._audioSettings = true;
-            this.Show(GrimoirePage.Settings);
-        }
-
-        /// <summary>Opens the in-game settings from a book.</summary>
-        private void OpenRunSettings()
-        {
-            if (this.State == GameState.Playing)
-            {
-                this.Pause();
-            }
-
-            this.OpenSettings(GrimoirePage.Pause);
-        }
-
         /// <summary>Prompts before resetting the current run.</summary>
         private void ConfirmRestart()
         {
@@ -1169,16 +1144,13 @@ namespace Project.Interface
                 this.Pause();
             }
 
-            this.Confirm(
-                GameConfiguration.Text(TextId.Pause_RestartConfirm),
-                this.RestartRun
-            );
+            this.Confirm(GrimoirePage.ConfirmRestart, this.RestartRun);
         }
 
         /// <summary>Confirms exiting the application.</summary>
         private void ConfirmQuit() =>
             this.Confirm(
-                GameConfiguration.Text(TextId.Menu_QuitConfirm),
+                GrimoirePage.ConfirmQuitGame,
                 () =>
                 {
                     this.Unfreeze();
@@ -1202,14 +1174,13 @@ namespace Project.Interface
         }
 
         /// <summary>Computes confirm.</summary>
-        /// <param name="message">The message.</param>
-        /// <param name="action">The action.</param>
-        private void Confirm(string message, Action action)
+        /// <param name="page">The confirmation for the selected action.</param>
+        /// <param name="action">The original game action.</param>
+        private void Confirm(GrimoirePage page, Action action)
         {
             this._returnPage = this._page;
-            this._confirmMessage = message;
             this._confirmAction = action;
-            this.Show(GrimoirePage.Confirm);
+            this.Show(page);
         }
 
         /// <summary>Renders.</summary>
@@ -1225,10 +1196,14 @@ namespace Project.Interface
             bool pauseStatus =
                 this.State == GameState.Paused
                 && (!this._pauseBookPlaced || !this._pauseInside);
-            if ((!this.IsLocalized || pauseStatus) && !this.IsHudPage)
+            if (
+                this._hudView
+                && (!this.IsLocalized || pauseStatus)
+                && !this.IsHudPage
+            )
             {
                 this._hudView.gameObject.SetActive(true);
-                this._hudView.Begin(this._highContrast, false, true);
+                this._hudView.Begin(false, false, true);
                 this._hudView.HudPanelAt(
                     0,
                     0,
@@ -1289,16 +1264,12 @@ namespace Project.Interface
                 );
                 this.MarkHudDirty();
             }
-            else if (!this.IsHudPage)
+            else if (this._hudView && !this.IsHudPage)
             {
                 this._hudView.gameObject.SetActive(false);
             }
 
-            this.Display.Begin(
-                this._highContrast,
-                !this._reducedMotion,
-                this.IsHudPage
-            );
+            this.Display.Begin(false, true, this.IsHudPage);
             this._clockLabel = this._objectiveLabel = null;
             this._clockSecond = -1;
             switch (this._page)
@@ -1309,23 +1280,23 @@ namespace Project.Interface
                 case GrimoirePage.Preparation:
                     this.Preparation();
                     break;
-                case GrimoirePage.Launch:
-                    this.Launch();
-                    break;
                 case GrimoirePage.Hint:
                     this.RenderSingleHint();
                     break;
                 case GrimoirePage.Pause:
                     this.PausePage();
                     break;
-                case GrimoirePage.Settings:
-                    this.SettingsPage();
-                    break;
                 case GrimoirePage.Help:
                     this.HelpPage();
                     break;
-                case GrimoirePage.Confirm:
-                    this.ConfirmPage();
+                case GrimoirePage.ConfirmQuitGame:
+                    this.ConfirmPage(TextId.Menu_QuitConfirm);
+                    break;
+                case GrimoirePage.ConfirmRestart:
+                    this.ConfirmPage(TextId.Pause_RestartConfirm);
+                    break;
+                case GrimoirePage.ConfirmReturnToMenu:
+                    this.ConfirmPage(TextId.Pause_LeaveConfirm);
                     break;
                 case GrimoirePage.Result:
                     this.ResultPage();
@@ -1338,7 +1309,7 @@ namespace Project.Interface
         /// <summary>Renders both leaves of the existing bound book.</summary>
         private void RenderJournal()
         {
-            this._view.Begin(this._highContrast, !this._reducedMotion);
+            this._view.Begin(false, true);
             Vector2 page = this._view.PageSize;
             EscapeMechanism station = this._escape.JournalEntry(
                 this._journalPage
@@ -1373,6 +1344,10 @@ namespace Project.Interface
             if (station is AlchemyLab lab)
             {
                 this._view.DrawRecipe(lab.Recipe);
+            }
+            else if (station is BookCabinet cabinet)
+            {
+                this._view.DrawBookClues(cabinet.Clues, cabinet.Pigments);
             }
             else
             {
@@ -1434,11 +1409,6 @@ namespace Project.Interface
         private void DrawRunActions()
         {
             this.LeafButton(
-                TextId.Menu_Settings,
-                JournalSettings,
-                this.OpenRunSettings
-            );
-            this.LeafButton(
                 TextId.Pause_Restart,
                 JournalRestart,
                 this.ConfirmRestart
@@ -1453,143 +1423,6 @@ namespace Project.Interface
             this.Show(GrimoirePage.Journal, direction < 0, true);
         }
 
-        /// <summary>Shows the entry action and a few gameplay tips.</summary>
-        private void Home()
-        {
-            this.OpeningSpread(TextId.Menu_Title);
-            this.LeafButton(
-                TextId.Menu_Play,
-                MenuAction,
-                () => this.Show(GrimoirePage.Preparation),
-                primary: true
-            );
-            this.LeafButton(
-                TextId.Menu_Settings,
-                MenuOptions,
-                () => this.OpenSettings(GrimoirePage.Home)
-            );
-            this.LeafButton(TextId.Menu_Quit, MenuFooter, this.ConfirmQuit);
-        }
-
-        /// <summary>Lets a difficulty choice turn the physical page.</summary>
-        private void Preparation()
-        {
-            this.OpeningSpread(TextId.Prepare_Title);
-            int i = 0;
-            foreach (Difficulty choice in Enum.GetValues(typeof(Difficulty)))
-            {
-                (float x, float y, float width, float height) = MenuDifficulty;
-                Rect line = ScaleJournalRect(
-                    this._view.PageSize,
-                    (x, y - (DifficultySpacing * i++), width, height)
-                );
-                this.B(
-                    DifficultyName(choice),
-                    line.position,
-                    () =>
-                    {
-                        this._difficulty = choice;
-                        this.Show(GrimoirePage.Launch);
-                    },
-                    height: line.height,
-                    width: line.width
-                );
-            }
-
-            this.LeafButton(
-                TextId.Menu_Back,
-                MenuFooter,
-                () => this.Show(GrimoirePage.Home, true)
-            );
-        }
-
-        /// <summary>
-        /// Shows the selected mode and the explicit start action.
-        /// </summary>
-        private void Launch()
-        {
-            this.OpeningSpread(TextId.Menu_Play);
-            Vector2 page = this._view.PageSize;
-            this._view.TextAt(
-                DifficultyName(this._difficulty),
-                ScaleJournalRect(page, MenuSelection),
-                MenuBodyFont,
-                true
-            );
-            this.LeafButton(
-                TextId.Menu_Start,
-                MenuAction,
-                this.StartGame,
-                primary: true,
-                enabled: this.IsLocalized && ConfigurationReady
-            );
-            this._view.TextAt(
-                this.PreparationStatus(),
-                ScaleJournalRect(page, MenuStatus),
-                MenuBodyFont
-            );
-            this.LeafButton(
-                TextId.Menu_Back,
-                MenuFooter,
-                () => this.Show(GrimoirePage.Preparation, true)
-            );
-        }
-
-        /// <summary>
-        /// Typesets the shared left leaf and the current heading.
-        /// </summary>
-        /// <param name="heading">Localized heading of the right leaf.</param>
-        private void OpeningSpread(TextId heading)
-        {
-            Vector2 page = this._view.PageSize;
-            this._view.TextAt(
-                GameConfiguration.Text(TextId.Menu_TipsTitle),
-                ScaleJournalRect(page, MenuTipsTitle),
-                MenuTitleFont,
-                true
-            );
-            this._view.TextAt(
-                GameConfiguration.Text(TextId.Menu_Tips),
-                ScaleJournalRect(page, MenuTips),
-                MenuBodyFont,
-                alignment: TextAnchor.MiddleLeft
-            );
-            this._view.TextAt(
-                GameConfiguration.Text(heading),
-                ScaleJournalRect(page, MenuRightTitle),
-                MenuTitleFont,
-                true
-            );
-        }
-
-        /// <summary>Fits an opening-menu action to the right leaf.</summary>
-        /// <param name="label">The localized button caption.</param>
-        /// <param name="layout">
-        /// Position and size relative to the spread.
-        /// </param>
-        /// <param name="click">The action selected by the hand.</param>
-        /// <param name="primary">Whether to emphasize this action.</param>
-        /// <param name="enabled">Whether the action is available.</param>
-        private void LeafButton(
-            TextId label,
-            (float X, float Y, float W, float H) layout,
-            Action click,
-            bool primary = false,
-            bool enabled = true
-        )
-        {
-            Rect rect = ScaleJournalRect(this._view.PageSize, layout);
-            this.B(
-                GameConfiguration.Text(label),
-                rect.position,
-                click,
-                primary,
-                enabled,
-                rect.height,
-                rect.width
-            );
-        }
-
         /// <summary>Computes preparation status.</summary>
         /// <returns>The resulting string.</returns>
         private string PreparationStatus()
@@ -1601,6 +1434,11 @@ namespace Project.Interface
                         ? TextId.Configuration_Failed
                         : TextId.Configuration_Loading
                 );
+            }
+
+            if (this._menuPreview)
+            {
+                return GameConfiguration.Text(TextId.Workspace_MenusStart);
             }
 
             return GameConfiguration.Text(
@@ -1630,366 +1468,6 @@ namespace Project.Interface
                 width: close.width
             );
             this.DrawRunActions();
-        }
-
-        /// <summary>Pauses page.</summary>
-        private void PausePage()
-        {
-            this._view.Heading(GameConfiguration.Text(TextId.Pause_Title));
-            this._view.TextAt(
-                this._localizationPause switch
-                {
-                    true => this.IsLocalized switch
-                    {
-                        true => GameConfiguration.Text(
-                            TextId.Pause_Relocalized
-                        ),
-                        false => GameConfiguration.Text(
-                            TextId.Pause_CalibrationLost
-                        ),
-                    },
-                    false => GameConfiguration.Text(TextId.Pause_StayInside),
-                },
-                new Rect(
-                    GameConfiguration.Integer(SettingId.Ui_Pause_Relocalized_X),
-                    GameConfiguration.Integer(SettingId.Ui_Pause_Relocalized_Y),
-                    GameConfiguration.Integer(
-                        SettingId.Ui_Pause_Relocalized_Width
-                    ),
-                    GameConfiguration.Integer(
-                        SettingId.Ui_Pause_Relocalized_Height
-                    )
-                ),
-                GameConfiguration.Integer(
-                    SettingId.Ui_Pause_Relocalized_FontSize
-                )
-            );
-            this._view.TextAt(
-                GameConfiguration.Text(TextId.Pause_Elapsed),
-                new Rect(
-                    GameConfiguration.Integer(SettingId.Ui_Pause_Elapsed_X),
-                    GameConfiguration.Integer(SettingId.Ui_Pause_Elapsed_Y),
-                    GameConfiguration.Integer(SettingId.Ui_Pause_Elapsed_Width),
-                    GameConfiguration.Integer(SettingId.Ui_Pause_Elapsed_Height)
-                ),
-                GameConfiguration.Integer(SettingId.Ui_Pause_Elapsed_FontSize)
-            );
-            this._clockLabel = this._view.TextAt(
-                this.FormatTime(),
-                new Rect(
-                    GameConfiguration.Integer(SettingId.Ui_Pause_Clock_X),
-                    GameConfiguration.Integer(SettingId.Ui_Pause_Clock_Y),
-                    GameConfiguration.Integer(SettingId.Ui_Pause_Clock_Width),
-                    GameConfiguration.Integer(SettingId.Ui_Pause_Clock_Height)
-                ),
-                GameConfiguration.Integer(SettingId.Ui_Pause_Clock_FontSize),
-                true
-            );
-            this.B(
-                GameConfiguration.Text(TextId.Menu_Resume),
-                new Vector2(
-                    GameConfiguration.Integer(SettingId.Ui_Pause_Resume_X),
-                    GameConfiguration.Integer(SettingId.Ui_Pause_Resume_Y)
-                ),
-                this.Resume,
-                true,
-                this.CanResume
-            );
-            this.B(
-                GameConfiguration.Text(TextId.Menu_Settings),
-                new Vector2(
-                    GameConfiguration.Integer(SettingId.Ui_Pause_Settings_X),
-                    GameConfiguration.Integer(SettingId.Ui_Pause_Settings_Y)
-                ),
-                this.OpenRunSettings
-            );
-            this.B(
-                GameConfiguration.Text(TextId.Menu_Quit),
-                new Vector2(
-                    GameConfiguration.Integer(SettingId.Ui_Pause_Quit_X),
-                    GameConfiguration.Integer(SettingId.Ui_Pause_Quit_Y)
-                ),
-                this.ConfirmQuit
-            );
-            this.B(
-                GameConfiguration.Text(TextId.Pause_Restart),
-                new Vector2(
-                    GameConfiguration.Integer(SettingId.Ui_Pause_Restart_X),
-                    GameConfiguration.Integer(SettingId.Ui_Pause_Restart_Y)
-                ),
-                this.ConfirmRestart
-            );
-            this.B(
-                GameConfiguration.Text(TextId.Pause_MainMenu),
-                new Vector2(
-                    GameConfiguration.Integer(SettingId.Ui_Pause_MainMenu_X),
-                    GameConfiguration.Integer(SettingId.Ui_Pause_MainMenu_Y)
-                ),
-                () =>
-                    this.Confirm(
-                        GameConfiguration.Text(TextId.Pause_LeaveConfirm),
-                        () => this.Abandon(GrimoirePage.Home)
-                    )
-            );
-        }
-
-        /// <summary>Computes settings page.</summary>
-        private void SettingsPage()
-        {
-            this._view.Heading(GameConfiguration.Text(TextId.Menu_Settings));
-            this.B(
-                GameConfiguration.Text(TextId.Options_Audio),
-                new Vector2(
-                    GameConfiguration.Integer(SettingId.Ui_Options_Audio_X),
-                    GameConfiguration.Integer(SettingId.Ui_Options_Audio_Y)
-                ),
-                () =>
-                {
-                    this._audioSettings = true;
-                    this.Render();
-                },
-                this._audioSettings
-            );
-            this.B(
-                GameConfiguration.Text(TextId.Options_Interface),
-                new Vector2(
-                    GameConfiguration.Integer(SettingId.Ui_Options_Interface_X),
-                    GameConfiguration.Integer(SettingId.Ui_Options_Interface_Y)
-                ),
-                () =>
-                {
-                    this._audioSettings = false;
-                    this.Render();
-                },
-                !this._audioSettings
-            );
-            this.B(
-                GameConfiguration.Text(TextId.Menu_Back),
-                new Vector2(
-                    GameConfiguration.Integer(SettingId.Ui_Options_Back_X),
-                    GameConfiguration.Integer(SettingId.Ui_Options_Back_Y)
-                ),
-                () => this.Show(this._returnPage, true)
-            );
-            if (this._audioSettings)
-            {
-                this._view.TextAt(
-                    GameConfiguration.Text(TextId.Options_Volume),
-                    new Rect(
-                        GameConfiguration.Integer(
-                            SettingId.Ui_Options_Volume_X
-                        ),
-                        GameConfiguration.Integer(
-                            SettingId.Ui_Options_Volume_Y
-                        ),
-                        GameConfiguration.Integer(
-                            SettingId.Ui_Options_Volume_Width
-                        ),
-                        GameConfiguration.Integer(
-                            SettingId.Ui_Options_Volume_Height
-                        )
-                    ),
-                    GameConfiguration.Integer(
-                        SettingId.Ui_Options_Volume_FontSize
-                    ),
-                    true
-                );
-                this._view.TextAt(
-                    GameConfiguration.Format(
-                        TextId.Options_Percent,
-                        Mathf.RoundToInt(this._volume * UnitConstants.Percent)
-                    ),
-                    new Rect(
-                        GameConfiguration.Integer(
-                            SettingId.Ui_Options_Percent_X
-                        ),
-                        GameConfiguration.Integer(
-                            SettingId.Ui_Options_Percent_Y
-                        ),
-                        GameConfiguration.Integer(
-                            SettingId.Ui_Options_Percent_Width
-                        ),
-                        GameConfiguration.Integer(
-                            SettingId.Ui_Options_Percent_Height
-                        )
-                    ),
-                    GameConfiguration.Integer(
-                        SettingId.Ui_Options_Percent_FontSize
-                    ),
-                    true
-                );
-                this.B(
-                    GameConfiguration.Text(TextId.Options_Decrease),
-                    new Vector2(
-                        GameConfiguration.Integer(
-                            SettingId.Ui_Options_Decrease_X
-                        ),
-                        GameConfiguration.Integer(
-                            SettingId.Ui_Options_Decrease_Y
-                        )
-                    ),
-                    () =>
-                        this.SetVolume(
-                            this._volume
-                                - GameConfiguration.Float(
-                                    SettingId.Ui_Options_SetVolumeArg1
-                                )
-                        ),
-                    false,
-                    this._volume > 0f,
-                    GameConfiguration.Integer(
-                        SettingId.Ui_Options_Decrease_Height
-                    ),
-                    GameConfiguration.Integer(
-                        SettingId.Ui_Options_Decrease_Width
-                    )
-                );
-                this.B(
-                    GameConfiguration.Text(TextId.Options_Increase),
-                    new Vector2(
-                        GameConfiguration.Integer(
-                            SettingId.Ui_Options_Increase_X
-                        ),
-                        GameConfiguration.Integer(
-                            SettingId.Ui_Options_Increase_Y
-                        )
-                    ),
-                    () =>
-                        this.SetVolume(
-                            this._volume
-                                + GameConfiguration.Float(
-                                    SettingId.Ui_Options_SetVolumeArg12
-                                )
-                        ),
-                    false,
-                    this._volume < 1f,
-                    GameConfiguration.Integer(
-                        SettingId.Ui_Options_Increase_Height
-                    ),
-                    GameConfiguration.Integer(
-                        SettingId.Ui_Options_Increase_Width
-                    )
-                );
-            }
-            else
-            {
-                this.B(
-                    GameConfiguration.Format(
-                        TextId.Options_HudSize,
-                        this._uiScale
-                    ),
-                    new Vector2(
-                        GameConfiguration.Integer(
-                            SettingId.Ui_Options_HudSize_X
-                        ),
-                        GameConfiguration.Integer(
-                            SettingId.Ui_Options_HudSize_Y
-                        )
-                    ),
-                    () =>
-                    {
-                        this._uiScale = (
-                            this._uiScale
-                            >= GameConfiguration.Float(
-                                SettingId.Ui_Options_UiScale
-                            )
-                        ) switch
-                        {
-                            true => GameConfiguration.Float(
-                                SettingId.Ui_Options_UiScale2
-                            ),
-                            false
-                                when this._uiScale
-                                    < GameConfiguration.Float(
-                                        SettingId.Ui_Options_UiScale3
-                                    ) => 1f,
-                            false => GameConfiguration.Float(
-                                SettingId.Ui_Options_UiScale4
-                            ),
-                        };
-                        this.SavePreferences();
-                        this.AttachHud();
-                        this.Render();
-                    },
-                    false,
-                    true,
-                    GameConfiguration.Integer(
-                        SettingId.Ui_Options_HudSize_Height
-                    )
-                );
-                this.B(
-                    this._leftMenuHand
-                        ? GameConfiguration.Text(TextId.Options_LeftHand)
-                        : GameConfiguration.Text(TextId.Options_RightHand),
-                    new Vector2(
-                        GameConfiguration.Integer(
-                            SettingId.Ui_Options_LeftHand_X
-                        ),
-                        GameConfiguration.Integer(
-                            SettingId.Ui_Options_LeftHand_Y
-                        )
-                    ),
-                    () =>
-                    {
-                        this._leftMenuHand = !this._leftMenuHand;
-                        this.SavePreferences();
-                        this.Render();
-                    },
-                    false,
-                    true,
-                    GameConfiguration.Integer(
-                        SettingId.Ui_Options_LeftHand_Height
-                    )
-                );
-                this.B(
-                    this._highContrast
-                        ? GameConfiguration.Text(TextId.Options_HighContrast)
-                        : GameConfiguration.Text(TextId.Options_NormalContrast),
-                    new Vector2(
-                        GameConfiguration.Integer(
-                            SettingId.Ui_Options_HighContrast_X
-                        ),
-                        GameConfiguration.Integer(
-                            SettingId.Ui_Options_HighContrast_Y
-                        )
-                    ),
-                    () =>
-                    {
-                        this._highContrast = !this._highContrast;
-                        this.SavePreferences();
-                        this.Render();
-                    },
-                    false,
-                    true,
-                    GameConfiguration.Integer(
-                        SettingId.Ui_Options_HighContrast_Height
-                    )
-                );
-                this.B(
-                    this._reducedMotion
-                        ? GameConfiguration.Text(TextId.Options_ReducedMotion)
-                        : GameConfiguration.Text(TextId.Options_FullMotion),
-                    new Vector2(
-                        GameConfiguration.Integer(
-                            SettingId.Ui_Options_ReducedMotion_X
-                        ),
-                        GameConfiguration.Integer(
-                            SettingId.Ui_Options_ReducedMotion_Y
-                        )
-                    ),
-                    () =>
-                    {
-                        this._reducedMotion = !this._reducedMotion;
-                        this.SavePreferences();
-                        this.Render();
-                    },
-                    false,
-                    true,
-                    GameConfiguration.Integer(
-                        SettingId.Ui_Options_ReducedMotion_Height
-                    )
-                );
-            }
         }
 
         /// <summary>Computes help page.</summary>
@@ -2044,171 +1522,6 @@ namespace Project.Interface
             );
         }
 
-        /// <summary>Computes confirm page.</summary>
-        private void ConfirmPage()
-        {
-            this._view.Heading(GameConfiguration.Text(TextId.Confirm_Accept));
-            this._view.TextAt(
-                this._confirmMessage,
-                new Rect(
-                    GameConfiguration.Integer(
-                        SettingId.Ui_Confirm_ConfirmMessage_X
-                    ),
-                    0,
-                    GameConfiguration.Integer(
-                        SettingId.Ui_Confirm_ConfirmMessage_Width
-                    ),
-                    GameConfiguration.Integer(
-                        SettingId.Ui_Confirm_ConfirmMessage_Height
-                    )
-                ),
-                GameConfiguration.Integer(
-                    SettingId.Ui_Confirm_ConfirmMessage_FontSize
-                )
-            );
-            this.B(
-                GameConfiguration.Text(TextId.Confirm_Accept),
-                new Vector2(
-                    GameConfiguration.Integer(SettingId.Ui_Confirm_Accept_X),
-                    GameConfiguration.Integer(SettingId.Ui_Confirm_Accept_Y)
-                ),
-                () =>
-                {
-                    Action action = this._confirmAction;
-                    this._confirmAction = null;
-                    action?.Invoke();
-                },
-                true
-            );
-            this.B(
-                GameConfiguration.Text(TextId.Confirm_Cancel),
-                new Vector2(
-                    GameConfiguration.Integer(SettingId.Ui_Confirm_Cancel_X),
-                    GameConfiguration.Integer(SettingId.Ui_Confirm_Cancel_Y)
-                ),
-                () =>
-                {
-                    this._confirmAction = null;
-                    this.Show(this._returnPage, true);
-                }
-            );
-        }
-
-        /// <summary>Computes result page.</summary>
-        private void ResultPage()
-        {
-            this._view.Heading(
-                this.State == GameState.Won
-                    ? GameConfiguration.Text(TextId.Result_Win)
-                    : GameConfiguration.Text(TextId.Result_Lose)
-            );
-            this._view.TextAt(
-                this._resultReason,
-                new Rect(
-                    GameConfiguration.Integer(
-                        SettingId.Ui_Result_ResultReason_X
-                    ),
-                    GameConfiguration.Integer(
-                        SettingId.Ui_Result_ResultReason_Y
-                    ),
-                    GameConfiguration.Integer(
-                        SettingId.Ui_Result_ResultReason_Width
-                    ),
-                    GameConfiguration.Integer(
-                        SettingId.Ui_Result_ResultReason_Height
-                    )
-                ),
-                GameConfiguration.Integer(
-                    SettingId.Ui_Result_ResultReason_FontSize
-                )
-            );
-            this._view.TextAt(
-                GameConfiguration.Text(TextId.Pause_Elapsed),
-                new Rect(
-                    GameConfiguration.Integer(SettingId.Ui_Result_Elapsed_X),
-                    GameConfiguration.Integer(SettingId.Ui_Result_Elapsed_Y),
-                    GameConfiguration.Integer(
-                        SettingId.Ui_Result_Elapsed_Width
-                    ),
-                    GameConfiguration.Integer(
-                        SettingId.Ui_Result_Elapsed_Height
-                    )
-                ),
-                GameConfiguration.Integer(SettingId.Ui_Result_Elapsed_FontSize)
-            );
-            this._view.TextAt(
-                this.FormatTime(),
-                new Rect(
-                    GameConfiguration.Integer(SettingId.Ui_Result_Clock_X),
-                    GameConfiguration.Integer(SettingId.Ui_Result_Clock_Y),
-                    GameConfiguration.Integer(SettingId.Ui_Result_Clock_Width),
-                    GameConfiguration.Integer(SettingId.Ui_Result_Clock_Height)
-                ),
-                GameConfiguration.Integer(SettingId.Ui_Result_Clock_FontSize),
-                true
-            );
-            this._view.TextAt(
-                DifficultyName(this._difficulty),
-                new Rect(
-                    GameConfiguration.Integer(
-                        SettingId.Ui_Result_DifficultyName_X
-                    ),
-                    GameConfiguration.Integer(
-                        SettingId.Ui_Result_DifficultyName_Y
-                    ),
-                    GameConfiguration.Integer(
-                        SettingId.Ui_Result_DifficultyName_Width
-                    ),
-                    GameConfiguration.Integer(
-                        SettingId.Ui_Result_DifficultyName_Height
-                    )
-                ),
-                GameConfiguration.Integer(
-                    SettingId.Ui_Result_DifficultyName_FontSize
-                ),
-                true
-            );
-            this._view.TextAt(
-                GameConfiguration.Format(
-                    TextId.Result_Hints,
-                    this._revealedHints
-                )
-                    + (this._total >= 0) switch
-                    {
-                        true => GameConfiguration.Format(
-                            TextId.Result_Puzzles,
-                            this._solved,
-                            this._total
-                        ),
-                        false => string.Empty,
-                    },
-                new Rect(
-                    GameConfiguration.Integer(SettingId.Ui_Result_Hints_X),
-                    GameConfiguration.Integer(SettingId.Ui_Result_Hints_Y),
-                    GameConfiguration.Integer(SettingId.Ui_Result_Hints_Width),
-                    GameConfiguration.Integer(SettingId.Ui_Result_Hints_Height)
-                ),
-                GameConfiguration.Integer(SettingId.Ui_Result_Hints_FontSize)
-            );
-            this.B(
-                GameConfiguration.Text(TextId.Menu_Replay),
-                new Vector2(
-                    GameConfiguration.Integer(SettingId.Ui_Result_Replay_X),
-                    GameConfiguration.Integer(SettingId.Ui_Result_Replay_Y)
-                ),
-                () => this.Abandon(GrimoirePage.Preparation),
-                true
-            );
-            this.B(
-                GameConfiguration.Text(TextId.Pause_MainMenu),
-                new Vector2(
-                    GameConfiguration.Integer(SettingId.Ui_Result_MainMenu_X),
-                    GameConfiguration.Integer(SettingId.Ui_Result_MainMenu_Y)
-                ),
-                () => this.Abandon(GrimoirePage.Home)
-            );
-        }
-
         /// <summary>
         /// Adds a grimoire button with its click sound and callback.
         /// </summary>
@@ -2231,7 +1544,11 @@ namespace Project.Interface
         {
             void Click()
             {
-                if (this._uiAudio && this._click)
+                if (
+                    this._uiAudio
+                    && this._click
+                    && (!this._view.Theme || !this._view.Theme.ClickSound)
+                )
                 {
                     this._uiAudio.PlayOneShot(
                         this._click,
@@ -2277,38 +1594,6 @@ namespace Project.Interface
                 seconds / UnitConstants.SecondsPerMinute,
                 seconds % UnitConstants.SecondsPerMinute
             );
-        }
-
-        /// <summary>Applies the saved preferences to this session.</summary>
-        private void ReadPreferences()
-        {
-            GrimoirePreferences preferences = GrimoirePreferences.Read();
-            this._volume = preferences.Volume;
-            this._uiScale = preferences.Scale;
-            this._leftMenuHand = preferences.LeftHand;
-            this._highContrast = preferences.HighContrast;
-            this._reducedMotion = preferences.ReducedMotion;
-            AudioListener.volume = preferences.Volume;
-        }
-
-        /// <summary>Persists the currently visible menu choices.</summary>
-        private void SavePreferences() =>
-            new GrimoirePreferences(
-                this._volume,
-                this._uiScale,
-                this._leftMenuHand,
-                this._highContrast,
-                this._reducedMotion
-            ).Save();
-
-        /// <summary>Sets volume.</summary>
-        /// <param name="value">The value.</param>
-        private void SetVolume(float value)
-        {
-            this._volume = Mathf.Clamp01(value);
-            AudioListener.volume = this._volume;
-            this.SavePreferences();
-            this.Render();
         }
 
         /// <summary>Prepares audio.</summary>
@@ -2359,7 +1644,11 @@ namespace Project.Interface
             {
                 this._desktop.Poll(
                     this.InteractablePage()
-                        ?? this.FolioPage(this._desktop.Primary, head),
+                        ?? HandInteractionSession.FolioPage(
+                            this._desktop.Primary,
+                            head,
+                            this.PlayableFolios
+                        ),
                     this.State == GameState.Playing
                 );
                 this.HandleHands(
@@ -2373,23 +1662,11 @@ namespace Project.Interface
 #endif
             if (this._handInput && head)
             {
-                this._handInput.Poll(
-                    this._leftMenuHand,
+                this._hands.SampleTrackedHands(
                     head,
-                    HandFinger.Middle,
-                    GameConfiguration.Float(SettingId.Ui_Update_PollArg4),
-                    this._menuGrab.Busy
+                    this._handInput,
+                    this._hintHandInput
                 );
-                if (this._hintHandInput)
-                {
-                    this._hintHandInput.Poll(
-                        !this._leftMenuHand,
-                        head,
-                        HandFinger.Middle,
-                        GameConfiguration.Float(SettingId.Ui_Update_PollArg4),
-                        this._hintGrab.Busy
-                    );
-                }
 
                 this.HandleHands(
                     head,
@@ -2416,6 +1693,19 @@ namespace Project.Interface
             bool pauseShortcut
         )
         {
+            if (
+                this.State == GameState.Playing
+                && this._hiding?.Tick(head, primary, secondary, Time.deltaTime)
+                    == true
+            )
+            {
+                this.FinishGame(
+                    false,
+                    GameConfiguration.Text(TextId.Hiding_Expired)
+                );
+                return;
+            }
+
             this.PollInteractions(head, primary, secondary);
             this.HandleGameplayGestures(primary, secondary, pauseShortcut);
             if (this.State == GameState.Paused)
@@ -2434,57 +1724,19 @@ namespace Project.Interface
             IGameHand secondary
         )
         {
-            RectTransform page = this.InteractablePage();
-            bool playing = this.State == GameState.Playing;
-            RectTransform primaryPage = page;
-            RectTransform secondaryPage = page;
-            if (playing && !page)
-            {
-                primaryPage =
-                    this._menuPointer.PinnedPage
-                    ?? this.FolioPage(primary, head);
-                secondaryPage =
-                    this._hintPointer.PinnedPage
-                    ?? this.FolioPage(secondary, head);
-            }
-
-            this._menuPointer.Poll(
+            this._hands.PollPointers(
+                head,
                 primary,
-                this._menuGrab.Busy ? null : primaryPage,
-                head
-            );
-            this._hintPointer.Poll(
                 secondary,
-                this._hintGrab.Busy ? null : secondaryPage,
-                head
+                this.InteractablePage(),
+                this.PlayableFolios
             );
-            this._view.SetHandInteraction(
-                this._menuPointer.IsInteracting
-                    || this._hintPointer.IsInteracting
-            );
-            if (this.State != GameState.Playing)
-            {
-                PreviewBookRay(primary, this._menuGrab, this._menuPointer);
-                PreviewBookRay(secondary, this._hintGrab, this._hintPointer);
-                return;
-            }
-
-            HandGrabInput.Poll(
+            this._view.SetHandInteraction(this._hands.IsReading);
+            this._hands.PollItems(
                 primary,
-                this._menuGrab,
-                this._hintGrab.Held,
-                this._leftMenuHand,
-                this._menuPointer
-            );
-            HandGrabInput.Poll(
                 secondary,
-                this._hintGrab,
-                this._menuGrab.Held,
-                !this._leftMenuHand,
-                this._hintPointer
+                this.State == GameState.Playing
             );
-            this._menuGrab.UpdateSupport();
-            this._hintGrab.UpdateSupport();
         }
 
         /// <summary>Restores each stationary book for the next run.</summary>
@@ -2497,7 +1749,7 @@ namespace Project.Interface
 
             foreach (PuzzleFolio folio in this._folios)
             {
-                folio.ResetBook(this._highContrast, this._reducedMotion);
+                folio.ResetBook(false, false);
             }
         }
 
@@ -2515,37 +1767,6 @@ namespace Project.Interface
             }
         }
 
-        /// <summary>Finds the reachable station book for this hand.</summary>
-        /// <param name="hand">The hand currently reading the page.</param>
-        /// <param name="head">The first-person viewpoint.</param>
-        /// <returns>The best reachable page, if any.</returns>
-        private RectTransform FolioPage(IGameHand hand, Transform head)
-        {
-            if (
-                this.State != GameState.Playing
-                || this._folios == null
-                || hand == null
-                || !hand.Tracked
-            )
-            {
-                return null;
-            }
-
-            RectTransform page = null;
-            float best = float.PositiveInfinity;
-            foreach (PuzzleFolio folio in this._folios)
-            {
-                float distance = folio.Score(hand, head);
-                if (distance < best)
-                {
-                    best = distance;
-                    page = folio.Page;
-                }
-            }
-
-            return page;
-        }
-
         /// <summary>Returns the page when it accepts interaction.</summary>
         /// <returns>The interactive page or null.</returns>
         private RectTransform InteractablePage() =>
@@ -2554,11 +1775,7 @@ namespace Project.Interface
                 : null;
 
         /// <summary>Moves held items during the physics update.</summary>
-        private void FixedUpdate()
-        {
-            this._menuGrab.Move();
-            this._hintGrab.Move();
-        }
+        private void FixedUpdate() => this._hands.Move();
 
         /// <summary>
         /// Handles the pause gesture from either hand.

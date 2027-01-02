@@ -14,6 +14,9 @@ namespace Project.Interactions
         [SerializeField]
         private Rigidbody _vial;
 
+        [SerializeField]
+        private Transform _releaseFrame;
+
         private Transform _neck;
         private Bounds _shape;
         private Vector3 _rest;
@@ -46,6 +49,11 @@ namespace Project.Interactions
             this._cap = cap;
             this._vial = vial;
         }
+
+        /// <summary>Keeps loose caps with a movable fixture.</summary>
+        /// <param name="frame">The fixture's unscaled physics frame.</param>
+        public void BindReleaseFrame(Transform frame) =>
+            this._releaseFrame = frame;
 
         /// <inheritdoc/>
         public override bool Accepts(bool pinch) =>
@@ -392,6 +400,7 @@ namespace Project.Interactions
             if (!this._loose)
             {
                 GameObject proxy = new(this._cap.name);
+                proxy.transform.SetParent(this._releaseFrame, false);
                 proxy.transform.SetPositionAndRotation(position, rotation);
                 SphereCollider volume = proxy.AddComponent<SphereCollider>();
                 volume.radius = GameConfiguration.Float(

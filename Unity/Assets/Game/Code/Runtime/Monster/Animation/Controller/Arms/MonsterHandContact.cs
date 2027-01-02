@@ -66,6 +66,28 @@ namespace Project.Monster
             }
         }
 
+        /// <summary>Reports the tabletop the solved palm has reached.</summary>
+        /// <param name="point">The palm anchor in world space.</param>
+        /// <returns>Whether the palm is within contact range.</returns>
+        internal bool TryGetSupportPoint(out Vector3 point)
+        {
+            point = default;
+            if (
+                !this.Surface
+                || this._weight <= 0f
+                || this.Gap
+                    > GameConfiguration.Float(
+                        SettingId.Monster_Sound_TableContactDistance
+                    )
+            )
+            {
+                return false;
+            }
+
+            point = this._target.TransformPoint(this._localAnchor);
+            return true;
+        }
+
         /// <summary>Selects an actual surface for the current action.</summary>
         /// <param name="surface">The room collider supporting the hand.</param>
         internal void SetSurface(BoxCollider surface)

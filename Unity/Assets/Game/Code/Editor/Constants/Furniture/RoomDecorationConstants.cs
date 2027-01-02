@@ -264,6 +264,10 @@ namespace Project.Editor.Constants
             "Mechanisms/Compartment.ogg",
             "Mechanisms/Reject.ogg",
             "Footsteps/StoneStepAlternate.ogg",
+            "Library/BookLift.ogg",
+            "Library/BookSeat.ogg",
+            "Library/CabinetSolved.ogg",
+            "Library/CabinetMagic.ogg",
         };
 
         /// <summary>

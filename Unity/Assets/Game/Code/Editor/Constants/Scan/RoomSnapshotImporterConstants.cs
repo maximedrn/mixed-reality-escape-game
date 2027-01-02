@@ -3,9 +3,6 @@ namespace Project.Editor.Constants
     /// <summary>Technical literals owned by RoomSnapshotImporter.</summary>
     internal static class RoomSnapshotImporterConstants
     {
-        /// <summary>Value used by RoomSnapshotImporter.LocalRoot.</summary>
-        internal const string LocalRoot = "Assets/_LocalRoomPreview";
-
         /// <summary>Value used by RoomSnapshotImporter.RigPrefab.</summary>
         internal const string RigPrefab =
             "Packages/com.meta.xr.sdk.core/Prefabs/OVRCameraRig.prefab";
@@ -32,16 +29,6 @@ namespace Project.Editor.Constants
         internal const string Gz = "gz";
 
         /// <summary>
-        /// Value used by RoomSnapshotImporter.BuildLatestFixed.
-        /// </summary>
-        internal const string SalonFixe = "Salon_Fixe_*";
-
-        /// <summary>
-        /// Value used by RoomSnapshotImporter.BuildLatestFixed.
-        /// </summary>
-        internal const string SalonUnity = "Salon.unity";
-
-        /// <summary>
         /// Value used by RoomSnapshotImporter.BuildFixedScene.
         /// </summary>
         internal const string MenuItemTohannicRoomsBuildFixedQuestScene =
@@ -61,10 +48,6 @@ namespace Project.Editor.Constants
 
         /// <summary>Value used by RoomSnapshotImporter.Import.</summary>
         internal const int ImportValue = 3;
-
-        /// <summary>Value used by RoomSnapshotImporter.Import.</summary>
-        internal const string ImportFormat =
-            "{0}/Salon_Fixe_{1:yyyyMMdd_HHmmss}";
 
         /// <summary>Value used by RoomSnapshotImporter.Import.</summary>
         internal const string ImportFormat2 = "{0}/RoomMeshes.asset";

@@ -1,7 +1,9 @@
 namespace Project.Interface
 {
     using Oculus.Interaction.Input;
+    using Project.Core.Configuration;
     using UnityEngine;
+    using static Project.Interface.Constants.QuestWorkshopPlacementConstants;
 
     /// <summary>
     /// Exposes the workshop's calibrated floor and tracked hands.
@@ -20,6 +22,8 @@ namespace Project.Interface
         [SerializeField]
         private GrimoireHandInput _right;
 
+        private float? _lookAwaySince;
+
         /// <summary>Gets the single viewpoint active for this run.</summary>
         public Transform Eye =>
             this.Tracked ? this._rig.centerEyeAnchor : this._desktop.transform;
@@ -28,6 +32,14 @@ namespace Project.Interface
         /// Gets a value indicating whether immersive XR is in use.
         /// </summary>
         public bool Tracked { get; private set; }
+
+        /// <summary>
+        /// Gets a value indicating whether position tracking is available.
+        /// </summary>
+        internal bool HasPosition =>
+            this.Tracked
+            && OVRManager.isHmdPresent
+            && OVRManager.tracker.isPositionTracked;
 
         /// <summary>Gets the left tracked hand.</summary>
         internal GrimoireHandInput Left => this._left;
@@ -86,25 +98,72 @@ namespace Project.Interface
                 return true;
             }
 
+            if (!this.TryGetFloorPose(out Pose pose))
+            {
+                return false;
+            }
+
+            room.SetPositionAndRotation(pose.position, pose.rotation);
+            return true;
+        }
+
+        /// <summary>Samples the floor frame under the headset.</summary>
+        /// <param name="pose">The horizontal pose at floor level.</param>
+        /// <returns>Whether the horizontal pose is available.</returns>
+        internal bool TryGetFloorPose(out Pose pose)
+        {
+            pose = default;
+            if (!this.HasPosition)
+            {
+                return false;
+            }
+
             Transform eye = this.Eye;
             Vector3 position = eye.position;
             Vector3 forward = Vector3.ProjectOnPlane(eye.forward, Vector3.up);
             if (
-                !OVRManager.isHmdPresent
-                || !OVRManager.tracker.isPositionTracked
-                || position.y <= 0f
-                || forward.sqrMagnitude < Mathf.Epsilon
+                position.y <= 0f
+                || forward.sqrMagnitude < MinimumHorizontalGazeSquared
             )
             {
                 return false;
             }
 
-            room.SetPositionAndRotation(
+            pose = new Pose(
                 Vector3.ProjectOnPlane(position, Vector3.up),
                 Quaternion.LookRotation(forward)
             );
             return true;
         }
+
+        /// <summary>Ignores short turns and vertical head tilt.</summary>
+        /// <param name="eye">The current tracked viewpoint.</param>
+        /// <param name="focus">Position of the anchored fixture.</param>
+        /// <param name="now">The time independent of the pause state.</param>
+        /// <returns>Whether to move the fixture to the new heading.</returns>
+        internal bool HasLookedAway(Transform eye, Vector3 focus, float now)
+        {
+            Vector3 gaze = Vector3.ProjectOnPlane(eye.forward, Vector3.up);
+            Vector3 towardFixture = Vector3.ProjectOnPlane(
+                focus - eye.position,
+                Vector3.up
+            );
+            if (
+                gaze.sqrMagnitude < MinimumHorizontalGazeSquared
+                || towardFixture.sqrMagnitude < Mathf.Epsilon
+                || Vector3.Angle(gaze, towardFixture) < RecenterAngle
+            )
+            {
+                this.ResetLookAway();
+                return false;
+            }
+
+            this._lookAwaySince ??= now;
+            return now - this._lookAwaySince.Value >= RecenterDelay;
+        }
+
+        /// <summary>Forgets an interrupted turn.</summary>
+        internal void ResetLookAway() => this._lookAwaySince = null;
 
         /// <summary>Starts exactly one camera and its audio listener.</summary>
         private void Awake()
@@ -114,6 +173,19 @@ namespace Project.Interface
                 || UnityEngine.XR.XRSettings.isDeviceActive;
             this._desktop.gameObject.SetActive(!this.Tracked);
             this._rig.gameObject.SetActive(this.Tracked);
+        }
+
+        /// <summary>Confirms which standalone workshop has opened.</summary>
+        private void Start()
+        {
+            UnityEngine.SceneManagement.Scene scene = this.gameObject.scene;
+            Debug.Log(
+                GameConfiguration.Format(
+                    TextId.Workspace_WorkshopSceneLoaded,
+                    scene.name,
+                    scene.buildIndex
+                )
+            );
         }
     }
 }

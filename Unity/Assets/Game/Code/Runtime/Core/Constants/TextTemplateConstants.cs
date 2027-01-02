@@ -9,6 +9,9 @@ namespace Project.Core.Configuration
     {
         private static readonly Dictionary<TextId, int> _argumentCounts = new()
         {
+            { TextId.Hiding_LeaveBarrel, 1 },
+            { TextId.Hiding_ClimbOut, 1 },
+            { TextId.Hiding_ReturnZone, 1 },
             { TextId.Editor_RoomBudget_StreamingSummary, 2 },
             { TextId.Editor_RoomBudget_LodSummary, 5 },
             { TextId.Editor_RoomBudget_BoundsChanged, 1 },
@@ -42,13 +45,13 @@ namespace Project.Core.Configuration
             { TextId.Hud_Objective, 1 },
             { TextId.Hud_Gestures, 2 },
             { TextId.PauseZone_Placed, 2 },
+            { TextId.Workspace_WorkshopSceneLoaded, 2 },
+            { TextId.Workspace_PracticePlacementObserved, 3 },
             { TextId.Result_Puzzles, 2 },
             { TextId.Result_Hints, 1 },
             { TextId.Hud_Threat, 1 },
             { TextId.Hud_Health, 1 },
             { TextId.Hud_Lives, 1 },
-            { TextId.Options_HudSize, 1 },
-            { TextId.Options_Percent, 1 },
             { TextId.PauseZone_ReturnMessage, 2 },
             { TextId.Book_FacesCaptured, 1 },
             { TextId.Book_CaptureFailed, 1 },

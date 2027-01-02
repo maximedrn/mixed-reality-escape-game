@@ -15,6 +15,7 @@ namespace Project.Spatial.Infrastructure
     /// Applies the alchemy room's visual theme to the currently localized MRUK
     /// room.
     /// </summary>
+    [DefaultExecutionOrder(-1000)]
     public sealed class RoomAppearance : MonoBehaviour
     {
         private readonly List<Mesh> _ownedMeshes = new();
@@ -83,6 +84,7 @@ namespace Project.Spatial.Infrastructure
         private RoomPreviewLocomotion _locomotion;
         private OVRCameraRig _cameraRig;
         private MRUKRoom _exportedRoom;
+        private QuestRoomCapture _questCapture;
         private GameObject _decoration;
         private float _nextCheck;
         private bool _revealRoom;
@@ -455,7 +457,9 @@ namespace Project.Spatial.Infrastructure
             box.transform.localPosition = position;
             box.transform.localScale = size;
             box.GetComponent<MeshRenderer>().sharedMaterial = material;
-            Destroy(box.GetComponent<BoxCollider>());
+            BoxCollider collider = box.GetComponent<BoxCollider>();
+            collider.enabled = false;
+            Destroy(collider);
             return box.transform;
         }
 
@@ -483,6 +487,15 @@ namespace Project.Spatial.Infrastructure
                 {
                     occupied.Add(obstacle);
                 }
+            }
+        }
+
+        private void Awake()
+        {
+            // Read the scan request before MRUK starts loading an older room.
+            if (Application.identifier == QuestRoomCaptureProtocol.Package)
+            {
+                this._questCapture = new QuestRoomCapture(this._mruk);
             }
         }
 
@@ -577,29 +590,42 @@ namespace Project.Spatial.Infrastructure
                 this._decoration.SetActive(visible);
             }
 
+            bool exportPressed = OVRInput.GetDown(
+                OVRInput.Button.Two,
+                OVRInput.Controller.LTouch
+            );
             if (
                 visible
-                && (
-                    this._exportedRoom != this._currentRoom
-                    || OVRInput.GetDown(
-                        OVRInput.Button.Two,
-                        OVRInput.Controller.LTouch
-                    )
-                )
+                && !this._rebuild
+                && (this._questCapture?.CanCapture ?? true)
+                && (this._exportedRoom != this._currentRoom || exportPressed)
             )
             {
-                this.ExportCurrentRoom();
+                this._exportedRoom = this._currentRoom;
+                if (this._questCapture == null)
+                {
+                    this.ExportCurrentRoom(Application.persistentDataPath);
+                }
+                else
+                {
+                    this._questCapture.Archive(
+                        this._currentRoom,
+                        this.ExportCurrentRoom,
+                        exportPressed
+                    );
+                }
             }
+
+            this._questCapture?.Update(this._mruk, this._currentRoom);
         }
 
         /// <summary>Exports current room.</summary>
-        private void ExportCurrentRoom()
+        private bool ExportCurrentRoom(string folder)
         {
-            this._exportedRoom = this._currentRoom;
             try
             {
                 string path = Path.Combine(
-                    Application.persistentDataPath,
+                    folder,
                     RoomSnapshotFileConstants.ScanFileName
                 );
                 string json = this._mruk.SaveSceneToJsonString(
@@ -629,6 +655,7 @@ namespace Project.Spatial.Infrastructure
                         error.Message
                     )
                 );
+                return false;
             }
 
             try
@@ -657,15 +684,13 @@ namespace Project.Spatial.Infrastructure
                     this._decoration.GetComponentsInChildren<MeshRenderer>()
                 );
                 RoomSnapshotFile.Write(
-                    Path.Combine(
-                        Application.persistentDataPath,
-                        RoomSnapshotFileConstants.FileName
-                    ),
+                    Path.Combine(folder, RoomSnapshotFileConstants.FileName),
                     renderers,
                     this._decoration.GetComponentsInChildren<Light>(),
                     this._currentRoom.GetRoomBounds(),
                     this._cameraRig ? this._cameraRig.centerEyeAnchor : null
                 );
+                return true;
             }
             catch (System.Exception error)
                 when (error
@@ -682,6 +707,7 @@ namespace Project.Spatial.Infrastructure
                         error.Message
                     )
                 );
+                return false;
             }
         }
 
@@ -694,6 +720,11 @@ namespace Project.Spatial.Infrastructure
             if (room == this._currentRoom)
             {
                 this._rebuild = true;
+                if (this._questCapture != null)
+                {
+                    this._exportedRoom = null;
+                    this._questCapture.OnRoomUpdated();
+                }
             }
         }
 
@@ -819,11 +850,16 @@ namespace Project.Spatial.Infrastructure
 
             int sconces = this.AddSconces(room, walls, decoratedWalls);
             this.AddAmbientLight(room.GetRoomBounds().center);
-            this._decoration.AddComponent<RoomLightFog>().Configure();
-            if (this._mistMaterial && this._dustMaterial)
+            RoomAtmosphere atmosphere = RoomLightFog.Attach(
+                this._decoration.transform
+            );
+            if (atmosphere && this._mistMaterial && this._dustMaterial)
             {
-                this._decoration.AddComponent<RoomAtmosphere>()
-                    .Configure(room, this._mistMaterial, this._dustMaterial);
+                atmosphere.Configure(
+                    room,
+                    this._mistMaterial,
+                    this._dustMaterial
+                );
             }
 
             Debug.Log(
@@ -1329,12 +1365,36 @@ namespace Project.Spatial.Infrastructure
         /// <param name="center">The center.</param>
         /// <param name="inward">The inward.</param>
         /// <param name="index">The index.</param>
-        private void AddSconce(Vector3 center, Vector3 inward, int index)
+        private void AddSconce(Vector3 center, Vector3 inward, int index) =>
+            CreateSconce(
+                this._decoration.transform,
+                center,
+                inward,
+                index,
+                this._iron,
+                this._moulding,
+                this._flame,
+                this._dustMaterial,
+                this._ownedMeshes
+            );
+
+        internal static void CreateSconce(
+            Transform parent,
+            Vector3 center,
+            Vector3 inward,
+            int index,
+            Material iron,
+            Material wood,
+            Material flame,
+            bool embers,
+            List<Mesh> ownedMeshes,
+            Material torchHardware = null
+        )
         {
             GameObject sconce = new GameObject(
                 RoomAppearanceConstants.FlickeringIronWallTorch
             );
-            sconce.transform.SetParent(this._decoration.transform, false);
+            sconce.transform.SetParent(parent, false);
             sconce.transform.SetPositionAndRotation(
                 center
                     + (
@@ -1346,6 +1406,7 @@ namespace Project.Spatial.Infrastructure
                 Quaternion.LookRotation(inward, Vector3.up)
             );
             Transform root = sconce.transform;
+            Material hotIron = torchHardware ? torchHardware : iron;
             float pointY6 = -GameConfiguration.Float(
                 Room_Appearance_AddSconce_BoxArgument2_Y
             );
@@ -1370,7 +1431,7 @@ namespace Project.Spatial.Infrastructure
                         Room_Appearance_AddSconce_BoxArgument3_Z2
                     )
                 ),
-                this._iron
+                iron
             );
             float pointY7 = -GameConfiguration.Float(
                 Room_Appearance_AddSconce_BarArgument2_Y
@@ -1397,7 +1458,7 @@ namespace Project.Spatial.Infrastructure
                 ),
                 GameConfiguration.Float(Room_Appearance_AddSconce_BarArg5),
                 GameConfiguration.Float(Room_Appearance_AddSconce_BarArg6),
-                this._iron
+                iron
             );
             float pointY9 = -GameConfiguration.Float(
                 Room_Appearance_AddSconce_BarArgument2_Y3
@@ -1423,7 +1484,7 @@ namespace Project.Spatial.Infrastructure
                 ),
                 GameConfiguration.Float(Room_Appearance_AddSconce_BarArg52),
                 GameConfiguration.Float(Room_Appearance_AddSconce_BarArg62),
-                this._moulding
+                wood
             );
             Box(
                 root,
@@ -1448,7 +1509,7 @@ namespace Project.Spatial.Infrastructure
                         Room_Appearance_AddSconce_BoxArgument3_Z4
                     )
                 ),
-                this._iron
+                hotIron
             );
             foreach (float side in new[] { -1f, 1f })
             {
@@ -1481,7 +1542,7 @@ namespace Project.Spatial.Infrastructure
                     ),
                     GameConfiguration.Float(Room_Appearance_AddSconce_BarArg53),
                     GameConfiguration.Float(Room_Appearance_AddSconce_BarArg63),
-                    this._iron
+                    hotIron
                 );
             }
 
@@ -1508,13 +1569,13 @@ namespace Project.Spatial.Infrastructure
                         Room_Appearance_AddSconce_BoxArgument3_Z6
                     )
                 ),
-                this._iron
+                iron
             );
 
-            this.CreateTorchFlame(root);
-            if (this._dustMaterial)
+            CreateTorchFlame(root, flame, ownedMeshes);
+            if (embers)
             {
-                this.AddTorchEmbers(root);
+                AddTorchEmbers(root);
             }
 
             Light light = new GameObject(
@@ -1611,7 +1672,11 @@ namespace Project.Spatial.Infrastructure
 
         /// <summary>Creates torch flame.</summary>
         /// <param name="parent">The parent transform or container.</param>
-        private void CreateTorchFlame(Transform parent)
+        private static void CreateTorchFlame(
+            Transform parent,
+            Material material,
+            List<Mesh> ownedMeshes
+        )
         {
             Mesh mesh = new Mesh
             {
@@ -1719,7 +1784,7 @@ namespace Project.Spatial.Infrastructure
             mesh.SetTriangles(indices, 0);
             mesh.RecalculateNormals();
             mesh.RecalculateBounds();
-            this._ownedMeshes.Add(mesh);
+            ownedMeshes.Add(mesh);
 
             GameObject fire = new GameObject(
                 RoomAppearanceConstants.SmallFlickeringFlame
@@ -1747,7 +1812,7 @@ namespace Project.Spatial.Infrastructure
             );
             fire.AddComponent<MeshFilter>().sharedMesh = mesh;
             MeshRenderer outer = fire.AddComponent<MeshRenderer>();
-            outer.sharedMaterial = this._flame;
+            outer.sharedMaterial = material;
             outer.shadowCastingMode = ShadowCastingMode.Off;
 
             GameObject core = new GameObject(
@@ -1776,7 +1841,7 @@ namespace Project.Spatial.Infrastructure
             );
             core.AddComponent<MeshFilter>().sharedMesh = mesh;
             MeshRenderer inner = core.AddComponent<MeshRenderer>();
-            inner.sharedMaterial = this._flame;
+            inner.sharedMaterial = material;
             inner.shadowCastingMode = ShadowCastingMode.Off;
             MaterialPropertyBlock properties = new MaterialPropertyBlock();
             properties.SetColor(
@@ -1796,12 +1861,17 @@ namespace Project.Spatial.Infrastructure
 
         /// <summary>Adds torch embers.</summary>
         /// <param name="parent">The parent transform or container.</param>
-        private void AddTorchEmbers(Transform parent)
+        private static void AddTorchEmbers(Transform parent)
         {
-            GameObject sparks = new GameObject(
-                RoomAppearanceConstants.TinyDriftingTorchEmbers
+            ParticleSystem sparks = ParticleEffects.Create(
+                ParticleEffectKind.TorchEmbers,
+                parent
             );
-            sparks.transform.SetParent(parent, false);
+            if (!sparks)
+            {
+                return;
+            }
+
             sparks.transform.localPosition = new Vector3(
                 0f,
                 GameConfiguration.Float(
@@ -1811,122 +1881,6 @@ namespace Project.Spatial.Infrastructure
                     Room_Appearance_AddTorchEmbers_LocalPosition_Z
                 )
             );
-            ParticleSystem particles = sparks.AddComponent<ParticleSystem>();
-            particles.Stop(
-                true,
-                ParticleSystemStopBehavior.StopEmittingAndClear
-            );
-            ParticleSystem.MainModule main = particles.main;
-            main.loop = true;
-            main.maxParticles = GameConfiguration.Integer(
-                Room_Appearance_AddTorchEmbers_MaxParticles
-            );
-            main.startLifetime = new ParticleSystem.MinMaxCurve(
-                GameConfiguration.Float(
-                    Room_Appearance_AddTorchEmbers_StartLifetime
-                ),
-                GameConfiguration.Float(
-                    Room_Appearance_AddTorchEmbers_StartLifetime2
-                )
-            );
-            main.startSize = new ParticleSystem.MinMaxCurve(
-                GameConfiguration.Float(
-                    Room_Appearance_AddTorchEmbers_StartSize
-                ),
-                GameConfiguration.Float(
-                    Room_Appearance_AddTorchEmbers_StartSize2
-                )
-            );
-            main.startSpeed = new ParticleSystem.MinMaxCurve(
-                GameConfiguration.Float(
-                    Room_Appearance_AddTorchEmbers_StartSpeed
-                ),
-                GameConfiguration.Float(
-                    Room_Appearance_AddTorchEmbers_StartSpeed2
-                )
-            );
-            main.startColor = new ParticleSystem.MinMaxGradient(
-                new Color(
-                    1f,
-                    GameConfiguration.Float(
-                        Room_Appearance_AddTorchEmbers_StartColor_G
-                    ),
-                    GameConfiguration.Float(
-                        Room_Appearance_AddTorchEmbers_StartColor_B
-                    ),
-                    GameConfiguration.Float(
-                        Room_Appearance_AddTorchEmbers_StartColor_A
-                    )
-                ),
-                new Color(
-                    1f,
-                    GameConfiguration.Float(
-                        Room_Appearance_AddTorchEmbers_StartColor_G2
-                    ),
-                    GameConfiguration.Float(
-                        Room_Appearance_AddTorchEmbers_StartColor_B2
-                    ),
-                    GameConfiguration.Float(
-                        Room_Appearance_AddTorchEmbers_StartColor_A2
-                    )
-                )
-            );
-            ParticleSystem.EmissionModule emission = particles.emission;
-            emission.rateOverTime = GameConfiguration.Float(
-                Room_Appearance_AddTorchEmbers_RateOverTime
-            );
-            ParticleSystem.ShapeModule shape = particles.shape;
-            shape.enabled = true;
-            shape.shapeType = ParticleSystemShapeType.Sphere;
-            shape.radius = GameConfiguration.Float(
-                Room_Appearance_AddTorchEmbers_Radius
-            );
-            ParticleSystem.VelocityOverLifetimeModule velocity =
-                particles.velocityOverLifetime;
-            velocity.enabled = true;
-            velocity.x = new ParticleSystem.MinMaxCurve(
-                -GameConfiguration.Float(Room_Appearance_AddTorchEmbers_X),
-                GameConfiguration.Float(Room_Appearance_AddTorchEmbers_X2)
-            );
-            velocity.y = new ParticleSystem.MinMaxCurve(
-                GameConfiguration.Float(Room_Appearance_AddTorchEmbers_Y),
-                GameConfiguration.Float(Room_Appearance_AddTorchEmbers_Y2)
-            );
-            velocity.z = new ParticleSystem.MinMaxCurve(
-                -GameConfiguration.Float(Room_Appearance_AddTorchEmbers_Z),
-                GameConfiguration.Float(Room_Appearance_AddTorchEmbers_Z2)
-            );
-            ParticleSystem.ColorOverLifetimeModule color =
-                particles.colorOverLifetime;
-            color.enabled = true;
-            Gradient fade = new Gradient();
-            fade.SetKeys(
-                new[]
-                {
-                    new GradientColorKey(Color.white, 0f),
-                    new GradientColorKey(Color.white, 1f),
-                },
-                new[]
-                {
-                    new GradientAlphaKey(0f, 0f),
-                    new GradientAlphaKey(
-                        GameConfiguration.Float(
-                            Room_Appearance_AddTorchEmbers_SetKeysArg1
-                        ),
-                        GameConfiguration.Float(
-                            Room_Appearance_AddTorchEmbers_SetKeysArg2
-                        )
-                    ),
-                    new GradientAlphaKey(0f, 1f),
-                }
-            );
-            color.color = fade;
-            ParticleSystemRenderer renderer =
-                sparks.GetComponent<ParticleSystemRenderer>();
-            renderer.sharedMaterial = this._dustMaterial;
-            renderer.renderMode = ParticleSystemRenderMode.Billboard;
-            renderer.shadowCastingMode = ShadowCastingMode.Off;
-            particles.Play();
         }
 
         /// <summary>Adds ambient light.</summary>

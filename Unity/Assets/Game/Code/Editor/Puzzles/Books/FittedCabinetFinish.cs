@@ -1,6 +1,5 @@
 namespace Project.Editor
 {
-    using System.IO;
     using Project.Core.Configuration;
     using UnityEditor;
     using UnityEngine;
@@ -16,9 +15,12 @@ namespace Project.Editor
         /// Fits the finish across the main mesh and existing LODs.
         /// </summary>
         /// <param name="volume">The measured outer cabinet bounds.</param>
-        internal static void Apply(BoxCollider volume)
+        /// <param name="folder">Geometry folder of an unsaved preview.</param>
+        internal static void Apply(BoxCollider volume, string folder = null)
         {
-            string folder = Path.GetDirectoryName(volume.gameObject.scene.path);
+            folder ??= RoomContentPaths.ScanSpaceFolder(
+                volume.gameObject.scene.path
+            );
             string assetPath =
                 folder.Replace(
                     ConfigurationProtocol.WindowsPathSeparator,

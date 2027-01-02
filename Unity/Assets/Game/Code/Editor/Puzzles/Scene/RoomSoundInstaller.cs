@@ -16,22 +16,11 @@ namespace Project.Editor
         /// <param name="room">The calibrated architecture.</param>
         internal static void Configure(GameObject session, Transform room)
         {
-            if (!session.TryGetComponent(out InteractionAudio sound))
-            {
-                sound = session.AddComponent<InteractionAudio>();
-            }
-
-            AudioClip[] clips = RoomSoundFiles
-                .Select(file =>
-                    SalonPuzzleArt.Load<AudioClip>(RoomSoundPath + file)
-                )
-                .ToArray();
             MeshCollider floor = room.GetComponentsInChildren<MeshCollider>(
                     true
                 )
                 .FirstOrDefault(candidate => candidate.name == Floor);
-            sound.Bind(clips, floor);
-            EditorUtility.SetDirty(sound);
+            ConfigureFoley(session, floor);
             if (!session.TryGetComponent(out RoomAmbience ambience))
             {
                 ambience = session.AddComponent<RoomAmbience>();
@@ -48,6 +37,25 @@ namespace Project.Editor
                 floor
             );
             EditorUtility.SetDirty(ambience);
+        }
+
+        /// <summary>Installs the shared contact sounds.</summary>
+        /// <param name="session">The play session controller.</param>
+        /// <param name="floor">Collider of the walking surface.</param>
+        internal static void ConfigureFoley(GameObject session, Collider floor)
+        {
+            if (!session.TryGetComponent(out InteractionAudio sound))
+            {
+                sound = session.AddComponent<InteractionAudio>();
+            }
+
+            AudioClip[] clips = RoomSoundFiles
+                .Select(file =>
+                    SalonPuzzleArt.Load<AudioClip>(RoomSoundPath + file)
+                )
+                .ToArray();
+            sound.Bind(clips, floor);
+            EditorUtility.SetDirty(sound);
         }
     }
 }

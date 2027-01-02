@@ -80,8 +80,24 @@ namespace Project.Editor
                 );
             }
 
+            if (grimoire.BookView)
+            {
+                GrimoirePaperArt.ApplyInk(grimoire.BookView);
+            }
+
             MonsterSceneInstaller.InstallFeedback(grimoire);
             Transform room = alignment.ContentTransform;
+            if (!room.GetComponentInChildren<RoomLightFog>(true))
+            {
+                GameObject fog = Resources.Load<GameObject>(
+                    RoomLightFog.PrefabResource
+                );
+                if (fog)
+                {
+                    PrefabUtility.InstantiatePrefab(fog, room);
+                }
+            }
+
             Transform previous = room.Find(Group);
             Transform root = Node(Group, room, Vector3.zero);
             if (previous)
@@ -198,7 +214,6 @@ namespace Project.Editor
                 )
             )
             {
-                FittedCabinetFinish.Apply(volume);
                 stations.Add(
                     builder.BuildCabinet(
                         Fixture(root, EscapePuzzleKind.Cabinet, cabinet),
@@ -363,8 +378,8 @@ namespace Project.Editor
             PuzzleReveal door = pivot.gameObject.AddComponent<PuzzleReveal>();
             door.Bind(Vector3.up, DoorAngle, HingeSpeed);
             TMP_Text label = art.Text(pivot, ExitTextAt, LabelSize);
-            Transform[] slots = Keyholes(pivot, stations.Length, art);
             SalonEscape escape = root.gameObject.AddComponent<SalonEscape>();
+            Transform[] slots = Keyholes(pivot, stations.Length, art, escape);
             escape.Bind(stations, handle, door, label, slots);
             return escape;
         }
@@ -408,11 +423,13 @@ namespace Project.Editor
         /// <param name="door">The swinging panel.</param>
         /// <param name="count">The number of selected puzzles.</param>
         /// <param name="art">The shared worn surfaces.</param>
+        /// <param name="exit">The owner of the locks and keys.</param>
         /// <returns>Key positions across the panel.</returns>
         private static Transform[] Keyholes(
             Transform door,
             int count,
-            SalonPuzzleArt art
+            SalonPuzzleArt art,
+            SalonEscape exit
         )
         {
             Transform[] slots = new Transform[count];
@@ -421,7 +438,7 @@ namespace Project.Editor
                 Vector3 position =
                     EscapeSetLayout.KeyDoorStart
                     + (Vector3.right * (EscapeSetLayout.KeySlotGap * i));
-                slots[i] = DoorWorkshop.Lock(door, position, art);
+                slots[i] = DoorWorkshop.Lock(door, position, art, exit, i);
             }
 
             return slots;

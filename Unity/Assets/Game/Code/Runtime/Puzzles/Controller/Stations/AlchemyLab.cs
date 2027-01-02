@@ -392,6 +392,8 @@ namespace Project.Puzzles
                 AlchemyConstants.DyeBlend
             );
             this._lastPigment = first ? next : blended;
+            ParticleSystem.MainModule bubbles = this._bubbles.main;
+            bubbles.startColor = this._lastPigment;
             this._color.SetColor(AlchemyConstants.BaseColor, this._lastPigment);
             this._color.SetFloat(
                 AlchemyConstants.Style,

@@ -34,6 +34,9 @@ namespace Project.Puzzles
         private float _lastLength;
         private bool _resting;
 
+        /// <summary>Gets the physical attachment at the chain's end.</summary>
+        public Transform Hook => this._hook;
+
         /// <summary>Stores the authored path and link spacing.</summary>
         /// <param name="links">Shared-mesh rendered links in order.</param>
         /// <param name="hook">Physical end of the chain.</param>

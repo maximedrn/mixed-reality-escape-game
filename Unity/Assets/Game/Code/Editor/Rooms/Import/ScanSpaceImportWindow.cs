@@ -11,7 +11,6 @@ namespace Project.Editor
     using UnityEditor;
     using UnityEditor.SceneManagement;
     using UnityEngine;
-    using UnityEngine.SceneManagement;
     using static Project.Editor.Constants.ScanSpaceImportWindowConstants;
 
     /// <summary>Manages scan space import window data and behavior.</summary>
@@ -33,6 +32,12 @@ namespace Project.Editor
         private SceneAsset _sourceScene;
 
         [SerializeField]
+        private string _snapshotPath;
+
+        [SerializeField]
+        private string _importedSnapshot;
+
+        [SerializeField]
         private string _scanSpacePath;
 
         [SerializeField]
@@ -47,82 +52,46 @@ namespace Project.Editor
         private string _error;
         private Vector2 _scroll;
 
-        /// <summary>Opens.</summary>
-        [MenuItem(WorkspaceMenuPaths.CombineRooms)]
+        /// <summary>Opens the two-file room creation wizard.</summary>
+        [MenuItem(WorkspaceMenuPaths.CreateGameRoom)]
         public static void Open()
         {
+            string snapshot = EditorPrefs.GetString(
+                QuestRoomCaptureConnection.LastExport,
+                string.Empty
+            );
+            if (!File.Exists(snapshot))
+            {
+                snapshot =
+                    RoomContentPaths.LatestSnapshot()
+                    ?? Path.Combine(
+                        QuestRoomCaptureConnection.LocalFolder,
+                        RoomSnapshotFileConstants.FileName
+                    );
+            }
+
+            OpenForCapture(File.Exists(snapshot) ? snapshot : string.Empty);
+        }
+
+        /// <summary>Opens the wizard with an exported Quest snapshot.</summary>
+        internal static void OpenForCapture(string snapshot)
+        {
             ScanSpaceImportWindow window = GetWindow<ScanSpaceImportWindow>(
-                ScanSpaceMRUK
+                GameConfiguration.Text(TextId.Workspace_RoomCapture_Create)
             );
             window.minSize = new Vector2(OpenMinSize, OpenMinSize2);
-            string imported = LatestScanImport();
-            if (File.Exists(imported) && window._scanSpacePath != imported)
+            if (string.IsNullOrEmpty(window._scanSpacePath))
             {
-                window._scanSpacePath = imported;
+                window._scanSpacePath = LatestScanImport();
+            }
+
+            if (window._snapshotPath != snapshot)
+            {
+                window._snapshotPath = snapshot;
                 window.ResetAlignment();
             }
 
             window.Show();
-        }
-
-        /// <summary>
-        /// Validates and registers a ScanSpace export for fitting.
-        /// </summary>
-        [MenuItem(WorkspaceMenuPaths.ImportScanSpace)]
-        public static void Import()
-        {
-            string path = EditorUtility.OpenFilePanelWithFilters(
-                GameConfiguration.Text(TextId.Editor_Scan_ExportFile),
-                AssetsScanspace,
-                new[] { ScanSpace2, JsonScanspace }
-            );
-            if (string.IsNullOrEmpty(path))
-            {
-                return;
-            }
-
-            try
-            {
-                ScanSpaceRoom.Read(path);
-                string folder = AssetDatabase.GenerateUniqueAssetPath(
-                    WorkspaceDevelopmentSettings.ScanImports
-                        + ConfigurationProtocol.AssetPathSeparator
-                        + Path.GetFileNameWithoutExtension(path)
-                );
-                Directory.CreateDirectory(folder);
-                string capture = Path.Combine(
-                        folder,
-                        WorkspaceDevelopmentSettings.ScanCapture
-                    )
-                    .Replace(
-                        ConfigurationProtocol.WindowsPathSeparator,
-                        ConfigurationProtocol.AssetPathSeparator
-                    );
-                File.Copy(path, capture);
-                AssetDatabase.Refresh();
-                SessionState.SetString(
-                    WorkspaceDevelopmentSettings.ScanInput,
-                    capture
-                );
-                Debug.Log(
-                    GameConfiguration.Format(
-                        TextId.Workspace_ScanImported,
-                        capture
-                    )
-                );
-            }
-            catch (Exception exception)
-                when (exception
-                        is IOException
-                            or FormatException
-                            or UnauthorizedAccessException
-                            or Newtonsoft.Json.JsonException
-                            or ArgumentException
-                            or InvalidOperationException
-                )
-            {
-                Debug.LogException(exception);
-            }
         }
 
         /// <summary>
@@ -135,19 +104,27 @@ namespace Project.Editor
                 WorkspaceDevelopmentSettings.ScanInput,
                 string.Empty
             );
-            if (
-                File.Exists(selected)
-                || !Directory.Exists(WorkspaceDevelopmentSettings.ScanImports)
-            )
+            if (File.Exists(selected))
             {
                 return selected;
             }
 
+            string folder = Directory.Exists(RoomContentPaths.ScanSpace)
+                ? RoomContentPaths.ScanSpace
+                : WorkspaceDevelopmentSettings.ScanImports;
+            if (!Directory.Exists(folder))
+            {
+                return string.Empty;
+            }
+
             return Directory
                 .EnumerateFiles(
-                    WorkspaceDevelopmentSettings.ScanImports,
-                    WorkspaceDevelopmentSettings.ScanCapture,
+                    folder,
+                    ScanSpaceSceneBuilderConstants.ScanSpace + ".*",
                     SearchOption.AllDirectories
+                )
+                .Where(path =>
+                    Path.GetExtension(path) is ".json" or ".scanspace"
                 )
                 .OrderByDescending(File.GetLastWriteTimeUtc)
                 .FirstOrDefault();
@@ -161,12 +138,8 @@ namespace Project.Editor
         private static bool IsOriginalFixedRoom(string scenePath) =>
             !string.IsNullOrEmpty(scenePath)
             && !scenePath.Contains(ScanSpace)
-            && File.Exists(
-                Path.Combine(
-                    Path.GetDirectoryName(scenePath),
-                    RoomSnapshotFileConstants.ScanFileName
-                )
-            );
+            && !RoomContentPaths.IsGameScene(scenePath)
+            && File.Exists(RoomContentPaths.MrukFile(scenePath));
 
         /// <summary>Draws legend.</summary>
         /// <param name="color">The color.</param>
@@ -262,61 +235,22 @@ namespace Project.Editor
         /// <summary>
         /// Registers the component with its runtime dependencies.
         /// </summary>
-        private void OnEnable()
-        {
-            if (!this._sourceScene)
-            {
-                string scenePath = SceneManager.GetActiveScene().path;
-                if (
-                    !IsOriginalFixedRoom(scenePath)
-                    && Directory.Exists(AssetsLocalRoomPreview)
-                )
-                {
-                    scenePath = Directory
-                        .GetFiles(
-                            AssetsLocalRoomPreview,
-                            SalonUnity,
-                            SearchOption.AllDirectories
-                        )
-                        .Select(path =>
-                            path.Replace(
-                                ConfigurationProtocol.WindowsPathSeparator,
-                                ConfigurationProtocol.AssetPathSeparator
-                            )
-                        )
-                        .Where(IsOriginalFixedRoom)
-                        .OrderByDescending(path => path, StringComparer.Ordinal)
-                        .FirstOrDefault();
-                }
-
-                if (scenePath != null)
-                {
-                    this._sourceScene =
-                        AssetDatabase.LoadAssetAtPath<SceneAsset>(scenePath);
-                }
-            }
-        }
-
         /// <summary>Draws the Editor window and handles its input.</summary>
         private void OnGUI()
         {
             this._scroll = EditorGUILayout.BeginScrollView(this._scroll);
             EditorGUILayout.LabelField(
-                GameConfiguration.Text(TextId.Editor_Scan_Title),
+                GameConfiguration.Text(TextId.Workspace_RoomCapture_Create),
                 EditorStyles.boldLabel
             );
             EditorGUILayout.HelpBox(
-                GameConfiguration.Text(TextId.Editor_Scan_Instruction),
+                GameConfiguration.Text(
+                    TextId.Workspace_RoomCapture_CombineHelp
+                ),
                 MessageType.Info
             );
             EditorGUI.BeginChangeCheck();
-            UnityEngine.Object targetObject = EditorGUILayout.ObjectField(
-                GameConfiguration.Text(TextId.Editor_Scan_FixedScene),
-                this._sourceScene,
-                typeof(SceneAsset),
-                false
-            );
-            this._sourceScene = (SceneAsset)targetObject;
+            this.DrawSnapshotInput();
             using (new EditorGUILayout.HorizontalScope())
             {
                 this._scanSpacePath = EditorGUILayout.TextField(
@@ -332,7 +266,7 @@ namespace Project.Editor
                 {
                     string path = EditorUtility.OpenFilePanelWithFilters(
                         GameConfiguration.Text(TextId.Editor_Scan_ExportFile),
-                        AssetsScanspace,
+                        RoomContentPaths.ScanSpace,
                         new[] { ScanSpace2, JsonScanspace }
                     );
                     if (!string.IsNullOrEmpty(path))
@@ -350,8 +284,8 @@ namespace Project.Editor
 
             using (
                 new EditorGUI.DisabledScope(
-                    !this._sourceScene
-                        || string.IsNullOrWhiteSpace(this._scanSpacePath)
+                    !File.Exists(this._snapshotPath)
+                        || !File.Exists(this._scanSpacePath)
                 )
             )
             {
@@ -362,7 +296,7 @@ namespace Project.Editor
                     )
                 )
                 {
-                    this.Analyze();
+                    EditorApplication.delayCall += this.Analyze;
                 }
             }
 
@@ -374,6 +308,39 @@ namespace Project.Editor
             this.DrawAlignmentControls();
 
             EditorGUILayout.EndScrollView();
+        }
+
+        private void DrawSnapshotInput()
+        {
+            using (new EditorGUILayout.HorizontalScope())
+            {
+                this._snapshotPath = EditorGUILayout.TextField(
+                    GameConfiguration.Text(
+                        TextId.Workspace_RoomCapture_Snapshot
+                    ),
+                    this._snapshotPath
+                );
+                if (
+                    GUILayout.Button(
+                        GameConfiguration.Text(TextId.Editor_Scan_Browse),
+                        GUILayout.Width(OnGUIWidthArgument1)
+                    )
+                )
+                {
+                    string path = EditorUtility.OpenFilePanel(
+                        GameConfiguration.Text(
+                            TextId.Workspace_RoomCapture_Snapshot
+                        ),
+                        RoomContentPaths.Mruk,
+                        RoomSnapshotImporterConstants.Gz
+                    );
+                    if (!string.IsNullOrEmpty(path))
+                    {
+                        this._snapshotPath = path;
+                        GUI.changed = true;
+                    }
+                }
+            }
         }
 
         /// <summary>Resets alignment.</summary>
@@ -393,7 +360,26 @@ namespace Project.Editor
             this.ResetAlignment();
             try
             {
+                this._source = ScanSpaceRoom.Read(this._scanSpacePath);
                 string scene = AssetDatabase.GetAssetPath(this._sourceScene);
+                if (
+                    this._importedSnapshot != this._snapshotPath
+                    || !IsOriginalFixedRoom(scene)
+                )
+                {
+                    if (
+                        !EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()
+                    )
+                    {
+                        return;
+                    }
+
+                    scene = RoomSnapshotImporter.Import(this._snapshotPath);
+                    this._sourceScene =
+                        AssetDatabase.LoadAssetAtPath<SceneAsset>(scene);
+                    this._importedSnapshot = this._snapshotPath;
+                }
+
                 if (!IsOriginalFixedRoom(scene))
                 {
                     throw new InvalidDataException(
@@ -403,12 +389,8 @@ namespace Project.Editor
                     );
                 }
 
-                this._source = ScanSpaceRoom.Read(this._scanSpacePath);
                 this._quest = ScanSpaceRoom.ReadQuest(
-                    Path.Combine(
-                        Path.GetDirectoryName(scene),
-                        RoomSnapshotFileConstants.ScanFileName
-                    )
+                    RoomContentPaths.MrukFile(scene)
                 );
                 this._solver = new ScanSpaceAlignment(
                     this._source,

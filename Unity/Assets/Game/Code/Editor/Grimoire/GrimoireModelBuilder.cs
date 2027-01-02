@@ -2,9 +2,11 @@ namespace Project.Editor
 {
     using System;
     using System.Collections.Generic;
+    using System.IO;
     using System.Linq;
     using Project.Editor.Constants;
     using Project.Interface;
+    using Project.Spatial;
     using UnityEditor;
     using UnityEngine;
     using UnityEngine.Rendering;
@@ -15,7 +17,7 @@ namespace Project.Editor
     /// Builds reusable mesh and material assets for the physical grimoire and
     /// lectern.
     /// </summary>
-    internal static class GrimoireModelBuilder
+    internal static partial class GrimoireModelBuilder
     {
         private static readonly Color _brassColor = new(
             BrassBrass,
@@ -30,30 +32,49 @@ namespace Project.Editor
         private static Material _paper;
         private static Material _foreEdge;
         private static Material _rune;
-        private static Material _magic;
 
         /// <summary>Gets the button mesh.</summary>
-        public static Mesh ButtonMesh => _bevel;
+        public static Mesh ButtonMesh =>
+            AssetDatabase.LoadAssetAtPath<Mesh>(
+                ArtAssetPaths.GrimoireMesh(
+                    GrimoireManuscriptModelConstants.RivetedPlaque
+                )
+            );
 
         /// <summary>Gets the button metal.</summary>
-        public static Material ButtonMetal { get; private set; }
+        public static Material ButtonMetal =>
+            AssetDatabase.LoadAssetAtPath<Material>(
+                ArtAssetPaths.GrimoireMaterial(
+                    GrimoireManuscriptModelConstants.WorkedIron
+                )
+            );
 
         /// <summary>Gets the button primary.</summary>
-        public static Material ButtonPrimary { get; private set; }
+        public static Material ButtonPrimary =>
+            AssetDatabase.LoadAssetAtPath<Material>(
+                ArtAssetPaths.GrimoireMaterial(
+                    GrimoireManuscriptModelConstants.PlaqueOak
+                )
+            );
 
         /// <summary>Creates.</summary>
         /// <returns>The resulting grimoire prop.</returns>
         public static GrimoireProp Create()
         {
+            GrimoireThemeConfig theme = GrimoireThemeAuthoring.Load();
             _bevel = SaveMesh(ChamferedRelief, CreateBevel());
             Mesh sheet = SaveMesh(CurvedParchmentLeaf, CreateLeaf());
             Mesh column = CreateColumn();
             Mesh tracery = CreateTracery();
-            _wood = CopyMaterial(
+            _wood = Lit(
                 DarkCarvedOak,
-                ArtAssetPaths.RoomMaterial(CarvedWood),
-                new Color(CreateWood, CreateWood2, CreateWood3)
+                Color.white,
+                0f,
+                GrimoireManuscriptModelConstants.WoodSmoothness
             );
+            _wood.SetTextureScale(BaseMap, Vector2.one);
+            _wood.SetTextureOffset(BaseMap, Vector2.zero);
+            _wood.SetTexture(BumpMap, null);
             _leather = Lit(
                 OxLeather,
                 new Color(CreateLeather, CreateLeather2, CreateLeather3),
@@ -66,12 +87,7 @@ namespace Project.Editor
                 CreateBrass,
                 CreateBrass2
             );
-            _paper = Lit(
-                IvoryVellum,
-                new Color(CreatePaper, CreateWood, CreatePaper2),
-                0,
-                CreatePaper3
-            );
+            _paper = Lit(IvoryVellum, Color.white, 0, CreatePaper3);
             _leather.SetTexture(BaseMap, Grain(LeatherPoresDissolve, false));
             _paper.SetTexture(BaseMap, Grain(AgedVellumFibers, true));
             _paper.EnableKeyword(EMISSION);
@@ -91,22 +107,18 @@ namespace Project.Editor
             );
             _rune = Lit(
                 EnchantedVerdigris,
-                new Color(BrassBrass2, CreateRune, CreateRune2),
+                theme.Hover,
                 CreateForeEdge2,
                 CreateRune3
             );
             _rune.EnableKeyword(EMISSION);
             _rune.SetColor(
                 EmissionColor,
-                new Color(
-                    CreateSetColorArgument1,
-                    CreateSetColorArgument22,
-                    CreateSetColorArgument3
-                )
+                theme.Hover * GrimoireManuscriptModelConstants.SigilEmission
             );
             EditorUtility.SetDirty(_rune);
             Texture2D dissolve = Grain(MetalDissolveGrain, false, true);
-            _wood.SetTexture(BaseMap, Grain(CarvedOakDissolveGrain, false));
+            _wood.SetTexture(BaseMap, GrimoirePaperArt.Oak());
             foreach (
                 Material material in new[]
                 {
@@ -137,35 +149,7 @@ namespace Project.Editor
                 EditorUtility.SetDirty(material);
             }
 
-            ButtonMetal = Lit(
-                EngravedBronzeKeys,
-                new Color(
-                    CreateButtonMetal,
-                    CreateButtonMetal2,
-                    CreateButtonMetal3
-                ),
-                CreateButtonMetal4,
-                CreateRune2
-            );
-            ButtonPrimary = Lit(
-                OxbloodEnamelKeys,
-                new Color(
-                    CreateButtonPrimary,
-                    CreateSetColorArgument2,
-                    CreateButtonPrimary2
-                ),
-                CreateButtonPrimary3,
-                CreateButtonPrimary4
-            );
-
-            // Keep the hover variant in the player with black idle emission.
-            ButtonMetal.EnableKeyword(EMISSION);
-            ButtonPrimary.EnableKeyword(EMISSION);
-            _magic = MaterialAsset(
-                MagicDust,
-                Shader.Find(TohannicGUIMagicMotes)
-            );
-
+            BuildManuscriptPlaque();
             GameObject root = new GameObject(EnchantedGrimoireLectern);
             root.transform.localScale = Vector3.one * CreateLocalScale;
             Transform stand = Node(
@@ -264,46 +248,7 @@ namespace Project.Editor
                 new Vector3(0, CreateSupport, 0)
             );
             support.localRotation = Quaternion.Euler(CreateLocalRotation, 0, 0);
-            Block(
-                support,
-                ReadingRest,
-                new Vector3(0, -CreateBlockArgument23, CreateBlockArgument33),
-                new Vector3(
-                    CreateBlockArgument14,
-                    CreateBlockArgument24,
-                    CreateBlockArgument33
-                ),
-                _wood
-            );
-            Block(
-                support,
-                RetainingLip,
-                new Vector3(0, -CreateLeather5, CreateBlockArgument23),
-                new Vector3(
-                    CreateBlockArgument15,
-                    CreateBlockArgument25,
-                    CreateBlockArgument22
-                ),
-                _brass
-            );
-            for (int i = -1; i <= 1; i += CreateI)
-            {
-                Block(
-                    support,
-                    RestEdgeInlay,
-                    new Vector3(
-                        i * CreateBlockArgument16,
-                        0,
-                        CreateBlockArgument34
-                    ),
-                    new Vector3(
-                        CreateBlockArgument17,
-                        CreateBlockArgument26,
-                        CreateBlockArgument35
-                    ),
-                    _brass
-                );
-            }
+            BuildReadingRest(support);
 
             Transform book = Node(
                 root.transform,
@@ -357,19 +302,6 @@ namespace Project.Editor
                     ),
                     _brass
                 );
-                Transform diamond = Block(
-                    book,
-                    SpineCrystal,
-                    new Vector3(
-                        0,
-                        i * CreateBlockArgument215,
-                        -CreateEdgeGlow2
-                    ),
-                    new Vector3(CreateZ, CreateZ, CreateBlockArgument314),
-                    _rune
-                );
-                diamond.localRotation = Quaternion.Euler(0, 0, CreateAngle);
-                sigils.Add(diamond.GetComponent<Renderer>());
             }
 
             Transform turning = Node(
@@ -405,50 +337,29 @@ namespace Project.Editor
             );
             Light light = lightGo.gameObject.AddComponent<Light>();
             light.type = LightType.Point;
-            light.color = new Color(
-                CreateBlockArgument1,
-                CreateColor,
-                CreateColor2
-            );
-            light.intensity = CreateIntensity;
+            light.color = GrimoireManuscriptModelConstants.ReadingColor;
+            light.intensity = GrimoireManuscriptModelConstants.ReadingPower;
             light.range = CreateRange;
             light.shadows = LightShadows.None;
-            ParticleSystem motes = Particles(root.transform, FairyWisps, false);
-            ParticleSystem dust = Particles(
-                root.transform,
-                DispersingGoldenDust,
-                true
+            ParticleSystem motes = ParticleEffectAuthoring.Attach(
+                ParticleEffectKind.GrimoireMotes,
+                root.transform
             );
-            ParticleSystem standDust = Particles(
-                root.transform,
-                DispersingLecternDust,
-                true
+            motes.transform.localPosition = new Vector3(
+                0f,
+                ParticlesNode,
+                -ParticlesNode2
+            );
+            ParticleSystem dust = ParticleEffectAuthoring.Attach(
+                ParticleEffectKind.GrimoireDust,
+                root.transform
+            );
+            dust.transform.localPosition = motes.transform.localPosition;
+            ParticleSystem standDust = ParticleEffectAuthoring.Attach(
+                ParticleEffectKind.LecternDust,
+                root.transform
             );
             standDust.transform.localPosition = Vector3.up * CreateForeEdge;
-            ParticleSystem.ShapeModule standShape = standDust.shape;
-            standShape.scale = new Vector3(
-                CreateButtonPrimary4,
-                CreateScale,
-                CreatePaper2
-            );
-            standShape.rotation = Vector3.zero;
-            ParticleSystem.EmissionModule standEmission = standDust.emission;
-            standEmission.SetBursts(
-                new[]
-                {
-                    new ParticleSystem.Burst(0, (short)CreateAngle),
-                    new ParticleSystem.Burst(
-                        CreateBlockArgument13,
-                        (short)CreateSetBurstsArgument2
-                    ),
-                    new ParticleSystem.Burst(
-                        CreateBlockArgument24,
-                        (short)CreateSetBurstsArgument22
-                    ),
-                }
-            );
-            ParticleSystem.MainModule standMain = standDust.main;
-            standMain.maxParticles = CreateMaxParticles;
             Combine(stand, Lectern, Array.Empty<Renderer>());
             Object.DestroyImmediate(column);
             Object.DestroyImmediate(tracery);
@@ -462,6 +373,7 @@ namespace Project.Editor
             EditorUtility.SetDirty(_leather);
             EditorUtility.SetDirty(_paper);
             GrimoireProp prop = root.AddComponent<GrimoireProp>();
+            prop.SetTheme(theme);
             prop.Configure(
                 (book, stand, turning, anchor),
                 (motes, dust, standDust),
@@ -564,142 +476,6 @@ namespace Project.Editor
             mesh.RecalculateTangents();
             mesh.RecalculateBounds();
             return mesh;
-        }
-
-        /// <summary>Computes particles.</summary>
-        /// <param name="parent">The parent transform or container.</param>
-        /// <param name="name">The name associated with the entry.</param>
-        /// <param name="burst">Whether to use burst.</param>
-        /// <returns>The resulting particle system.</returns>
-        private static ParticleSystem Particles(
-            Transform parent,
-            string name,
-            bool burst
-        )
-        {
-            Transform node = Node(
-                parent,
-                name,
-                new Vector3(0, ParticlesNode, -ParticlesNode2)
-            );
-            ParticleSystem ps = node.gameObject.AddComponent<ParticleSystem>();
-            ParticleSystem.MainModule main = ps.main;
-            main.playOnAwake = false;
-            main.loop = !burst;
-            main.duration = burst ? ParticlesDuration : ParticlesDuration2;
-            main.startLifetime = burst switch
-            {
-                true => new ParticleSystem.MinMaxCurve(
-                    ParticlesStartLifetime,
-                    ParticlesStartLifetime2
-                ),
-                false => new ParticleSystem.MinMaxCurve(
-                    ParticlesStartLifetime3,
-                    ParticlesStartLifetime4
-                ),
-            };
-            main.startSpeed = burst switch
-            {
-                true => new ParticleSystem.MinMaxCurve(
-                    CreateSetColorArgument1,
-                    ParticlesStartSpeed
-                ),
-                false => new ParticleSystem.MinMaxCurve(
-                    ParticlesStartSpeed2,
-                    CreateButtonMetal2
-                ),
-            };
-            main.startSize = burst switch
-            {
-                true => new ParticleSystem.MinMaxCurve(
-                    ParticlesStartSize,
-                    CreateStamp2
-                ),
-                false => new ParticleSystem.MinMaxCurve(
-                    CreateLeaf2,
-                    ParticlesStartSize2
-                ),
-            };
-            main.startColor = new ParticleSystem.MinMaxGradient(
-                new Color(
-                    ParticlesStartColor,
-                    1f,
-                    CreateSetColorArgument22,
-                    ParticlesStartColor2
-                ),
-                new Color(
-                    1f,
-                    CreateSetColorArgument22,
-                    CreateForeEdge3,
-                    ParticlesStartColor3
-                )
-            );
-            main.maxParticles = burst
-                ? ParticlesMaxParticles
-                : ParticlesMaxParticles2;
-            main.simulationSpace = ParticleSystemSimulationSpace.World;
-            main.useUnscaledTime = true;
-            ParticleSystem.EmissionModule emission = ps.emission;
-            emission.rateOverTime = burst ? 0 : ParticlesRateOverTime;
-            if (burst)
-            {
-                emission.SetBursts(
-                    new[]
-                    {
-                        new ParticleSystem.Burst(
-                            0,
-                            (short)ParticlesSetBurstsArgument2
-                        ),
-                        new ParticleSystem.Burst(
-                            CreateBlockArgument13,
-                            (short)ParticlesSetBurstsArgument22
-                        ),
-                        new ParticleSystem.Burst(
-                            CreateBlockArgument24,
-                            (short)ParticlesSetBurstsArgument23
-                        ),
-                    }
-                );
-            }
-
-            ParticleSystem.ShapeModule shape = ps.shape;
-            shape.shapeType = ParticleSystemShapeType.Box;
-            shape.scale = new Vector3(
-                CreateSetColorArgument22,
-                CreateBlockArgument214,
-                ParticlesScale
-            );
-            shape.rotation = new Vector3(CreateLocalRotation, 0, 0);
-            ParticleSystem.NoiseModule noise = ps.noise;
-            noise.enabled = true;
-            noise.strength = burst ? CreateButtonMetal : CreateBlockArgument3;
-            noise.frequency = ParticlesStartColor2;
-            noise.scrollSpeed = ParticlesScrollSpeed;
-            ParticleSystem.VelocityOverLifetimeModule velocity =
-                ps.velocityOverLifetime;
-            velocity.enabled = true;
-            velocity.space = ParticleSystemSimulationSpace.World;
-            velocity.x = new ParticleSystem.MinMaxCurve(0f);
-            velocity.y = new ParticleSystem.MinMaxCurve(CreateButtonMetal2);
-            velocity.z = new ParticleSystem.MinMaxCurve(0f);
-            ParticleSystem.SizeOverLifetimeModule size = ps.sizeOverLifetime;
-            size.enabled = true;
-            size.size = new ParticleSystem.MinMaxCurve(
-                1,
-                new AnimationCurve(
-                    new Keyframe(0, 0),
-                    new Keyframe(CreateBlockArgument3, 1),
-                    new Keyframe(CreateIntensity, ParticlesStartLifetime),
-                    new Keyframe(1, 0)
-                )
-            );
-            ParticleSystemRenderer renderer =
-                ps.GetComponent<ParticleSystemRenderer>();
-            renderer.sharedMaterial = _magic;
-            renderer.renderMode = ParticleSystemRenderMode.Billboard;
-            renderer.shadowCastingMode = ShadowCastingMode.Off;
-            ps.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
-            return ps;
         }
 
         /// <summary>Computes node.</summary>
@@ -833,7 +609,7 @@ namespace Project.Editor
 
             const int size = GrainSize;
             texture = new Texture2D(size, size, TextureFormat.RGBA32, true);
-            texture.name = name;
+            texture.name = Path.GetFileNameWithoutExtension(path);
             texture.wrapMode = TextureWrapMode.Repeat;
             texture.filterMode = FilterMode.Trilinear;
             Color32[] pixels = new Color32[size * size];
@@ -916,7 +692,10 @@ namespace Project.Editor
             if (!material)
             {
                 ArtAssetPaths.EnsureParent(path);
-                material = new Material(shader);
+                material = new Material(shader)
+                {
+                    name = Path.GetFileNameWithoutExtension(path),
+                };
                 AssetDatabase.CreateAsset(material, path);
             }
 
@@ -947,29 +726,6 @@ namespace Project.Editor
             return m;
         }
 
-        /// <summary>Copies material.</summary>
-        /// <param name="name">The name associated with the entry.</param>
-        /// <param name="source">The input to read or transform.</param>
-        /// <param name="tint">The tint.</param>
-        /// <returns>The resulting material.</returns>
-        private static Material CopyMaterial(
-            string name,
-            string source,
-            Color tint
-        )
-        {
-            Material sourceMaterial = AssetDatabase.LoadAssetAtPath<Material>(
-                source
-            );
-            Material m = MaterialAsset(name, sourceMaterial.shader);
-            m.CopyPropertiesFromMaterial(sourceMaterial);
-            m.SetColor(BaseColor, tint);
-            m.SetTextureScale(BaseMap, Vector2.one);
-            m.SetTextureScale(BumpMap, Vector2.one);
-            EditorUtility.SetDirty(m);
-            return m;
-        }
-
         /// <summary>Saves mesh.</summary>
         /// <param name="name">The name associated with the entry.</param>
         /// <param name="mesh">The mesh to inspect or modify.</param>
@@ -978,7 +734,7 @@ namespace Project.Editor
         {
             string path = ArtAssetPaths.GrimoireMesh(name);
             Mesh existing = AssetDatabase.LoadAssetAtPath<Mesh>(path);
-            mesh.name = name;
+            mesh.name = Path.GetFileNameWithoutExtension(path);
             if (!existing)
             {
                 ArtAssetPaths.EnsureParent(path);
@@ -1339,7 +1095,7 @@ namespace Project.Editor
                     ),
                     _brass
                 );
-                Transform edgeGlow = Block(
+                Block(
                     book,
                     EnchantedEdgeInlay,
                     new Vector3(side * CreateEdgeGlow, 0, CreateEdgeGlow2),
@@ -1348,12 +1104,11 @@ namespace Project.Editor
                         CreateEdgeGlow4,
                         CreateEdgeGlow3
                     ),
-                    _rune
+                    _brass
                 );
-                sigils.Add(edgeGlow.GetComponent<Renderer>());
                 for (int end = -1; end <= 1; end += CreateI)
                 {
-                    Transform topGlow = Block(
+                    Block(
                         book,
                         EnchantedHeadInlay,
                         new Vector3(
@@ -1366,9 +1121,8 @@ namespace Project.Editor
                             CreateEdgeGlow3,
                             CreateEdgeGlow3
                         ),
-                        _rune
+                        _brass
                     );
-                    sigils.Add(topGlow.GetComponent<Renderer>());
                 }
             }
         }

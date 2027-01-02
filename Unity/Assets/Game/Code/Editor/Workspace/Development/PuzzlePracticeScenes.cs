@@ -2,6 +2,7 @@ namespace Project.Editor
 {
     using System;
     using System.IO;
+    using Project.Core.Configuration;
     using Project.Core.Constants;
     using Project.Editor.Constants;
     using Project.Interface;
@@ -45,7 +46,8 @@ namespace Project.Editor
             ).transform;
             Transform room = Node(nameof(Scene), root, Vector3.zero);
             SalonPuzzleArt palette = new();
-            BuildRoom(room, palette, quest);
+            MeshCollider floor = BuildRoom(room, palette, quest);
+            RoomSoundInstaller.ConfigureFoley(root.gameObject, floor);
             Camera camera = Node(nameof(Camera), root, View)
                 .gameObject.AddComponent<Camera>();
             camera.tag = Project
@@ -54,12 +56,19 @@ namespace Project.Editor
                 .PreviewSceneNames
                 .MainCamera;
             camera.transform.LookAt(Focus);
-            EscapeMechanism puzzle = BuildPuzzle(room, palette, kind, quest);
+            EscapeMechanism puzzle = BuildPuzzle(
+                room,
+                palette,
+                kind,
+                quest,
+                folder
+            );
             PuzzlePracticeSession session =
                 root.gameObject.AddComponent<PuzzlePracticeSession>();
             session.Configure(camera, room, puzzle);
             if (quest)
             {
+                LightQuestFixture(room, puzzle.transform);
                 QuestWorkshopRig rig = QuestWorkshopViewerBuilder.Create(
                     root,
                     camera,
@@ -71,7 +80,7 @@ namespace Project.Editor
                     )
                     .GetComponentInChildren<GrimoireProp>(true);
                 GrimoireProp template = UnityEngine.Object.Instantiate(master);
-                GrimoireSceneInstaller.CreateStationPage(
+                GrimoireSceneInstaller.CreateBookPage(
                     template,
                     root.GetComponentInChildren<OVRCameraRig>(true)
                 );
@@ -87,7 +96,11 @@ namespace Project.Editor
                 (LineRenderer left, LineRenderer right) = RoomHandLasers.Create(
                     root
                 );
-                session.BindQuest(rig, book, left, right);
+                PuzzlePracticePlacement placement = ConfigurePlacement(
+                    room,
+                    puzzle
+                );
+                session.BindQuest(rig, placement, book, left, right);
             }
 
             ArtAssetPaths.EnsureParent(path);
@@ -97,6 +110,28 @@ namespace Project.Editor
             }
 
             return path;
+        }
+
+        /// <summary>Links movable props to their height reference.</summary>
+        /// <param name="fixture">Root of the movable puzzle props.</param>
+        /// <param name="puzzle">The authored mechanism and its clues.</param>
+        /// <returns>The placement component for the Quest session.</returns>
+        private static PuzzlePracticePlacement ConfigurePlacement(
+            Transform fixture,
+            EscapeMechanism puzzle
+        )
+        {
+            ParametricFurniture bench = puzzle is AlchemyLab or TiltMaze
+                ? fixture.GetComponentInChildren<ParametricFurniture>()
+                : null;
+            PuzzlePracticePlacement placement =
+                fixture.gameObject.AddComponent<PuzzlePracticePlacement>();
+            placement.Configure(
+                puzzle.transform,
+                bench ? bench.GetComponent<MeshFilter>() : null,
+                puzzle.GetComponentInChildren<SpringChainMotion>()
+            );
+            return placement;
         }
 
         /// <summary>Launches the laboratory on the Quest.</summary>
@@ -124,8 +159,9 @@ namespace Project.Editor
         /// </summary>
         /// <param name="room">The root of the practice scene.</param>
         /// <param name="palette">The production materials.</param>
-        /// <param name="dark">Enclose the room and use candlelight.</param>
-        private static void BuildRoom(
+        /// <param name="dark">Use a black backdrop for the Quest.</param>
+        /// <returns>The walkable collider used for movement and sound.</returns>
+        internal static MeshCollider BuildRoom(
             Transform room,
             SalonPuzzleArt palette,
             bool dark
@@ -137,7 +173,22 @@ namespace Project.Editor
             floor.name = DesktopRoomInput.PracticeFloorName;
             floor.SetParent(room, false);
             floor.localScale = Vector3.one * FloorScale;
-            floor.GetComponent<MeshRenderer>().sharedMaterial = palette.Oak;
+            MeshCollider floorCollider = floor.GetComponent<MeshCollider>();
+            MeshRenderer floorSurface = floor.GetComponent<MeshRenderer>();
+            floorSurface.sharedMaterial = palette.Oak;
+            if (dark)
+            {
+                // Keep the collision floor outside the lighting of the bench.
+                floorSurface.enabled = false;
+                RenderSettings.skybox = null;
+                RenderSettings.ambientMode = AmbientMode.Flat;
+                RenderSettings.ambientLight = Color.black;
+                RenderSettings.ambientIntensity = 0f;
+                RenderSettings.reflectionIntensity = 0f;
+                RenderSettings.fog = false;
+                return floorCollider;
+            }
+
             Vector3 back = Vector3.forward * (Wall.x * UnitConstants.Half);
             back.y = Wall.y * UnitConstants.Half;
             Shape(room, PrimitiveType.Cube, back, Wall, palette.Ink, true);
@@ -164,42 +215,34 @@ namespace Project.Editor
                 palette.Ink,
                 true
             ).localRotation = across;
-            if (dark)
-            {
-                Shape(
-                    room,
-                    PrimitiveType.Cube,
-                    -back + (Vector3.up * Wall.y),
-                    Wall,
-                    palette.Ink,
-                    true
-                );
-                Shape(
-                    room,
-                    PrimitiveType.Cube,
-                    Vector3.up * Wall.y,
-                    new Vector3(
-                        Wall.x,
-                        QuestWorkshopLayout.CeilingDepth,
-                        Wall.x
-                    ),
-                    palette.Ink,
-                    true
-                );
-                RenderSettings.skybox = null;
-                RenderSettings.ambientMode = AmbientMode.Flat;
-                RenderSettings.ambientLight = Color.black;
-                RenderSettings.ambientIntensity = 0f;
-                RenderSettings.reflectionIntensity = 0f;
-                RenderSettings.fog = false;
-                return;
-            }
-
             Light light = Node(nameof(Light), room, PointLight)
                 .gameObject.AddComponent<Light>();
             light.type = LightType.Point;
             light.intensity = LightIntensity;
             light.range = LightRange;
+            return floorCollider;
+        }
+
+        /// <summary>Keeps the candlelit fixture readable from the viewer.</summary>
+        /// <param name="fixture">Root that follows the player's heading.</param>
+        /// <param name="station">Target of the warm spotlight.</param>
+        /// <returns>The shared fill light.</returns>
+        internal static Light LightQuestFixture(
+            Transform fixture,
+            Transform station
+        )
+        {
+            Light light = Node(nameof(Light), fixture, QuestLampPosition)
+                .gameObject.AddComponent<Light>();
+            light.type = LightType.Spot;
+            light.lightmapBakeType = LightmapBakeType.Realtime;
+            light.shadows = LightShadows.None;
+            light.color = QuestLampColor;
+            light.intensity = QuestLampIntensity;
+            light.range = QuestLampRange;
+            light.spotAngle = QuestLampAngle;
+            light.transform.LookAt(station.position);
+            return light;
         }
 
         /// <summary>
@@ -211,12 +254,14 @@ namespace Project.Editor
         /// <param name="quest">
         /// Whether the viewer starts at the room origin.
         /// </param>
+        /// <param name="geometryFolder">Folder for fitted meshes.</param>
         /// <returns>The playable puzzle instance.</returns>
         private static EscapeMechanism BuildPuzzle(
             Transform room,
             SalonPuzzleArt palette,
             EscapePuzzleKind kind,
-            bool quest
+            bool quest,
+            string geometryFolder
         )
         {
             EscapeFixtureBuilder builder = new(palette);
@@ -237,27 +282,7 @@ namespace Project.Editor
                     );
                     return builder.BuildLab(station, LaboratorySize);
                 case EscapePuzzleKind.Cabinet:
-                    BoxCollider cabinet = Shape(
-                            station,
-                            PrimitiveType.Cube,
-                            CaseOffset,
-                            Case,
-                            palette.Oak,
-                            true
-                        )
-                        .GetComponent<BoxCollider>();
-                    cabinet.transform.localScale = Vector3.one;
-                    cabinet.size = Case;
-                    cabinet.GetComponent<MeshRenderer>().enabled = false;
-                    if (quest)
-                    {
-                        AlchemyWorkshopArt.Candle(
-                            station,
-                            QuestWorkshopLayout.CabinetCandle
-                        );
-                    }
-
-                    return builder.BuildCabinet(station, cabinet, ShelfHeights);
+                    return PlaceBookcase(station, builder, geometryFolder);
                 case EscapePuzzleKind.Maze:
                     Vector2 mazeTop = new(Table.x, Table.z);
                     PlaceTable(room, station, palette, mazeTop, kind, quest);
@@ -285,6 +310,55 @@ namespace Project.Editor
                 default:
                     throw new ArgumentOutOfRangeException(nameof(kind));
             }
+        }
+
+        /// <summary>Fits the Salon bookcase to the practice floor.</summary>
+        /// <param name="station">Origin at the front of the bookcase.</param>
+        /// <param name="builder">The production fixture builder.</param>
+        /// <param name="geometryFolder">Folder for the fitted mesh.</param>
+        /// <returns>The playable cabinet assembled on its own boards.</returns>
+        private static BookCabinet PlaceBookcase(
+            Transform station,
+            EscapeFixtureBuilder builder,
+            string geometryFolder
+        )
+        {
+            GameObject prefab = AssetDatabase.LoadAssetAtPath<GameObject>(
+                ArtAssetPaths.FurniturePrefab(
+                    ArtAssetPathsConstants.TallBookcase
+                )
+            );
+            GameObject shell =
+                PrefabUtility.InstantiatePrefab(prefab, station) as GameObject;
+            shell
+                .GetComponent<ParametricFurniture>()
+                .Resize(Case, exactBounds: true);
+            Bounds bounds = shell.GetComponent<MeshFilter>().sharedMesh.bounds;
+            station.localPosition += Vector3.up * bounds.extents.y;
+            shell.transform.SetLocalPositionAndRotation(
+                -new Vector3(bounds.center.x, bounds.center.y, bounds.min.z),
+                Quaternion.identity
+            );
+            BoxCollider envelope = shell.AddComponent<BoxCollider>();
+            envelope.center = bounds.center;
+            envelope.size = bounds.size;
+            float[] boards = BookcaseShelves.Read(
+                envelope,
+                new Pose(station.position, station.rotation)
+            );
+            if (boards.Length == 0)
+            {
+                throw new InvalidOperationException(
+                    GameConfiguration.Text(TextId.Puzzle_InstallFailed)
+                );
+            }
+
+            return builder.BuildCabinet(
+                station,
+                envelope,
+                boards,
+                geometryFolder
+            );
         }
 
         /// <summary>Supports a test station on a fitted workbench.</summary>

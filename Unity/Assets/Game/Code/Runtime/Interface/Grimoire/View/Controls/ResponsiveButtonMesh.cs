@@ -10,6 +10,7 @@ namespace Project.Interface
         private Transform _mesh;
         private RectTransform _surface;
         private float _depth;
+        private float _emphasis = 1f;
 
         /// <summary>Binds a decorative mesh to the button rectangle.</summary>
         /// <param name="mesh">The decorative mesh transform.</param>
@@ -19,6 +20,16 @@ namespace Project.Interface
             this._mesh = mesh;
             this._depth = depth;
             this._surface = (RectTransform)this.transform;
+            this.Resize();
+        }
+
+        /// <summary>
+        /// Resizes the visible relief independently of its hitbox.
+        /// </summary>
+        /// <param name="value">Visual hover or press size multiplier.</param>
+        internal void SetEmphasis(float value)
+        {
+            this._emphasis = value;
             this.Resize();
         }
 
@@ -36,8 +47,8 @@ namespace Project.Interface
             {
                 Vector2 size = this._surface.rect.size;
                 this._mesh.localScale = new Vector3(
-                    size.x,
-                    size.y,
+                    size.x * this._emphasis,
+                    size.y * this._emphasis,
                     this._depth
                 );
             }

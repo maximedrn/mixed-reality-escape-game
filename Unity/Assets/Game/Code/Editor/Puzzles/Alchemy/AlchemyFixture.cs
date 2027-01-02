@@ -3,6 +3,7 @@ namespace Project.Editor
     using Project.Core.Configuration;
     using Project.Core.Constants;
     using Project.Puzzles;
+    using Project.Spatial;
     using UnityEngine;
     using static Project.Editor.Constants.EscapeSetLayout;
     using static Project.Editor.SalonPuzzleArt;
@@ -35,45 +36,6 @@ namespace Project.Editor
                 TextId.Escape_RecipeHeading
             );
             return lab;
-        }
-
-        /// <summary>Creates a budgeted burst of alchemy particles.</summary>
-        /// <param name="bowl">The mixing point.</param>
-        /// <param name="material">
-        /// The corresponding translucent surface.
-        /// </param>
-        /// <param name="size">The visible particle size in meters.</param>
-        /// <returns>The reusable small burst emitter.</returns>
-        private static ParticleSystem Vapor(
-            Transform bowl,
-            Material material,
-            float size
-        )
-        {
-            ParticleSystem vapor = Node(
-                nameof(ParticleSystem),
-                bowl,
-                Vector3.zero
-            )
-                .gameObject.AddComponent<ParticleSystem>();
-            ParticleSystem.MainModule main = vapor.main;
-            main.playOnAwake = false;
-            main.startLifetime = VaporLife;
-            main.startSize = size;
-            main.startSpeed = VaporSpeed;
-            main.maxParticles = VaporLimit;
-            main.startColor = material.color;
-            ParticleSystem.EmissionModule emission = vapor.emission;
-            emission.enabled = false;
-            ParticleSystemRenderer renderer =
-                vapor.GetComponent<ParticleSystemRenderer>();
-            renderer.sharedMaterial = material;
-            vapor.transform.localRotation = Quaternion.Euler(
-                -Constants.SalonEscapeLayout.DialTick,
-                0f,
-                0f
-            );
-            return vapor;
         }
 
         /// <summary>Makes an unlabelled bottle and fits its contacts.</summary>
@@ -150,7 +112,10 @@ namespace Project.Editor
                 ),
                 VialPresentation.Liquid()
             );
-            ParticleSystem bubbles = Vapor(rim, this._palette.Lit, VaporSize);
+            ParticleSystem bubbles = ParticleEffectAuthoring.Attach(
+                ParticleEffectKind.AlchemyBubbles,
+                rim
+            );
             lab.BindTable(
                 vials,
                 rim,

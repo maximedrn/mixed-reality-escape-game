@@ -56,19 +56,16 @@ namespace Project.Editor
             bool keepUnmatched
         )
         {
-            string scanPath = Path.Combine(
-                Path.GetDirectoryName(sourceScene),
-                RoomSnapshotFileConstants.ScanFileName
-            );
-            Directory.CreateDirectory(LocalRoot);
-            string folder = AssetDatabase.GenerateUniqueAssetPath(
-                string.Format(GenerateFormat, LocalRoot, DateTime.Now)
-            );
-            string scenePath = string.Format(GenerateFormat2, folder);
-            Directory.CreateDirectory(folder);
-            AssetDatabase.Refresh();
+            string scanPath = RoomContentPaths.MrukFile(sourceScene);
+            string scenePath = RoomContentPaths.NewGameScene(DateTime.Now);
+            string folder = RoomContentPaths.ScanSpaceFolder(scenePath);
+            string mrukFolder = RoomContentPaths.MrukFolder(scenePath);
             try
             {
+                Directory.CreateDirectory(RoomContentPaths.Scenes);
+                Directory.CreateDirectory(folder);
+                Directory.CreateDirectory(mrukFolder);
+                AssetDatabase.Refresh();
                 if (!AssetDatabase.CopyAsset(sourceScene, scenePath))
                 {
                     throw new IOException(
@@ -170,20 +167,10 @@ namespace Project.Editor
                 }
 
                 FixedRoomRenderBudget.Configure(root, scenePath);
-                File.Copy(
-                    scanPath,
-                    string.Format(
-                        GenerateFormat4,
-                        folder,
-                        RoomSnapshotFileConstants.ScanFileName
-                    )
-                );
+                File.Copy(scanPath, RoomContentPaths.MrukFile(scenePath));
                 string sourceName =
                     ScanSpace + Path.GetExtension(scanSpacePath);
-                File.Copy(
-                    scanSpacePath,
-                    string.Format(GenerateFormat4, folder, sourceName)
-                );
+                File.Copy(scanSpacePath, Path.Combine(folder, sourceName));
                 int replacedFurniture = keepUnmatched
                     ? replaced.Count
                     : captured.Count;
@@ -205,7 +192,7 @@ namespace Project.Editor
                     [RecordReplacedFurniture] = replacedFurniture,
                 };
                 File.WriteAllText(
-                    string.Format(GenerateFormat5, folder),
+                    Path.Combine(folder, ScanSpaceAlignmentJson),
                     record.ToString()
                 );
                 AssetDatabase.Refresh();
@@ -235,7 +222,9 @@ namespace Project.Editor
             catch
             {
                 EditorSceneManager.OpenScene(sourceScene);
+                AssetDatabase.DeleteAsset(scenePath);
                 AssetDatabase.DeleteAsset(folder);
+                AssetDatabase.DeleteAsset(mrukFolder);
                 throw;
             }
             finally
@@ -258,7 +247,7 @@ namespace Project.Editor
                 return;
             }
 
-            string folder = Path.GetDirectoryName(scenePath);
+            string folder = RoomContentPaths.ScanSpaceFolder(scenePath);
             string recordPath = Path.Combine(folder, ScanSpaceAlignmentJson);
             if (!File.Exists(recordPath))
             {

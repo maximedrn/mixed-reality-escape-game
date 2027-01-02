@@ -154,7 +154,13 @@ namespace Project.Editor
         /// </summary>
         /// <param name="table">The measured tabletop frame.</param>
         /// <param name="at">The center of the tabletop.</param>
-        internal static void Candle(Transform table, Vector3 at)
+        /// <param name="power">Optional scale of the candle light.</param>
+        /// <returns>The complete candle, including its light and flame.</returns>
+        internal static Transform Candle(
+            Transform table,
+            Vector3 at,
+            float? power = null
+        )
         {
             Transform root = Node(
                 Constants.RoomDecorationConstants.Candle,
@@ -189,8 +195,9 @@ namespace Project.Editor
             RoomDecorationInstaller.BindFixture(
                 root.gameObject,
                 candle: true,
-                powerScale: CandlePowerScale
+                powerScale: power ?? CandlePowerScale
             );
+            return root;
         }
 
         /// <summary>Fits a static collider to a cast iron surface.</summary>

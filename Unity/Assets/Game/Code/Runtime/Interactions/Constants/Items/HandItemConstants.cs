@@ -3,6 +3,15 @@ namespace Project.Interactions.Constants
     /// <summary>Capacity of the allocation-free item overlap query.</summary>
     internal static class HandItemConstants
     {
+        /// <summary>Extra index extension needed to indicate a shelf.</summary>
+        internal const float PlacementPointLead = .017f;
+
+        /// <summary>Pointing tolerance around a narrow shelf opening.</summary>
+        internal const float PlacementRayPadding = .035f;
+
+        /// <summary>Time to retain the selected opening as fingers close.</summary>
+        internal const float PlacementAimMemory = .27f;
+
         /// <summary>Fragment count for a shattered flask.</summary>
         internal const int VialFragments = 14;
 

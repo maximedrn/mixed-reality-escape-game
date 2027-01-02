@@ -12,9 +12,6 @@ namespace Project.Editor.Constants
         internal const string ScanImports =
             "Assets/_LocalRoomPreview/Imports/ScanSpace";
 
-        /// <summary>Basename of the capture in its own folder.</summary>
-        internal const string ScanCapture = "ScanSpace.json";
-
         /// <summary>Folder for the four generated rehearsal scenes.</summary>
         internal const string PuzzleScenes =
             "Assets/Game/Content/Scenes/Tests/Puzzles";

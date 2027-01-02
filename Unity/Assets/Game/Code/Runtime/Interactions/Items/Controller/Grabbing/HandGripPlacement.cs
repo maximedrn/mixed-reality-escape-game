@@ -38,8 +38,16 @@ namespace Project.Interactions
             {
                 Vector3 target =
                     inverse * ((pinch ?? web ?? worldPalm) - wrist.position);
-                Vector3 axis = ring.rotation * Vector3.forward;
-                rotation = Orient(rotation, axis, target - palm, normal);
+                if (grip.SeatsSpine)
+                {
+                    rotation = SpineRotation(target - palm, normal);
+                }
+                else
+                {
+                    Vector3 axis = ring.rotation * Vector3.forward;
+                    rotation = Orient(rotation, axis, target - palm, normal);
+                }
+
                 return new Pose(target - (rotation * ring.position), rotation);
             }
 
@@ -57,6 +65,29 @@ namespace Project.Interactions
             );
             Vector3 offset = palm + (normal * depth) - (rotation * center);
             return new Pose(offset, rotation);
+        }
+
+        /// <summary>Places the covers on opposite sides of the pinch.</summary>
+        /// <param name="direction">Direction from the palm to the grip.</param>
+        /// <param name="normal">Wrist-space normal for this hand.</param>
+        /// <returns>Rotation with the binding inward and the pages outward.</returns>
+        private static Quaternion SpineRotation(
+            Vector3 direction,
+            Vector3 normal
+        )
+        {
+            Vector3 outward = Vector3
+                .ProjectOnPlane(direction, normal)
+                .normalized;
+            if (outward == Vector3.zero)
+            {
+                outward = Vector3.forward;
+            }
+
+            return Quaternion.LookRotation(
+                outward,
+                Vector3.Cross(outward, normal)
+            );
         }
 
         /// <summary>

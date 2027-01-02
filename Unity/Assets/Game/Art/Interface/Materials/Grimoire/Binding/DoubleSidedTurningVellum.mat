@@ -7,7 +7,7 @@ Material:
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_Name: Double-sided turning vellum
+  m_Name: DoubleSidedTurningVellum
   m_Shader: {fileID: 4800000, guid: 7923f36d05444184e9a2b612c9fe8c34, type: 3}
   m_Parent: {fileID: 0}
   m_ModifiedSerializedProperties: 0
@@ -32,13 +32,13 @@ Material:
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     - _Paper:
-        m_Texture: {fileID: 2800000, guid: d0a8e243851d07e4c9e755ab086a7c81, type: 2}
+        m_Texture: {fileID: 2800000, guid: ee427e027beccae498382adf7c5a57b5, type: 2}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     m_Ints: []
     m_Floats:
     - _Reverse: 0
     m_Colors:
-    - _PaperColor: {r: 0.7, g: 0.56, b: 0.36999997, a: 1}
+    - _PaperColor: {r: 0.98039216, g: 0.9098039, b: 0.77254903, a: 1}
   m_BuildTextureStacks: []
   m_AllowLocking: 1

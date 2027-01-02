@@ -3,20 +3,37 @@
   // Configuration Tohannic. Les commentaires sont acceptés par le chargeur.
   "version": 2,
   "locale": "fr",
-  // These motifs must be distinct and match the six numbered clue entries.
-  "bookMarks": {
-    "one": "I",
-    "two": "II",
-    "three": "III",
-    "four": "IV",
-    "five": "V",
-    "six": "VI"
+  "hiding": {
+    "leaveBarrel": "Sors du tonneau et rejoins le cercle blanc\n{0} s",
+    "climbOut": "Reviens dans le cercle, à l’intérieur du tonneau\n{0} s",
+    "returnZone": "Reviens dans le cercle blanc\n{0} s",
+    "expired": "Tu n’as pas rejoint la zone de retour à temps.",
+    "roomWaiting": "Recherche de la pièce.\nRegarde autour de toi ou termine la configuration de l’espace du Quest.",
+    "roomPermission": "Autorise l’accès aux données spatiales\npour placer la cachette dans ta pièce.",
+    "roomNoSpace": "Pas assez d’espace libre pour cette cachette.\nVérifie le scan ou essaie dans une autre pièce.",
+    "crossingNoSpace": "Aucun passage dégagé pour la cloison.\nPlace-toi dans une zone libre de la pièce.",
+    "roomPlaced": "Cachette placée sur le sol du scan MRUK.",
+    "workshopInspection": "Le monstre approche du rideau pour l’inspecter.",
+    "workshopClothMoved": "La prise IK du monstre a déplacé le rideau.",
+    "workshopClothClosed": "Le monstre a refermé le rideau."
+  },
+  // Couleurs des reliures dans le même ordre que la palette du meuble.
+  "bookColors": {
+    "one": "Rouge",
+    "two": "Orange",
+    "three": "Jaune",
+    "four": "Vert",
+    "five": "Turquoise",
+    "six": "Bleu",
+    "seven": "Violet",
+    "eight": "Blanc"
   },
   "escape": {
     "audioOutput": "[Audio Salon] Volume {0:F2}, crête du mix {1:F4}, sortie {2} Hz, musique active {3}, crête de la piste {4:F4}.",
     "cabinet": "L’armoire des livres interdits",
-    "cabinetHelp": "1. Relève les motifs sur les tranches.\n2. Compare les essais consignés sur cette page.\n3. Range quatre livres distincts, de gauche à droite.",
-    "bookClue": "{0}  /  {1} justes · {2} ailleurs · {3} absents",
+    "cabinetHelp": "Huit livres de couleur t’attendent en haut. Place-en six dans les ouvertures, du rayon le plus haut au plus bas et de gauche à droite. Livre en main, pointe une ouverture et pince. En cas d’erreur, les ouvertures et les indices changent.",
+    "bookCounts": "{0} bien placés\n{1} ailleurs · {2} absents",
+    "bookClue": "{0}  /  {1} bien placés · {2} mal placés · {3} absents",
     "alchemy": "Le laboratoire d’alchimie",
     "dose": "{0}  /  {1} dose(s)",
     "carmine": "Rouge carmin",
@@ -139,14 +156,41 @@
     "curtainOpenRight": "Rideau · vers la droite"
   },
   "workspace": {
+    "roomCapture": {
+      "title": "Exporter une pièce du Quest",
+      "instruction": "Mets le casque pour que Meta localise la pièce. Les captures déjà préparées sur ce casque restent disponibles.",
+      "open": "Ouvrir la capture sur le Quest",
+      "refresh": "Actualiser les pièces",
+      "waiting": "En attente des pièces du Quest…",
+      "room": "Pièce scannée",
+      "active": "Pièce active",
+      "noFile": "Export à préparer",
+      "notReady": "Place-toi dans cette pièce avec l’application de capture ouverte, puis actualise la liste.",
+      "download": "Exporter la pièce sélectionnée",
+      "create": "Créer une pièce de jeu",
+      "snapshot": "Capture MRUK (.snapshot.gz)",
+      "combineHelp": "Choisis la capture MRUK et le fichier ScanSpace de la même pièce. Vérifie leur superposition avant de créer la scène de jeu.",
+      "started": "L’outil de capture est ouvert sur le Quest. Mets le casque pour continuer."
+    },
     "adbMissing": "ADB est introuvable dans le SDK Android sélectionné par Unity.",
     "adbTimeout": "Le casque n’a pas répondu dans le délai de la commande ADB.",
     "questMissing": "Branche un Meta Quest et autorise le débogage USB.",
     "multipleQuests": "Plusieurs Quest sont connectés. Garde uniquement le casque à utiliser.",
-    "questStarted": "Tohannic est installé et lancé sur le Quest.",
+    "questStarted": "Le jeu est lancé sur le Quest. Mets le casque pour afficher la scène.",
+    "questStarting": "Préparation du lancement sur le Quest…",
+    "questBusy": "Un lancement Quest est déjà en cours.",
+    "questStopPlay": "Arrête le mode Play de Unity pour lancer la scène sur le Quest.",
+    "questSeeConsole": "Le lancement a échoué. Consulte la Console Unity.",
+    "workshopSceneLoaded": "Atelier chargé sur le Quest · {0} ({1})",
+    "grimoireHome": "Accueil",
+    "grimoireResult": "Résultat",
+    "grimoirePage": "Page du grimoire",
+    "grimoireDifficulty": "Difficulté",
+    "grimoirePreview": "Afficher la page",
     "questDeliveryFailed": "Le lancement sur le Quest a échoué. {0}",
     "scanImported": "Export ScanSpace validé. La commande de combinaison utilisera {0}.",
     "practiceStatus": "Énigme résolue. La clé est disponible.",
+    "practicePlacementObserved": "Poste cadré dans l’atelier · latéral {0:0.00} m, vertical {1:0.00} m, profondeur {2:0.00} m",
     "practiceReset": "Recommencer l’énigme",
     "noQuestApk": "Aucun APK disponible. Lance une compilation Quest depuis le menu Game.",
     "observationRoute": "Trajet A* en cours",
@@ -161,7 +205,10 @@
     "assetCauldron": "Chaudron",
     "assetKey": "Clé d’énigme",
     "assetBook": "Livre marqué · {0}",
-    "assetWeight": "Contrepoids"
+    "assetWeight": "Contrepoids",
+    "menusStart": "Démarrer ouvre l'aperçu de la pause.",
+    "menusResume": "Reprendre affiche un exemple de résultat.",
+    "menusSampleResult": "Exemple de résultat. Aucune partie enregistrée."
   },
   "editor": {
     "roomBudget": {
@@ -388,6 +435,10 @@
   },
   "menu": {
     "title": "Tohannic: No Way Out",
+    "bookTitle": "Tohannic",
+    "bookSubtitle": "NO WAY OUT",
+    "previousDifficulty": "‹",
+    "nextDifficulty": "›",
     "subtitle": "NO WAY OUT",
     "intro": "Explorez la pièce. Résolvez les énigmes.",
     "selectHint": "Touchez ou pincez pour choisir.",
@@ -396,38 +447,22 @@
     "quitConfirm": "Quitter Tohannic: No Way Out ?",
     "play": "Nouvelle partie",
     "tipsTitle": "Conseils",
-    "tips": "Pincez le pouce et l’index pour sélectionner.\n\nLes petits grimoires donnent les indices.\n\nChaque clé ouvre un verrou de la sortie.",
+    "tipPinch": "Pincez le pouce et l'index pour sélectionner.",
+    "tipBooks": "Les petits grimoires donnent les indices.",
+    "tipKeys": "Chaque clé ouvre un verrou de la sortie.",
     "start": "Démarrer",
-    "settings": "Paramètres",
     "back": "Retour",
     "resume": "Reprendre",
     "replay": "Rejouer"
   },
   "prepare": {
-    "title": "Choisir la difficulté",
+    "title": "Nouvelle partie",
     "ready": "Pièce alignée",
     "realign": "Recalage en cours…"
   },
   "objective": {
     "explore": "Explorer la pièce",
     "survive": "Explorer la pièce et survivre au monstre"
-  },
-  "options": {
-    "audio": "Audio",
-    "interface": "Interface",
-    "volume": "Volume général",
-    // Paramètres : {0}.
-    "percent": "{0} %",
-    "decrease": "−",
-    "increase": "+",
-    // Paramètres : {0}.
-    "hudSize": "Taille ATH · {0:P0}",
-    "leftHand": "Main · gauche",
-    "rightHand": "Main · droite",
-    "highContrast": "Contraste · fort",
-    "normalContrast": "Contraste · normal",
-    "reducedMotion": "Animations · réduites",
-    "fullMotion": "Animations · fluides"
   },
   "help": {
     "pauseGesture": "Paume vers le haut, maintenez le pouce et le majeur pour mettre en pause. Le même geste de l’autre main ouvre les indices.",

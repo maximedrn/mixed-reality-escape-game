@@ -225,11 +225,8 @@ namespace Project.Editor
 
             ScanSpaceSceneBuilder.RestoreFirstFurnitureName(group, scenePath);
             string assetPath =
-                Path.GetDirectoryName(scenePath)
-                    .Replace(
-                        ConfigurationProtocol.WindowsPathSeparator,
-                        ConfigurationProtocol.AssetPathSeparator
-                    ) + FurnitureFittedLodsAsset;
+                RoomContentPaths.ScanSpaceFolder(scenePath)
+                + FurnitureFittedLodsAsset;
             long closeTriangles = 0,
                 mediumTriangles = 0,
                 farTriangles = 0;

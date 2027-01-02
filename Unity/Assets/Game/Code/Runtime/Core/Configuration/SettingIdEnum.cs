@@ -717,207 +717,6 @@ namespace Project.Core.Configuration
         Ui_Hud_Gestures_FontSize,
 
         /// <summary>Identifier in the packaged configuration.</summary>
-        Ui_Pause_Relocalized_X,
-
-        /// <summary>Identifier in the packaged configuration.</summary>
-        Ui_Pause_Relocalized_Y,
-
-        /// <summary>Identifier in the packaged configuration.</summary>
-        Ui_Pause_Relocalized_Width,
-
-        /// <summary>Identifier in the packaged configuration.</summary>
-        Ui_Pause_Relocalized_Height,
-
-        /// <summary>Identifier in the packaged configuration.</summary>
-        Ui_Pause_Relocalized_FontSize,
-
-        /// <summary>Identifier in the packaged configuration.</summary>
-        Ui_Pause_Elapsed_X,
-
-        /// <summary>Identifier in the packaged configuration.</summary>
-        Ui_Pause_Elapsed_Y,
-
-        /// <summary>Identifier in the packaged configuration.</summary>
-        Ui_Pause_Elapsed_Width,
-
-        /// <summary>Identifier in the packaged configuration.</summary>
-        Ui_Pause_Elapsed_Height,
-
-        /// <summary>Identifier in the packaged configuration.</summary>
-        Ui_Pause_Elapsed_FontSize,
-
-        /// <summary>Identifier in the packaged configuration.</summary>
-        Ui_Pause_Clock_X,
-
-        /// <summary>Identifier in the packaged configuration.</summary>
-        Ui_Pause_Clock_Y,
-
-        /// <summary>Identifier in the packaged configuration.</summary>
-        Ui_Pause_Clock_Width,
-
-        /// <summary>Identifier in the packaged configuration.</summary>
-        Ui_Pause_Clock_Height,
-
-        /// <summary>Identifier in the packaged configuration.</summary>
-        Ui_Pause_Clock_FontSize,
-
-        /// <summary>Identifier in the packaged configuration.</summary>
-        Ui_Pause_Resume_X,
-
-        /// <summary>Identifier in the packaged configuration.</summary>
-        Ui_Pause_Resume_Y,
-
-        /// <summary>Identifier in the packaged configuration.</summary>
-        Ui_Pause_Settings_X,
-
-        /// <summary>Identifier in the packaged configuration.</summary>
-        Ui_Pause_Settings_Y,
-
-        /// <summary>Identifier in the packaged configuration.</summary>
-        Ui_Pause_Quit_X,
-
-        /// <summary>Identifier in the packaged configuration.</summary>
-        Ui_Pause_Quit_Y,
-
-        /// <summary>Identifier in the packaged configuration.</summary>
-        Ui_Pause_Restart_X,
-
-        /// <summary>Identifier in the packaged configuration.</summary>
-        Ui_Pause_Restart_Y,
-
-        /// <summary>Identifier in the packaged configuration.</summary>
-        Ui_Pause_MainMenu_X,
-
-        /// <summary>Identifier in the packaged configuration.</summary>
-        Ui_Pause_MainMenu_Y,
-
-        /// <summary>Identifier in the packaged configuration.</summary>
-        Ui_Options_Audio_X,
-
-        /// <summary>Identifier in the packaged configuration.</summary>
-        Ui_Options_Audio_Y,
-
-        /// <summary>Identifier in the packaged configuration.</summary>
-        Ui_Options_Interface_X,
-
-        /// <summary>Identifier in the packaged configuration.</summary>
-        Ui_Options_Interface_Y,
-
-        /// <summary>Identifier in the packaged configuration.</summary>
-        Ui_Options_Back_X,
-
-        /// <summary>Identifier in the packaged configuration.</summary>
-        Ui_Options_Back_Y,
-
-        /// <summary>Identifier in the packaged configuration.</summary>
-        Ui_Options_Volume_X,
-
-        /// <summary>Identifier in the packaged configuration.</summary>
-        Ui_Options_Volume_Y,
-
-        /// <summary>Identifier in the packaged configuration.</summary>
-        Ui_Options_Volume_Width,
-
-        /// <summary>Identifier in the packaged configuration.</summary>
-        Ui_Options_Volume_Height,
-
-        /// <summary>Identifier in the packaged configuration.</summary>
-        Ui_Options_Volume_FontSize,
-
-        /// <summary>Identifier in the packaged configuration.</summary>
-        Ui_Options_Percent_X,
-
-        /// <summary>Identifier in the packaged configuration.</summary>
-        Ui_Options_Percent_Y,
-
-        /// <summary>Identifier in the packaged configuration.</summary>
-        Ui_Options_Percent_Width,
-
-        /// <summary>Identifier in the packaged configuration.</summary>
-        Ui_Options_Percent_Height,
-
-        /// <summary>Identifier in the packaged configuration.</summary>
-        Ui_Options_Percent_FontSize,
-
-        /// <summary>Identifier in the packaged configuration.</summary>
-        Ui_Options_Decrease_X,
-
-        /// <summary>Identifier in the packaged configuration.</summary>
-        Ui_Options_Decrease_Y,
-
-        /// <summary>Identifier in the packaged configuration.</summary>
-        Ui_Options_SetVolumeArg1,
-
-        /// <summary>Identifier in the packaged configuration.</summary>
-        Ui_Options_Decrease_Height,
-
-        /// <summary>Identifier in the packaged configuration.</summary>
-        Ui_Options_Decrease_Width,
-
-        /// <summary>Identifier in the packaged configuration.</summary>
-        Ui_Options_Increase_X,
-
-        /// <summary>Identifier in the packaged configuration.</summary>
-        Ui_Options_Increase_Y,
-
-        /// <summary>Identifier in the packaged configuration.</summary>
-        Ui_Options_SetVolumeArg12,
-
-        /// <summary>Identifier in the packaged configuration.</summary>
-        Ui_Options_Increase_Height,
-
-        /// <summary>Identifier in the packaged configuration.</summary>
-        Ui_Options_Increase_Width,
-
-        /// <summary>Identifier in the packaged configuration.</summary>
-        Ui_Options_HudSize_X,
-
-        /// <summary>Identifier in the packaged configuration.</summary>
-        Ui_Options_HudSize_Y,
-
-        /// <summary>Identifier in the packaged configuration.</summary>
-        Ui_Options_UiScale,
-
-        /// <summary>Identifier in the packaged configuration.</summary>
-        Ui_Options_UiScale2,
-
-        /// <summary>Identifier in the packaged configuration.</summary>
-        Ui_Options_UiScale3,
-
-        /// <summary>Identifier in the packaged configuration.</summary>
-        Ui_Options_UiScale4,
-
-        /// <summary>Identifier in the packaged configuration.</summary>
-        Ui_Options_HudSize_Height,
-
-        /// <summary>Identifier in the packaged configuration.</summary>
-        Ui_Options_LeftHand_X,
-
-        /// <summary>Identifier in the packaged configuration.</summary>
-        Ui_Options_LeftHand_Y,
-
-        /// <summary>Identifier in the packaged configuration.</summary>
-        Ui_Options_LeftHand_Height,
-
-        /// <summary>Identifier in the packaged configuration.</summary>
-        Ui_Options_HighContrast_X,
-
-        /// <summary>Identifier in the packaged configuration.</summary>
-        Ui_Options_HighContrast_Y,
-
-        /// <summary>Identifier in the packaged configuration.</summary>
-        Ui_Options_HighContrast_Height,
-
-        /// <summary>Identifier in the packaged configuration.</summary>
-        Ui_Options_ReducedMotion_X,
-
-        /// <summary>Identifier in the packaged configuration.</summary>
-        Ui_Options_ReducedMotion_Y,
-
-        /// <summary>Identifier in the packaged configuration.</summary>
-        Ui_Options_ReducedMotion_Height,
-
-        /// <summary>Identifier in the packaged configuration.</summary>
         Ui_Help_PauseGesture_X,
 
         /// <summary>Identifier in the packaged configuration.</summary>
@@ -969,124 +768,7 @@ namespace Project.Core.Configuration
         Ui_Help_Back_Y,
 
         /// <summary>Identifier in the packaged configuration.</summary>
-        Ui_Confirm_ConfirmMessage_X,
-
-        /// <summary>Identifier in the packaged configuration.</summary>
-        Ui_Confirm_ConfirmMessage_Width,
-
-        /// <summary>Identifier in the packaged configuration.</summary>
-        Ui_Confirm_ConfirmMessage_Height,
-
-        /// <summary>Identifier in the packaged configuration.</summary>
-        Ui_Confirm_ConfirmMessage_FontSize,
-
-        /// <summary>Identifier in the packaged configuration.</summary>
-        Ui_Confirm_Accept_X,
-
-        /// <summary>Identifier in the packaged configuration.</summary>
-        Ui_Confirm_Accept_Y,
-
-        /// <summary>Identifier in the packaged configuration.</summary>
-        Ui_Confirm_Cancel_X,
-
-        /// <summary>Identifier in the packaged configuration.</summary>
-        Ui_Confirm_Cancel_Y,
-
-        /// <summary>Identifier in the packaged configuration.</summary>
-        Ui_Result_ResultReason_X,
-
-        /// <summary>Identifier in the packaged configuration.</summary>
-        Ui_Result_ResultReason_Y,
-
-        /// <summary>Identifier in the packaged configuration.</summary>
-        Ui_Result_ResultReason_Width,
-
-        /// <summary>Identifier in the packaged configuration.</summary>
-        Ui_Result_ResultReason_Height,
-
-        /// <summary>Identifier in the packaged configuration.</summary>
-        Ui_Result_ResultReason_FontSize,
-
-        /// <summary>Identifier in the packaged configuration.</summary>
-        Ui_Result_Elapsed_X,
-
-        /// <summary>Identifier in the packaged configuration.</summary>
-        Ui_Result_Elapsed_Y,
-
-        /// <summary>Identifier in the packaged configuration.</summary>
-        Ui_Result_Elapsed_Width,
-
-        /// <summary>Identifier in the packaged configuration.</summary>
-        Ui_Result_Elapsed_Height,
-
-        /// <summary>Identifier in the packaged configuration.</summary>
-        Ui_Result_Elapsed_FontSize,
-
-        /// <summary>Identifier in the packaged configuration.</summary>
-        Ui_Result_Clock_X,
-
-        /// <summary>Identifier in the packaged configuration.</summary>
-        Ui_Result_Clock_Y,
-
-        /// <summary>Identifier in the packaged configuration.</summary>
-        Ui_Result_Clock_Width,
-
-        /// <summary>Identifier in the packaged configuration.</summary>
-        Ui_Result_Clock_Height,
-
-        /// <summary>Identifier in the packaged configuration.</summary>
-        Ui_Result_Clock_FontSize,
-
-        /// <summary>Identifier in the packaged configuration.</summary>
-        Ui_Result_DifficultyName_X,
-
-        /// <summary>Identifier in the packaged configuration.</summary>
-        Ui_Result_DifficultyName_Y,
-
-        /// <summary>Identifier in the packaged configuration.</summary>
-        Ui_Result_DifficultyName_Width,
-
-        /// <summary>Identifier in the packaged configuration.</summary>
-        Ui_Result_DifficultyName_Height,
-
-        /// <summary>Identifier in the packaged configuration.</summary>
-        Ui_Result_DifficultyName_FontSize,
-
-        /// <summary>Identifier in the packaged configuration.</summary>
-        Ui_Result_Hints_X,
-
-        /// <summary>Identifier in the packaged configuration.</summary>
-        Ui_Result_Hints_Y,
-
-        /// <summary>Identifier in the packaged configuration.</summary>
-        Ui_Result_Hints_Width,
-
-        /// <summary>Identifier in the packaged configuration.</summary>
-        Ui_Result_Hints_Height,
-
-        /// <summary>Identifier in the packaged configuration.</summary>
-        Ui_Result_Hints_FontSize,
-
-        /// <summary>Identifier in the packaged configuration.</summary>
-        Ui_Result_Replay_X,
-
-        /// <summary>Identifier in the packaged configuration.</summary>
-        Ui_Result_Replay_Y,
-
-        /// <summary>Identifier in the packaged configuration.</summary>
-        Ui_Result_MainMenu_X,
-
-        /// <summary>Identifier in the packaged configuration.</summary>
-        Ui_Result_MainMenu_Y,
-
-        /// <summary>Identifier in the packaged configuration.</summary>
         Ui_B_PlayOneShotArg2,
-
-        /// <summary>Identifier in the packaged configuration.</summary>
-        Ui_Preferences_UiScale,
-
-        /// <summary>Identifier in the packaged configuration.</summary>
-        Ui_Preferences_UiScale2,
 
         /// <summary>Identifier in the packaged configuration.</summary>
         Ui_Audio_Rate,
@@ -3865,21 +3547,6 @@ namespace Project.Core.Configuration
         Monster_Navigation_Height,
 
         /// <summary>Identifier in the packaged configuration.</summary>
-        Ui_Preferences_Volume,
-
-        /// <summary>Identifier in the packaged configuration.</summary>
-        Ui_Preferences_HudScale,
-
-        /// <summary>Identifier in the packaged configuration.</summary>
-        Ui_Preferences_LeftHand,
-
-        /// <summary>Identifier in the packaged configuration.</summary>
-        Ui_Preferences_HighContrast,
-
-        /// <summary>Identifier in the packaged configuration.</summary>
-        Ui_Preferences_ReducedMotion,
-
-        /// <summary>Identifier in the packaged configuration.</summary>
         Ui_Colors_HudGold_R,
 
         /// <summary>Identifier in the packaged configuration.</summary>
@@ -4674,5 +4341,104 @@ namespace Project.Core.Configuration
 
         /// <summary>Maximum iterations of the strike arm solver.</summary>
         Monster_Animation_Strike_SolverIterations,
+
+        /// <summary>Exposure multiplier at the last remaining heart.</summary>
+        Ui_Injury_CriticalExposure,
+
+        /// <summary>Peripheral darkening at the last remaining heart.</summary>
+        Ui_Injury_CriticalVignette,
+
+        /// <summary>Heartbeat rate when two hearts remain.</summary>
+        Ui_Injury_BloodBpm,
+
+        /// <summary>Heartbeat rate when one heart remains.</summary>
+        Ui_Injury_CriticalBpm,
+
+        /// <summary>Listening level of the player's heartbeat.</summary>
+        Ui_Injury_HeartbeatVolume,
+
+        /// <summary>Opacity modulation at the peak of one beat.</summary>
+        Ui_Injury_HeartbeatPulse,
+
+        /// <summary>Inward spread of the peripheral blood texture.</summary>
+        Ui_Injury_BloodCoverage,
+
+        /// <summary>Shortest quiet interval between monster breaths.</summary>
+        Monster_Sound_BreathGapMin,
+
+        /// <summary>Longest quiet interval between monster breaths.</summary>
+        Monster_Sound_BreathGapMax,
+
+        /// <summary>Normalized frame for breathing after listening.</summary>
+        Monster_Sound_ListeningBreathPhase,
+
+        /// <summary>Breath timing in the stun recovery clip.</summary>
+        Monster_Sound_RecoveryBreathPhase,
+
+        /// <summary>Contact distance for table Foley.</summary>
+        Monster_Sound_TableContactDistance,
+
+        /// <summary>Left-foot plant in each half of the walking clip.</summary>
+        Monster_Sound_Gait_LoopPlant,
+
+        /// <summary>Right-foot drag in each half of the walking clip.</summary>
+        Monster_Sound_Gait_LoopDrag,
+
+        /// <summary>Left-foot plant in the walk start and stop clips.</summary>
+        Monster_Sound_Gait_TransitionPlant,
+
+        /// <summary>Right-foot drag in the walk start and stop clips.</summary>
+        Monster_Sound_Gait_TransitionDrag,
+
+        /// <summary>Left-foot plant when crossing a doorway.</summary>
+        Monster_Sound_Gait_DoorPlant,
+
+        /// <summary>Right-foot drag when crossing a doorway.</summary>
+        Monster_Sound_Gait_DoorDrag,
+
+        /// <summary>Headphone level of the player's reaction to a hit.</summary>
+        Monster_Sound_PlayerImpactVolume,
+
+        /// <summary>Volume of the opening grimoire's positional cue.</summary>
+        Ui_Book_OpeningCueVolume,
+
+        /// <summary>Volume of spatial grimoire interactions.</summary>
+        Ui_Book_FoleyVolume,
+
+        /// <summary>Grace period for a missed floor sample by the shadow.</summary>
+        Room_Shadow_FloorGrace,
+
+        /// <summary>Time to correct an illegal barrel crossing.</summary>
+        Hiding_GraceSeconds,
+
+        /// <summary>How recent the last direct view at the entrance must be.</summary>
+        Hiding_WitnessSeconds,
+
+        /// <summary>Distance at which a patrol may inspect a hiding spot.</summary>
+        Hiding_PatrolDistance,
+
+        /// <summary>Inspection probability per pass.</summary>
+        Hiding_PatrolChance,
+
+        /// <summary>Arrival tolerance at the hiding spot.</summary>
+        Hiding_InspectionReach,
+
+        /// <summary>Time to look inside before resuming the patrol.</summary>
+        Hiding_PeekSeconds,
+
+        /// <summary>Facing threshold for handing off to the grab animation.</summary>
+        Hiding_FacingDot,
+
+        /// <summary>Heading alignment required for a curtain grip.</summary>
+        Hiding_CurtainFacingDot,
+
+        /// <summary>Exposure under the closed barrel lid.</summary>
+        Hiding_BarrelExposure,
+
+        /// <summary>Time a discovered cover stays open after inspection.</summary>
+        Hiding_RevealSeconds,
+
+        /// <summary>Time before the test monster walks to the curtain.</summary>
+        Hiding_WorkshopInspectionDelay,
     }
 }

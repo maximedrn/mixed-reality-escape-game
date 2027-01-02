@@ -8,6 +8,7 @@ namespace Project.Editor
     using Project.Editor.Constants;
     using Project.Interactions;
     using Project.Puzzles;
+    using Project.Spatial;
     using Project.Spatial.Constants;
     using Project.Spatial.Infrastructure;
     using UnityEditor;
@@ -207,14 +208,23 @@ namespace Project.Editor
                 Transform flame = holder ? holder.Find(Flame) : null;
                 if (flame)
                 {
-                    float scale = holder.GetComponentInParent<AlchemyLab>()
-                        ? AlchemyWorkshopLayout.CandlePowerScale
-                        : 1f;
+                    float scale =
+                        holder.GetComponentInParent<EscapeMechanism>() switch
+                        {
+                            AlchemyLab =>
+                                AlchemyWorkshopLayout.CandlePowerScale,
+                            BookCabinet => BookcaseDisplayLayout.CandlePower,
+                            _ => 1f,
+                        };
                     FixCandle(holder.gameObject);
                     FinishCandle(holder.gameObject, light, flame, scale);
                     if (!light.GetComponent<TorchFlicker>())
                     {
                         AnimateCandle(light, flame);
+                    }
+                    else
+                    {
+                        AddFireEmbers(flame, true);
                     }
                 }
             }
@@ -1007,40 +1017,34 @@ namespace Project.Editor
         /// <summary>Adds small drifting embers to a saved flame.</summary>
         /// <param name="flame">The mesh carrying the effect.</param>
         /// <param name="candle">Whether the source is a candle wick.</param>
-        private static void AddFireEmbers(Transform flame, bool candle)
+        internal static void AddFireEmbers(Transform flame, bool candle)
         {
-            if (flame.Find(CandleEmbers))
+            Transform previous = flame.Find(CandleEmbers);
+            ParticleEffectKind kind = candle
+                ? ParticleEffectKind.CandleEmbers
+                : ParticleEffectKind.TorchEmbers;
+            if (previous && ParticleEffectAuthoring.Uses(previous, kind))
             {
                 return;
             }
 
-            Transform trail = new GameObject(CandleEmbers).transform;
-            trail.SetParent(flame, false);
+            if (previous)
+            {
+                Object.DestroyImmediate(previous.gameObject);
+            }
+
+            ParticleSystem sparks = ParticleEffectAuthoring.Attach(kind, flame);
+            sparks.name = CandleEmbers;
             Bounds fire = flame.GetComponent<Renderer>().bounds;
-            trail.position = fire.center + (Vector3.up * fire.extents.y);
-            trail.rotation = Quaternion.LookRotation(
-                Vector3.up,
-                Vector3.forward
+            sparks.transform.position =
+                fire.center + (Vector3.up * fire.extents.y);
+            // The wick mesh is scaled non-uniformly. The particle cone stays in metres.
+            sparks.transform.rotation = Quaternion.identity;
+            sparks.transform.localScale = new Vector3(
+                1f / flame.lossyScale.x,
+                1f / flame.lossyScale.y,
+                1f / flame.lossyScale.z
             );
-            ParticleSystem sparks =
-                trail.gameObject.AddComponent<ParticleSystem>();
-            sparks.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
-            ParticleSystem.MainModule main = sparks.main;
-            main.simulationSpace = ParticleSystemSimulationSpace.World;
-            main.scalingMode = ParticleSystemScalingMode.Shape;
-            main.maxParticles = CandleEmberLimit;
-            main.startColor = Amber;
-            main.startSize = candle ? CandleEmberSize : TorchEmberSize;
-            main.startLifetime = CandleEmberLife;
-            main.startSpeed = candle ? CandleEmberSpeed : TorchEmberSpeed;
-            ParticleSystem.EmissionModule emission = sparks.emission;
-            emission.rateOverTime = candle ? CandleEmberRate : TorchEmberRate;
-            ParticleSystem.ShapeModule shape = sparks.shape;
-            shape.shapeType = ParticleSystemShapeType.Cone;
-            shape.radius = candle ? CandleEmberSize : TorchEmberRadius;
-            shape.angle = EmberSpread;
-            sparks.GetComponent<ParticleSystemRenderer>().sharedMaterial =
-                AssetDatabase.LoadAssetAtPath<Material>(CandleEmberMaterial);
         }
 
         /// <summary>

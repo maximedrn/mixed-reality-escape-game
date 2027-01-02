@@ -1,7 +1,6 @@
 namespace Project.Editor
 {
     using System.Collections.Generic;
-    using System.IO;
     using Project.Core.Constants;
     using UnityEditor;
     using UnityEngine;
@@ -26,12 +25,9 @@ namespace Project.Editor
                 return;
             }
 
-            string folder = Path.GetDirectoryName(room.gameObject.scene.path);
             string path =
-                folder.Replace(
-                    Path.DirectorySeparatorChar,
-                    Path.AltDirectorySeparatorChar
-                ) + FloorAssetSuffix;
+                RoomContentPaths.MrukFolder(room.gameObject.scene.path)
+                + FloorAssetSuffix;
             Mesh shell = AssetDatabase.LoadAssetAtPath<Mesh>(path);
             if (!shell)
             {

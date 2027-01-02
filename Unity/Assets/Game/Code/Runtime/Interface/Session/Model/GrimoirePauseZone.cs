@@ -55,11 +55,7 @@ namespace Project.Interface
             this._alignment = room;
             Transform content = room.ContentTransform;
             this._center = content.InverseTransformPoint(head.position);
-            this._floor = content.TryGetComponent<RoomSnapshotPreview>(
-                out RoomSnapshotPreview snapshot
-            )
-                ? snapshot.RoomBounds.min.y
-                : 0f;
+            this._floor = Floor(content);
             this._center.y =
                 this._floor
                 + GameConfiguration.Float(SettingId.Ui_PauseZone_Begin_Y);
@@ -232,17 +228,57 @@ namespace Project.Interface
         /// <param name="head">The head.</param>
         /// <param name="pose">Receives the pose.</param>
         /// <returns>Whether the operation succeeded.</returns>
-        public bool TryPlace(Transform head, out Pose pose)
+        public bool TryPlace(Transform head, out Pose pose) =>
+            this.TryPlace(this._alignment, head, this._floor, false, out pose);
+
+        /// <summary>Finds the supported position closest to the gaze.</summary>
+        /// <param name="alignment">Localized room and its floor.</param>
+        /// <param name="head">The tracked view.</param>
+        /// <param name="pose">Room-local placement.</param>
+        /// <returns>Whether a clear position was found.</returns>
+        internal bool TryPlaceOpening(
+            FixedRoomAlignment alignment,
+            Transform head,
+            out Pose pose
+        )
         {
             pose = default;
-            if (!this._alignment.IsLocalized || !head)
+            if (!alignment || !alignment.ContentTransform)
             {
                 return false;
             }
 
-            Transform room = this._alignment.ContentTransform;
+            return this.TryPlace(
+                alignment,
+                head,
+                Floor(alignment.ContentTransform),
+                true,
+                out pose
+            );
+        }
+
+        private static float Floor(Transform room) =>
+            room.TryGetComponent(out RoomSnapshotPreview snapshot)
+                ? snapshot.RoomBounds.min.y
+                : 0f;
+
+        private bool TryPlace(
+            FixedRoomAlignment alignment,
+            Transform head,
+            float floor,
+            bool followGaze,
+            out Pose pose
+        )
+        {
+            pose = default;
+            if (!alignment || !alignment.IsLocalized || !head)
+            {
+                return false;
+            }
+
+            Transform room = alignment.ContentTransform;
             Vector3 headFloor = room.InverseTransformPoint(head.position);
-            headFloor.y = this._floor;
+            headFloor.y = floor;
             Vector3 forward = Vector3
                 .ProjectOnPlane(head.forward, Vector3.up)
                 .normalized;
@@ -255,6 +291,8 @@ namespace Project.Interface
             }
 
             Physics.SyncTransforms();
+            float best = float.PositiveInfinity;
+            float[] bearings = followGaze ? OpeningBearings() : PauseBearings();
             foreach (
                 float distance in new[]
                 {
@@ -276,39 +314,7 @@ namespace Project.Interface
                 }
             )
             {
-                foreach (
-                    float yaw in new[]
-                    {
-                        0f,
-                        -GameConfiguration.Float(
-                            SettingId.Ui_PauseZone_TryPlace_Value7
-                        ),
-                        GameConfiguration.Float(
-                            SettingId.Ui_PauseZone_TryPlace_Value8
-                        ),
-                        -GameConfiguration.Float(
-                            SettingId.Ui_PauseZone_TryPlace_Value9
-                        ),
-                        GameConfiguration.Float(
-                            SettingId.Ui_PauseZone_TryPlace_Value10
-                        ),
-                        -GameConfiguration.Float(
-                            SettingId.Ui_PauseZone_TryPlace_Value11
-                        ),
-                        GameConfiguration.Float(
-                            SettingId.Ui_PauseZone_TryPlace_Value12
-                        ),
-                        GameConfiguration.Float(
-                            SettingId.Ui_PauseZone_TryPlace_Value13
-                        ),
-                        -GameConfiguration.Float(
-                            SettingId.Ui_PauseZone_TryPlace_Value14
-                        ),
-                        GameConfiguration.Float(
-                            SettingId.Ui_PauseZone_TryPlace_Value15
-                        ),
-                    }
-                )
+                foreach (float yaw in bearings)
                 {
                     Vector3 direction = Quaternion.Euler(0, yaw, 0) * forward;
                     Vector3 candidate =
@@ -317,8 +323,15 @@ namespace Project.Interface
                         direction,
                         Vector3.up
                     );
+                    float score = followGaze
+                        ? Vector3.Angle(
+                            head.forward,
+                            Target(candidate) - head.position
+                        )
+                        : 0f;
                     if (
-                        !this.IsPlacementClear(
+                        score >= best
+                        || !this.IsPlacementClear(
                             room,
                             candidate,
                             rotation,
@@ -333,12 +346,71 @@ namespace Project.Interface
                         room.InverseTransformPoint(candidate),
                         Quaternion.Inverse(room.rotation) * rotation
                     );
-                    return true;
+                    if (!followGaze)
+                    {
+                        return true;
+                    }
+
+                    best = score;
                 }
             }
 
-            return false;
+            return float.IsFinite(best);
         }
+
+        private static float[] OpeningBearings()
+        {
+            const int halfTurn = 180;
+            const int interval = 15;
+            float[] bearings = new float[halfTurn / interval * 2];
+            int slot = 1;
+            for (int angle = interval; angle < halfTurn; angle += interval)
+            {
+                bearings[slot++] = angle;
+                bearings[slot++] = -angle;
+            }
+
+            bearings[slot] = halfTurn;
+            return bearings;
+        }
+
+        private static float[] PauseBearings() =>
+            new[]
+            {
+                0f,
+                -GameConfiguration.Float(
+                    SettingId.Ui_PauseZone_TryPlace_Value7
+                ),
+                GameConfiguration.Float(SettingId.Ui_PauseZone_TryPlace_Value8),
+                -GameConfiguration.Float(
+                    SettingId.Ui_PauseZone_TryPlace_Value9
+                ),
+                GameConfiguration.Float(
+                    SettingId.Ui_PauseZone_TryPlace_Value10
+                ),
+                -GameConfiguration.Float(
+                    SettingId.Ui_PauseZone_TryPlace_Value11
+                ),
+                GameConfiguration.Float(
+                    SettingId.Ui_PauseZone_TryPlace_Value12
+                ),
+                GameConfiguration.Float(
+                    SettingId.Ui_PauseZone_TryPlace_Value13
+                ),
+                -GameConfiguration.Float(
+                    SettingId.Ui_PauseZone_TryPlace_Value14
+                ),
+                GameConfiguration.Float(
+                    SettingId.Ui_PauseZone_TryPlace_Value15
+                ),
+            };
+
+        private static Vector3 Target(Vector3 floor) =>
+            floor
+            + Vector3.up
+                * GameConfiguration.Float(
+                    SettingId.Ui_PauseZone_TryPlace_Target
+                );
 
         /// <summary>Computes end.</summary>
         public void End()
@@ -432,14 +504,7 @@ namespace Project.Interface
                 return false;
             }
 
-            Vector3 target =
-                candidate
-                + (
-                    Vector3.up
-                    * GameConfiguration.Float(
-                        SettingId.Ui_PauseZone_TryPlace_Target
-                    )
-                );
+            Vector3 target = Target(candidate);
             Vector3 delta = target - headPosition;
             float maxDistance =
                 delta.magnitude
@@ -456,7 +521,7 @@ namespace Project.Interface
             );
             this.RayHitsRoomGeometry(room, count, ref obstructed);
 
-            if (obstructed)
+            if (obstructed || count == this._rays.Length)
             {
                 return false;
             }

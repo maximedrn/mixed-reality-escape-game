@@ -101,6 +101,54 @@ namespace Project.Puzzles
         /// <param name="player">The current player eye transform.</param>
         public void SetPlayer(Transform player) => this._player = player;
 
+        /// <summary>Checks whether this key can enter a free lock.</summary>
+        /// <param name="body">The body currently held in one hand.</param>
+        /// <param name="slot">The selected lock.</param>
+        /// <returns>Whether the held key can be inserted.</returns>
+        internal bool CanAimKey(Rigidbody body, int slot) =>
+            this.TryFindKey(body, slot, out _);
+
+        /// <summary>Claims the selected lock for the aimed key.</summary>
+        /// <param name="body">The key released by the hand.</param>
+        /// <param name="slot">The lock confirmed by the pinch.</param>
+        internal void InsertAimedKey(Rigidbody body, int slot)
+        {
+            if (this.TryFindKey(body, slot, out int index))
+            {
+                this._keyRack.Reserve(
+                    this._stations[index].Key,
+                    index,
+                    slot,
+                    assisted: true
+                );
+            }
+        }
+
+        private bool TryFindKey(Rigidbody body, int slot, out int index)
+        {
+            index = default;
+            if (!this._playing || !body)
+            {
+                return false;
+            }
+
+            for (int i = 0; i < this._stations.Length; i++)
+            {
+                EscapeMechanism station = this._stations[i];
+                if (
+                    station.Solved
+                    && station.Key.Body == body
+                    && this._keyRack.CanInsert(i, slot)
+                )
+                {
+                    index = i;
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
         /// <summary>
         /// Enables interactions only while the session is live.
         /// </summary>
@@ -168,7 +216,12 @@ namespace Project.Puzzles
             {
                 EscapeMechanism station = this._stations[i];
                 station.Tick(this._player, Time.deltaTime);
-                if (station.Solved && this._progress.Earn(i))
+                if (!station.Solved)
+                {
+                    continue;
+                }
+
+                if (this._progress.Earn(i))
                 {
                     this.WhenProgressChanged?.Invoke();
                 }

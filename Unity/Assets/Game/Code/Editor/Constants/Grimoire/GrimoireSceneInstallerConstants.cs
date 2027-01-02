@@ -9,22 +9,6 @@ namespace Project.Editor.Constants
         internal const string MenuItemTohannicRoomsInstallGrimoireInterface =
             "Tohannic/Rooms/Install Grimoire Interface";
 
-        /// <summary>
-        /// Value used by GrimoireSceneInstaller.InstallLatest.
-        /// </summary>
-        internal const string AssetsLocalRoomPreview =
-            "Assets/_LocalRoomPreview";
-
-        /// <summary>
-        /// Value used by GrimoireSceneInstaller.InstallLatest.
-        /// </summary>
-        internal const string ScanSpace = "*_ScanSpace*";
-
-        /// <summary>
-        /// Value used by GrimoireSceneInstaller.InstallLatest.
-        /// </summary>
-        internal const string SalonUnity = "Salon.unity";
-
         /// <summary>Value used by GrimoireSceneInstaller.Install.</summary>
         internal const string Grimoire = "Grimoire";
 
@@ -191,7 +175,7 @@ namespace Project.Editor.Constants
         /// <summary>Value used by GrimoireSceneInstaller.FontAsset.</summary>
         internal const string FontCharacterSet =
             "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789"
-            + "ÀÂÄÇÉÈÊËÎÏÔÖÙÛÜŒàâäçéèêëîïôöùûüœ’…·•−!?.,:;/%+-() ";
+            + "ÀÂÄÇÉÈÊËÎÏÔÖÙÛÜŒàâäçéèêëîïôöùûüœ’…·•−!?.,:;/%+-() ‹›";
 
         /// <summary>
         /// Value used by GrimoireSceneInstaller.PlaceLectern.

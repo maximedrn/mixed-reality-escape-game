@@ -68,40 +68,16 @@ namespace Project.Spatial.Infrastructure
                 return false;
             }
 
-            MeshRenderer vault = this.Spawn(
-                RoomVaultBuilderConstants.VaultedStoneCeiling,
+            this.FinishVault(
                 shell,
-                ceiling
-            );
-            this.Spawn(
-                RoomVaultBuilderConstants.GroovedGothicTimberArchesAndCornices,
-                ribs,
-                moulding
-            );
-            MeshRenderer infill = this.Spawn(
-                RoomVaultBuilderConstants.UpperWallInfill,
                 lunettes,
-                wall
+                ribs,
+                wall,
+                ceiling,
+                moulding,
+                masonry,
+                mortar
             );
-            if (masonry && mortar)
-            {
-                this.AddMasonry(
-                    vault,
-                    masonry,
-                    mortar,
-                    Vector3.down,
-                    GameConfiguration.Float(Room_Vault_Build_AddMasonryArg5),
-                    GameConfiguration.Float(Room_Vault_Build_AddMasonryArg6)
-                );
-                this.AddMasonry(
-                    infill,
-                    masonry,
-                    mortar,
-                    Vector3.zero,
-                    GameConfiguration.Float(Room_Vault_Build_AddMasonryArg52),
-                    GameConfiguration.Float(Room_Vault_Build_AddMasonryArg62)
-                );
-            }
 
             object formatInput =
                 shell.TriangleCount
@@ -117,6 +93,117 @@ namespace Project.Spatial.Infrastructure
                 )
             );
             return true;
+        }
+
+        internal void BuildWorkshopBay(
+            Vector3[] corners,
+            float floorHeight,
+            Material stone,
+            Material ceiling,
+            Material timber,
+            Material masonry,
+            Material mortar
+        )
+        {
+            Geometry shell = new();
+            Geometry lunettes = new();
+            Geometry ribs = new();
+            Vector3 center =
+                corners.Aggregate(Vector3.zero, (sum, point) => sum + point)
+                / corners.Length;
+            Vector3[] ordered = Ordered(new[] { 0, 1, 2, 3 }, corners)
+                .Select(index => corners[index])
+                .ToArray();
+            float rise = Mathf.Clamp(
+                Vector3.Distance(ordered[0], ordered[1])
+                    * GameConfiguration.Float(Room_Vault_Build_Rise),
+                GameConfiguration.Float(Room_Vault_Build_Rise2),
+                GameConfiguration.Float(Room_Vault_Build_Rise3)
+            );
+            BuildBay(shell, ribs, ordered, center, rise);
+            Dictionary<(int, int), (int, Vector3)> edges = new();
+            for (int i = 0; i < ordered.Length; i++)
+            {
+                edges.Add((i, (i + 1) % ordered.Length), (1, center));
+            }
+
+            BuildBayEdges(
+                center.y,
+                rise,
+                lunettes,
+                ribs,
+                ordered,
+                edges,
+                floorHeight
+            );
+            this.FinishVault(
+                shell,
+                lunettes,
+                ribs,
+                stone,
+                ceiling,
+                timber,
+                masonry,
+                mortar,
+                fullWalls: true
+            );
+        }
+
+        private void FinishVault(
+            Geometry shell,
+            Geometry lunettes,
+            Geometry ribs,
+            Material wall,
+            Material ceiling,
+            Material timber,
+            Material masonry,
+            Material mortar,
+            bool fullWalls = false
+        )
+        {
+            MeshRenderer vault = this.Spawn(
+                VaultedStoneCeiling,
+                shell,
+                ceiling
+            );
+            if (fullWalls)
+            {
+                // Use the fitted ceiling for room-height indicators.
+                vault.gameObject.AddComponent<MeshCollider>().sharedMesh = vault
+                    .GetComponent<MeshFilter>()
+                    .sharedMesh;
+            }
+            this.Spawn(GroovedGothicTimberArchesAndCornices, ribs, timber);
+            MeshRenderer infill = this.Spawn(UpperWallInfill, lunettes, wall);
+            if (!masonry || !mortar)
+            {
+                return;
+            }
+
+            this.AddMasonry(
+                vault,
+                masonry,
+                mortar,
+                Vector3.down,
+                GameConfiguration.Float(Room_Vault_Build_AddMasonryArg5),
+                GameConfiguration.Float(Room_Vault_Build_AddMasonryArg6)
+            );
+            this.AddMasonry(
+                infill,
+                masonry,
+                mortar,
+                Vector3.zero,
+                GameConfiguration.Float(
+                    fullWalls
+                        ? Room_Appearance_AddMasonry_Blocks2
+                        : Room_Vault_Build_AddMasonryArg52
+                ),
+                GameConfiguration.Float(
+                    fullWalls
+                        ? Room_Appearance_AddMasonry_Blocks4
+                        : Room_Vault_Build_AddMasonryArg62
+                )
+            );
         }
 
         /// <summary>Builds bay.</summary>
@@ -595,20 +682,21 @@ namespace Project.Spatial.Infrastructure
             Geometry mesh,
             List<Vector3> arch,
             float spring,
-            Vector3 inward
+            Vector3 inward,
+            float? floorHeight
         )
         {
             float distance = 0f;
+            float bottomY =
+                floorHeight
+                ?? spring + GameConfiguration.Float(Room_Vault_Lunette_Bottom);
+            float vOrigin = floorHeight ?? spring;
             int previousBottom = -1,
                 previousTop = -1;
             for (int i = 0; i < arch.Count; i++)
             {
                 Vector3 top = arch[i];
-                Vector3 bottom = new(
-                    top.x,
-                    spring + GameConfiguration.Float(Room_Vault_Lunette_Bottom),
-                    top.z
-                );
+                Vector3 bottom = new(top.x, bottomY, top.z);
                 if (i > 0)
                 {
                     distance += Vector3.Distance(
@@ -620,7 +708,7 @@ namespace Project.Spatial.Infrastructure
                 int bi = mesh.Vertex(bottom, new Vector2(distance, 0f));
                 int ti = mesh.Vertex(
                     top,
-                    new Vector2(distance, top.y - spring)
+                    new Vector2(distance, top.y - vOrigin)
                 );
                 if (i > 0)
                 {
@@ -1072,7 +1160,8 @@ namespace Project.Spatial.Infrastructure
             Geometry lunettes,
             Geometry ribs,
             Vector3[] points,
-            Dictionary<(int Start, int End), (int Count, Vector3 Center)> edges
+            Dictionary<(int Start, int End), (int Count, Vector3 Center)> edges,
+            float? floorHeight = null
         )
         {
             foreach (
@@ -1114,7 +1203,7 @@ namespace Project.Spatial.Infrastructure
                     inward = -inward;
                 }
 
-                Lunette(lunettes, arch, spring, inward);
+                Lunette(lunettes, arch, spring, inward, floorHeight);
             }
         }
 

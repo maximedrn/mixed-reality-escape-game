@@ -45,6 +45,9 @@ namespace Project.Interface
         private Renderer[] _sigils;
 
         [SerializeField]
+        private GrimoireThemeConfig _theme;
+
+        [SerializeField]
         private Vector3 _roomPosition;
 
         [SerializeField]
@@ -55,6 +58,7 @@ namespace Project.Interface
         [SerializeField]
         private Material _boundaryMaterial;
         private FixedRoomAlignment _alignment;
+        private AudioSource _foley;
         private MaterialPropertyBlock _properties;
         private MeshRenderer[] _dissolveRenderers;
         private double _turnTime = -1;
@@ -145,6 +149,10 @@ namespace Project.Interface
             this._sigils = ornaments;
             this._boundaryMaterial = perimeterMaterial;
         }
+
+        /// <summary>Assigns the ambient glow colors of this book.</summary>
+        /// <param name="theme">Theme of the linked physical interface.</param>
+        public void SetTheme(GrimoireThemeConfig theme) => this._theme = theme;
 
         /// <summary>Sets anchor.</summary>
         /// <param name="room">
@@ -338,6 +346,9 @@ namespace Project.Interface
             this._turnTime = Time.realtimeSinceStartupAsDouble;
             this._leaf.gameObject.SetActive(true);
             this.DeformLeaf(0f);
+            this.PlayFoley(
+                this._theme ? this._theme.PageSound : GrimoireFoley.Page
+            );
             return true;
         }
 
@@ -597,19 +608,13 @@ namespace Project.Interface
                 this._glow.enabled = lightVisible;
             }
 
-            this._glow.color = (this._magical || dissipating) switch
-            {
-                true => new Color(
-                    GameConfiguration.Float(Ui_Book_LateUpdate_Color_R),
-                    GameConfiguration.Float(Ui_Book_LateUpdate_Color_G),
-                    GameConfiguration.Float(Ui_Book_LateUpdate_Color_B)
-                ),
-                false => new Color(
-                    1f,
-                    GameConfiguration.Float(Ui_Book_LateUpdate_Color_G2),
-                    GameConfiguration.Float(Ui_Book_LateUpdate_Color_B2)
-                ),
-            };
+            Color candle = this._theme
+                ? this._theme.Paper
+                : GrimoireThemeDefaults.Parchment;
+            Color amber = this._theme
+                ? this._theme.Pressed
+                : GrimoireThemeDefaults.Pressed;
+            this._glow.color = this._magical || dissipating ? amber : candle;
             this._glow.intensity = dissipating
                 ? GameConfiguration.Float(Ui_Book_LateUpdate_Intensity)
                     * (
@@ -627,16 +632,10 @@ namespace Project.Interface
             {
                 sigil.GetPropertyBlock(this._properties);
                 Color setColorInput =
-                    new Color(
-                        GameConfiguration.Float(
-                            Ui_Book_LateUpdate_SetColorArgument1_R
-                        ),
-                        GameConfiguration.Float(
-                            Ui_Book_LateUpdate_SetColorArgument2_G
-                        ),
-                        GameConfiguration.Float(
-                            Ui_Book_LateUpdate_SetColorArgument3_B
-                        )
+                    (
+                        this._theme
+                            ? this._theme.Hover
+                            : GrimoireThemeDefaults.Amber
                     )
                     * this._magical switch
                     {
@@ -709,6 +708,7 @@ namespace Project.Interface
                     if (Application.isPlaying && animate)
                     {
                         this.Burst();
+                        this.PlayFoley(GrimoireFoley.Summon);
                     }
                 }
                 else
@@ -717,6 +717,7 @@ namespace Project.Interface
                     {
                         this.Burst();
                         this._vanishTime = Time.unscaledTime;
+                        this.PlayFoley(GrimoireFoley.Dissolve);
                     }
                     else
                     {
@@ -726,6 +727,9 @@ namespace Project.Interface
                 }
             }
         }
+
+        private void PlayFoley(AudioClip clip) =>
+            GrimoireFoley.Play(this._book.gameObject, ref this._foley, clip);
 
         /// <summary>Starts or stops the ambient magical particles.</summary>
         /// <param name="visible">The visible.</param>

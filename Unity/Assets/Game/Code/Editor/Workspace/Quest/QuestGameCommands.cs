@@ -18,18 +18,19 @@ namespace Project.Editor
         /// <summary>
         /// Builds and launches one workshop entry on the Quest.
         /// </summary>
-        /// <param name="index">The scene index in the workshop APK.</param>
+        /// <param name="name">Name of the selected workshop.</param>
+        /// <param name="generate">Builder for that workshop scene.</param>
         /// <returns>The preview delivery operation.</returns>
-        internal static Task LaunchWorkshop(int index) =>
+        internal static Task LaunchWorkshop(
+            string name,
+            Func<string> generate
+        ) =>
             RunDelivery(
                 async (bridge, serial) =>
                 {
-                    QuestWorkshopBuild.EnsureBuild();
-                    await bridge.LaunchWorkshop(
-                        serial,
-                        QuestWorkshopLayout.Apk,
-                        index
-                    );
+                    (string apk, string package) =
+                        QuestWorkshopBuild.EnsureBuild(name, generate);
+                    await bridge.LaunchWorkshop(serial, apk, package);
                 },
                 save: true
             );
@@ -83,13 +84,21 @@ namespace Project.Editor
         /// <param name="deliver">The build and device operation.</param>
         /// <param name="save">Whether the operation will change scenes.</param>
         /// <returns>The asynchronous delivery.</returns>
-        private static async Task RunDelivery(
+        internal static async Task RunDelivery(
             Func<QuestDeviceBridge, string, Task> deliver,
-            bool save
+            bool save,
+            TextId finished = TextId.Workspace_QuestStarted
         )
         {
-            if (_running || EditorApplication.isPlayingOrWillChangePlaymode)
+            if (_running)
             {
+                Notify(TextId.Workspace_QuestBusy);
+                return;
+            }
+
+            if (EditorApplication.isPlayingOrWillChangePlaymode)
+            {
+                Notify(TextId.Workspace_QuestStopPlay);
                 return;
             }
 
@@ -102,14 +111,28 @@ namespace Project.Editor
             }
 
             _running = true;
+            int progress = Progress.Start(
+                GameConfiguration.Text(TextId.Workspace_QuestStarting)
+            );
             try
             {
+                Notify(TextId.Workspace_QuestStarting);
                 QuestDeviceBridge bridge = new();
                 string serial = await bridge.FindQuest();
-                await deliver(bridge, serial);
-                Debug.Log(
-                    GameConfiguration.Text(TextId.Workspace_QuestStarted)
-                );
+                if (await DeliverFromEditor(() => deliver(bridge, serial)))
+                {
+                    Progress.Finish(progress, Progress.Status.Succeeded);
+                    Notify(finished);
+                }
+                else
+                {
+                    Progress.Finish(progress, Progress.Status.Canceled);
+                    Notify(TextId.Workspace_QuestStopPlay);
+                }
+            }
+            catch (OperationCanceledException)
+            {
+                Progress.Finish(progress, Progress.Status.Canceled);
             }
             catch (Exception exception)
                 when (exception
@@ -121,16 +144,68 @@ namespace Project.Editor
                             or UnityEditor.Build.BuildFailedException
                 )
             {
-                Debug.LogError(
-                    GameConfiguration.Format(
-                        TextId.Workspace_QuestDeliveryFailed,
-                        exception.Message
+                Progress.Finish(progress, Progress.Status.Failed);
+                string message = GameConfiguration.Format(
+                    TextId.Workspace_QuestDeliveryFailed,
+                    exception.Message
+                );
+                Debug.LogError(message);
+                EditorWindow.focusedWindow?.ShowNotification(
+                    new GUIContent(
+                        GameConfiguration.Text(TextId.Workspace_QuestSeeConsole)
                     )
                 );
             }
             finally
             {
                 _running = false;
+            }
+        }
+
+        /// <summary>Shows launch feedback in the editor and Console.</summary>
+        /// <param name="id">Localized state of the operation.</param>
+        private static void Notify(TextId id)
+        {
+            string message = GameConfiguration.Text(id);
+            Debug.Log(message);
+            EditorWindow.focusedWindow?.ShowNotification(
+                new GUIContent(message)
+            );
+        }
+
+        /// <summary>Starts the build from an editor callback.</summary>
+        /// <param name="deliver">The build and install operation.</param>
+        /// <returns>Whether the device operation completed.</returns>
+        private static Task<bool> DeliverFromEditor(Func<Task> deliver)
+        {
+            TaskCompletionSource<Task<bool>> completion = new(
+                TaskCreationOptions.RunContinuationsAsynchronously
+            );
+
+            // ADB resumes inside Unity's player loop, where building fails.
+            EditorApplication.update += StartDelivery;
+            return completion.Task.Unwrap();
+
+            void StartDelivery()
+            {
+                if (EditorApplication.isCompiling)
+                {
+                    return;
+                }
+
+                EditorApplication.update -= StartDelivery;
+                completion.SetResult(Run());
+            }
+
+            async Task<bool> Run()
+            {
+                if (EditorApplication.isPlayingOrWillChangePlaymode)
+                {
+                    return false;
+                }
+
+                await deliver();
+                return true;
             }
         }
     }

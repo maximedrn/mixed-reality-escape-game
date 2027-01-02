@@ -19,11 +19,11 @@ namespace Project.Puzzles
         /// </summary>
         public const float KeyApproach = .048f;
 
-        /// <summary>Books printed with distinct indices.</summary>
-        public const int Books = 6;
+        /// <summary>Colored volumes available at the top of the cabinet.</summary>
+        public const int Books = 8;
 
         /// <summary>Positions in a Mastermind combination.</summary>
-        public const int BookSlots = 4;
+        public const int BookSlots = 6;
 
         /// <summary>Number of symbols on the alchemy wall.</summary>
         public const int SequenceLength = 10;
@@ -80,24 +80,18 @@ namespace Project.Puzzles
             .16f
         );
 
-        /// <summary>Readable marks on the book spines and journal.</summary>
-        public static readonly TextId[] BookMarks =
+        /// <summary>Localized names of the colors in cabinet order.</summary>
+        public static readonly TextId[] BookColors =
         {
-            TextId.BookMarks_One,
-            TextId.BookMarks_Two,
-            TextId.BookMarks_Three,
-            TextId.BookMarks_Four,
-            TextId.BookMarks_Five,
-            TextId.BookMarks_Six,
+            TextId.BookColors_One,
+            TextId.BookColors_Two,
+            TextId.BookColors_Three,
+            TextId.BookColors_Four,
+            TextId.BookColors_Five,
+            TextId.BookColors_Six,
+            TextId.BookColors_Seven,
+            TextId.BookColors_Eight,
         };
-
-        /// <summary>
-        /// Maximum clue lines before the complete fallback set.
-        /// </summary>
-        internal const int ClueGreedySamples = 42;
-
-        /// <summary>Minimum number of printed previous attempts.</summary>
-        internal const int MinClues = 3;
 
         /// <summary>Interval between notes in the victory replay.</summary>
         internal const float NoteSpacing = .21f;

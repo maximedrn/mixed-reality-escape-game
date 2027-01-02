@@ -137,15 +137,7 @@ namespace Project.Editor
                 PrefabUtility.RecordPrefabInstancePropertyModifications(camera);
             }
 
-            Object targetObject2 = PrefabUtility.InstantiatePrefab(
-                AssetDatabase.LoadAssetAtPath<GameObject>(MrukPrefab)
-            );
-            GameObject mrukObject = (GameObject)targetObject2;
-            MRUK mruk = mrukObject.GetComponent<MRUK>();
-            mruk.SceneSettings.DataSource = MRUK.SceneDataSource.Device;
-            mruk.SceneSettings.LoadSceneOnStartup = true;
-            mruk.EnableWorldLock = true;
-            PrefabUtility.RecordPrefabInstancePropertyModifications(mruk);
+            MRUK mruk = CreateDeviceRoomTracker();
 
             RoomAppearance appearance = new GameObject(
                 RoomAppearanceSceneConstants.RoomAppearance
@@ -237,6 +229,17 @@ namespace Project.Editor
             );
             string oldProductName = PlayerSettings.productName;
             bool oldBundle = EditorUserBuildSettings.buildAppBundle;
+            RenderPipelineAsset previousPipeline =
+                GraphicsSettings.defaultRenderPipeline;
+            string previousPipelinePath = AssetDatabase.GetAssetPath(
+                previousPipeline
+            );
+            RenderPipelineAsset mobilePipeline =
+                AssetDatabase.LoadAssetAtPath<RenderPipelineAsset>(
+                    AssetsSettingsMobileRPAssetAsset
+                );
+            bool useMobileFallback =
+                mobilePipeline && mobilePipeline != previousPipeline;
             try
             {
                 PlayerSettings.SetApplicationIdentifier(
@@ -245,6 +248,13 @@ namespace Project.Editor
                 );
                 PlayerSettings.productName = product;
                 EditorUserBuildSettings.buildAppBundle = false;
+                if (useMobileFallback)
+                {
+                    // Validation and shader collection also inspect the
+                    // fallback pipeline, even when quality selects Mobile.
+                    GraphicsSettings.defaultRenderPipeline = mobilePipeline;
+                }
+
                 BuildReport report = BuildPipeline.BuildPlayer(
                     new BuildPlayerOptions
                     {
@@ -254,6 +264,11 @@ namespace Project.Editor
                         options = options,
                     }
                 );
+                if (report.summary.result == BuildResult.Cancelled)
+                {
+                    throw new System.OperationCanceledException();
+                }
+
                 if (report.summary.result != BuildResult.Succeeded)
                 {
                     throw new System.InvalidOperationException(
@@ -272,7 +287,39 @@ namespace Project.Editor
                 );
                 PlayerSettings.productName = oldProductName;
                 EditorUserBuildSettings.buildAppBundle = oldBundle;
+                if (useMobileFallback)
+                {
+                    if (
+                        !previousPipeline
+                        && !string.IsNullOrEmpty(previousPipelinePath)
+                    )
+                    {
+                        previousPipeline =
+                            AssetDatabase.LoadAssetAtPath<RenderPipelineAsset>(
+                                previousPipelinePath
+                            );
+                    }
+
+                    GraphicsSettings.defaultRenderPipeline = previousPipeline;
+                    AssetDatabase.SaveAssets();
+                }
             }
+        }
+
+        /// <summary>Installs the shared Quest scene loader and world lock.</summary>
+        /// <returns>The scene's configured room tracker.</returns>
+        internal static MRUK CreateDeviceRoomTracker()
+        {
+            GameObject tracker = (GameObject)
+                PrefabUtility.InstantiatePrefab(
+                    AssetDatabase.LoadAssetAtPath<GameObject>(MrukPrefab)
+                );
+            MRUK mruk = tracker.GetComponent<MRUK>();
+            mruk.SceneSettings.DataSource = MRUK.SceneDataSource.Device;
+            mruk.SceneSettings.LoadSceneOnStartup = true;
+            mruk.EnableWorldLock = true;
+            PrefabUtility.RecordPrefabInstancePropertyModifications(mruk);
+            return mruk;
         }
 
         /// <summary>Disables camera permission.</summary>

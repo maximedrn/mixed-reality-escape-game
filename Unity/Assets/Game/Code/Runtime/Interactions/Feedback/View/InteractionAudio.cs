@@ -65,7 +65,16 @@ namespace Project.Interactions
         public void Bind(AudioClip[] clips, Collider floor)
         {
             this._clips = clips;
+            this.SetFloor(floor);
+        }
+
+        /// <summary>Updates the floor below the room's existing foley mix.</summary>
+        /// <param name="floor">Collider of the localized walking surface.</param>
+        public void SetFloor(Collider floor)
+        {
             this._floor = floor;
+            this._previous = null;
+            this._travel = 0f;
         }
 
         /// <summary>
@@ -205,7 +214,12 @@ namespace Project.Interactions
         /// <param name="gain">Gain belonging to the action.</param>
         private void Emit(WorldCue cue, Vector3 position, float gain)
         {
-            if (this._clips == null || !this._clips[(int)cue])
+            int index = (int)cue;
+            if (
+                this._clips == null
+                || index >= this._clips.Length
+                || !this._clips[index]
+            )
             {
                 return;
             }
@@ -225,7 +239,7 @@ namespace Project.Interactions
                 source.volume =
                     gain
                     * GameConfiguration.Float(SettingId.Items_Feedback_Gain);
-                source.clip = this._clips[(int)cue];
+                source.clip = this._clips[index];
                 source.Play();
                 return;
             }

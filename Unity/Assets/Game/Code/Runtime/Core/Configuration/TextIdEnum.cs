@@ -285,9 +285,6 @@ namespace Project.Core.Configuration
         Editor_Grimoire_ReturningResume,
 
         /// <summary>Identifier in the packaged configuration.</summary>
-        Menu_Settings,
-
-        /// <summary>Identifier in the packaged configuration.</summary>
         Menu_Back,
 
         /// <summary>Identifier in the packaged configuration.</summary>
@@ -572,6 +569,18 @@ namespace Project.Core.Configuration
         /// <summary>Identifier in the packaged configuration.</summary>
         Menu_Title,
 
+        /// <summary>Two lines on the opening spread.</summary>
+        Menu_BookTitle,
+
+        /// <summary>Subtitle below the cover lettering.</summary>
+        Menu_BookSubtitle,
+
+        /// <summary>Previous difficulty arrow.</summary>
+        Menu_PreviousDifficulty,
+
+        /// <summary>Next difficulty arrow.</summary>
+        Menu_NextDifficulty,
+
         /// <summary>Identifier in the packaged configuration.</summary>
         Menu_Subtitle,
 
@@ -582,7 +591,13 @@ namespace Project.Core.Configuration
         Menu_TipsTitle,
 
         /// <summary>Brief advice printed throughout preparation.</summary>
-        Menu_Tips,
+        Menu_TipPinch,
+
+        /// <summary>Advice accompanying the small grimoire engraving.</summary>
+        Menu_TipBooks,
+
+        /// <summary>Advice accompanying the locked door engraving.</summary>
+        Menu_TipKeys,
 
         /// <summary>Identifier in the packaged configuration.</summary>
         Calibration_Aligned,
@@ -661,45 +676,6 @@ namespace Project.Core.Configuration
 
         /// <summary>Identifier in the packaged configuration.</summary>
         Pause_LeaveConfirm,
-
-        /// <summary>Identifier in the packaged configuration.</summary>
-        Options_Audio,
-
-        /// <summary>Identifier in the packaged configuration.</summary>
-        Options_Interface,
-
-        /// <summary>Identifier in the packaged configuration.</summary>
-        Options_Volume,
-
-        /// <summary>Identifier in the packaged configuration.</summary>
-        Options_Percent,
-
-        /// <summary>Identifier in the packaged configuration.</summary>
-        Options_Decrease,
-
-        /// <summary>Identifier in the packaged configuration.</summary>
-        Options_Increase,
-
-        /// <summary>Identifier in the packaged configuration.</summary>
-        Options_HudSize,
-
-        /// <summary>Identifier in the packaged configuration.</summary>
-        Options_LeftHand,
-
-        /// <summary>Identifier in the packaged configuration.</summary>
-        Options_RightHand,
-
-        /// <summary>Identifier in the packaged configuration.</summary>
-        Options_HighContrast,
-
-        /// <summary>Identifier in the packaged configuration.</summary>
-        Options_NormalContrast,
-
-        /// <summary>Identifier in the packaged configuration.</summary>
-        Options_ReducedMotion,
-
-        /// <summary>Identifier in the packaged configuration.</summary>
-        Options_FullMotion,
 
         /// <summary>Identifier in the packaged configuration.</summary>
         Help_PauseGesture,
@@ -1292,22 +1268,22 @@ namespace Project.Core.Configuration
         Escape_OpenExit,
 
         /// <summary>Mark on book 1.</summary>
-        BookMarks_One,
+        BookColors_One,
 
         /// <summary>Mark on book 2.</summary>
-        BookMarks_Two,
+        BookColors_Two,
 
         /// <summary>Mark on book 3.</summary>
-        BookMarks_Three,
+        BookColors_Three,
 
         /// <summary>Mark on book 4.</summary>
-        BookMarks_Four,
+        BookColors_Four,
 
         /// <summary>Mark on book 5.</summary>
-        BookMarks_Five,
+        BookColors_Five,
 
         /// <summary>Mark on book 6.</summary>
-        BookMarks_Six,
+        BookColors_Six,
 
         /// <summary>Development workspace message.</summary>
         Workspace_AdbMissing,
@@ -1323,6 +1299,40 @@ namespace Project.Core.Configuration
 
         /// <summary>Development workspace message.</summary>
         Workspace_QuestStarted,
+
+        /// <summary>Shows that the Quest launch is in progress.</summary>
+        Workspace_QuestStarting,
+
+        /// <summary>Another Quest operation already owns the device.</summary>
+        Workspace_QuestBusy,
+
+        /// <summary>Play mode must finish before launching on device.</summary>
+        Workspace_QuestStopPlay,
+
+        /// <summary>Directs the user to the detailed delivery error.</summary>
+        Workspace_QuestSeeConsole,
+
+        /// <summary>Confirms the workshop scene loaded on the device.</summary>
+        Workspace_WorkshopSceneLoaded,
+
+        /// <summary>
+        /// Label for the opening grimoire page in the editor.
+        /// </summary>
+        Workspace_GrimoireHome,
+
+        /// <summary>
+        /// Label for the results grimoire page in the editor.
+        /// </summary>
+        Workspace_GrimoireResult,
+
+        /// <summary>Label of the editor page selector.</summary>
+        Workspace_GrimoirePage,
+
+        /// <summary>Label of the editor difficulty selector.</summary>
+        Workspace_GrimoireDifficulty,
+
+        /// <summary>Button that opens the chosen preview.</summary>
+        Workspace_GrimoirePreview,
 
         /// <summary>Development workspace message.</summary>
         Workspace_QuestDeliveryFailed,
@@ -1385,5 +1395,104 @@ namespace Project.Core.Configuration
 
         /// <summary>Display name of the portable counterweight.</summary>
         Workspace_AssetWeight,
+
+        /// <summary>Explains the simulated start in the menu preview.</summary>
+        Workspace_MenusStart,
+
+        /// <summary>Describes resume in the menu preview.</summary>
+        Workspace_MenusResume,
+
+        /// <summary>Labels the example result in the menu preview.</summary>
+        Workspace_MenusSampleResult,
+
+        /// <summary>Head-relative position reported by a puzzle workshop.</summary>
+        Workspace_PracticePlacementObserved,
+
+        /// <summary>Localized match counts beside the color swatches.</summary>
+        Escape_BookCounts,
+
+        /// <summary>Localized book color.</summary>
+        BookColors_Seven,
+
+        /// <summary>Localized book color.</summary>
+        BookColors_Eight,
+
+        /// <summary>Text for the Quest room capture workflow.</summary>
+        Workspace_RoomCapture_Title,
+
+        /// <summary>Text for the Quest room capture workflow.</summary>
+        Workspace_RoomCapture_Instruction,
+
+        /// <summary>Text for the Quest room capture workflow.</summary>
+        Workspace_RoomCapture_Open,
+
+        /// <summary>Text for the Quest room capture workflow.</summary>
+        Workspace_RoomCapture_Refresh,
+
+        /// <summary>Text for the Quest room capture workflow.</summary>
+        Workspace_RoomCapture_Waiting,
+
+        /// <summary>Text for the Quest room capture workflow.</summary>
+        Workspace_RoomCapture_Room,
+
+        /// <summary>Text for the Quest room capture workflow.</summary>
+        Workspace_RoomCapture_Active,
+
+        /// <summary>Text for the Quest room capture workflow.</summary>
+        Workspace_RoomCapture_NoFile,
+
+        /// <summary>Text for the Quest room capture workflow.</summary>
+        Workspace_RoomCapture_NotReady,
+
+        /// <summary>Text for the Quest room capture workflow.</summary>
+        Workspace_RoomCapture_Download,
+
+        /// <summary>Text for the Quest room capture workflow.</summary>
+        Workspace_RoomCapture_Create,
+
+        /// <summary>Text for the Quest room capture workflow.</summary>
+        Workspace_RoomCapture_Snapshot,
+
+        /// <summary>Text for the Quest room capture workflow.</summary>
+        Workspace_RoomCapture_CombineHelp,
+
+        /// <summary>Text for the Quest room capture workflow.</summary>
+        Workspace_RoomCapture_Started,
+
+        /// <summary>Warning shown after entering through the shell.</summary>
+        Hiding_LeaveBarrel,
+
+        /// <summary>Warning shown after leaving through the shell.</summary>
+        Hiding_ClimbOut,
+
+        /// <summary>Loss reason after an invalid passage expires.</summary>
+        Hiding_Expired,
+
+        /// <summary>Waiting for a localized physical room in a workshop.</summary>
+        Hiding_RoomWaiting,
+
+        /// <summary>Explains the access required for room-based placement.</summary>
+        Hiding_RoomPermission,
+
+        /// <summary>The selected hiding fixture has no clear footprint.</summary>
+        Hiding_RoomNoSpace,
+
+        /// <summary>Confirms the placement in the scanned room.</summary>
+        Hiding_RoomPlaced,
+
+        /// <summary>Confirms the test monster's route to the curtain.</summary>
+        Hiding_WorkshopInspection,
+
+        /// <summary>Confirms that the monster's animation moved the cloth.</summary>
+        Hiding_WorkshopClothMoved,
+
+        /// <summary>Confirms the curtain reached the closed rail stop.</summary>
+        Hiding_WorkshopClothClosed,
+
+        /// <summary>Warns the player to return to the floor marker.</summary>
+        Hiding_ReturnZone,
+
+        /// <summary>No free crossing route was found in the scan.</summary>
+        Hiding_CrossingNoSpace,
     }
 }

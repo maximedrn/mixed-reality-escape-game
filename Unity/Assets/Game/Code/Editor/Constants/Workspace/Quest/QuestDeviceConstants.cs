@@ -26,11 +26,23 @@ namespace Project.Editor.Constants
         /// <summary>ADB token for Shell.</summary>
         internal const string Shell = "shell";
 
+        /// <summary>Android input service.</summary>
+        internal const string Input = "input";
+
+        /// <summary>Command sending an Android key event.</summary>
+        internal const string KeyEvent = "keyevent";
+
+        /// <summary>Non-toggle wake signal for a sleeping screen.</summary>
+        internal const string WakeScreen = "KEYCODE_WAKEUP";
+
         /// <summary>ADB token for GetProp.</summary>
         internal const string GetProp = "getprop";
 
         /// <summary>ADB token for Model.</summary>
         internal const string Model = "ro.product.model";
+
+        /// <summary>Android identity shared by USB and wireless ADB.</summary>
+        internal const string HardwareSerial = "ro.serialno";
 
         /// <summary>ADB token for Quest.</summary>
         internal const string Quest = "Quest";
@@ -76,9 +88,6 @@ namespace Project.Editor.Constants
 
         /// <summary>ADB token for BoolExtraFlag.</summary>
         internal const string BoolExtraFlag = "--ez";
-
-        /// <summary>ADB token for an integer Intent extra.</summary>
-        internal const string IntExtraFlag = "--ei";
 
         /// <summary>ADB token for Enabled.</summary>
         internal const string Enabled = "true";

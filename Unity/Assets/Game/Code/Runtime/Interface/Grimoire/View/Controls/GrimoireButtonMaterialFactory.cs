@@ -11,7 +11,10 @@ namespace Project.Interface
     /// </summary>
     internal sealed class GrimoireButtonMaterialFactory : IDisposable
     {
-        private readonly Dictionary<Material, Material> _lit = new();
+        private readonly Dictionary<
+            (Material Source, Color Tint),
+            Material
+        > _lit = new();
 
         /// <inheritdoc/>
         public void Dispose()
@@ -39,7 +42,7 @@ namespace Project.Interface
         /// <returns>A material shared by buttons of the same style.</returns>
         internal Material Highlight(Material source, Color gold)
         {
-            if (this._lit.TryGetValue(source, out Material highlight))
+            if (this._lit.TryGetValue((source, gold), out Material highlight))
             {
                 return highlight;
             }
@@ -49,7 +52,7 @@ namespace Project.Interface
             highlight.SetColor(BaseColor, Color.Lerp(metal, gold, Warmth));
             highlight.SetColor(EmissionColor, gold * EmissionStrength);
             highlight.EnableKeyword(EmissionKeyword);
-            this._lit.Add(source, highlight);
+            this._lit.Add((source, gold), highlight);
             return highlight;
         }
     }

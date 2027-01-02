@@ -131,6 +131,11 @@ namespace Project.Interface
             {
                 lab.RecipeChanged += this.Render;
             }
+
+            if (this._station is BookCabinet cabinet)
+            {
+                cabinet.CluesChanged += this.RefreshBookClues;
+            }
         }
 
         /// <summary>Releases the station subscription.</summary>
@@ -139,6 +144,22 @@ namespace Project.Interface
             if (this._station is AlchemyLab lab)
             {
                 lab.RecipeChanged -= this.Render;
+            }
+
+            if (this._station is BookCabinet cabinet)
+            {
+                cabinet.CluesChanged -= this.RefreshBookClues;
+            }
+        }
+
+        /// <summary>Updates the colors on the open clues spread.</summary>
+        private void RefreshBookClues()
+        {
+            if (this._ready)
+            {
+                this._prop.CancelTurn();
+                this._view.FinishTurn();
+                this.Render();
             }
         }
 
@@ -184,10 +205,15 @@ namespace Project.Interface
                 GrimoireController.ScaleJournalRect(page, Illustration),
                 GrimoireController.Illustration(this._station.Folio)
             );
-            string clues = this._station.JournalClues;
+            BookCabinet cabinet = this._station as BookCabinet;
+            string clues = cabinet ? string.Empty : this._station.JournalClues;
             if (this._station is AlchemyLab lab)
             {
                 this._view.DrawRecipe(lab.Recipe);
+            }
+            else if (cabinet)
+            {
+                this._view.DrawBookClues(cabinet.Clues, cabinet.Pigments);
             }
             else
             {
@@ -199,7 +225,7 @@ namespace Project.Interface
                 );
             }
 
-            if (!string.IsNullOrEmpty(clues))
+            if (!cabinet && !string.IsNullOrEmpty(clues))
             {
                 TextId direction = this._clues
                     ? TextId.Escape_Previous

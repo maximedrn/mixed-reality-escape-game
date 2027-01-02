@@ -13,6 +13,7 @@ namespace Project.Spatial
         private Collider _floor;
 
         private Vector3? _lastHorizontal;
+        private float? _floorMissAt;
         private float _ground;
         private float _height;
 
@@ -25,6 +26,14 @@ namespace Project.Spatial
             this._floor = floor;
         }
 
+        /// <summary>Refreshes floor sampling after the room is recalibrated.</summary>
+        public void UseFloor(Collider floor)
+        {
+            this._floor = floor;
+            this._lastHorizontal = null;
+            this._floorMissAt = null;
+        }
+
         /// <summary>
         /// Scales the shadow to the player's measured height.
         /// </summary>
@@ -35,6 +44,7 @@ namespace Project.Spatial
             {
                 this._body.enabled = false;
                 this._lastHorizontal = null;
+                this._floorMissAt = null;
                 return;
             }
 
@@ -51,6 +61,10 @@ namespace Project.Spatial
             {
                 this.SampleFloor(ground);
             }
+            else
+            {
+                this._floorMissAt = null;
+            }
 
             if (this._body.enabled)
             {
@@ -62,16 +76,41 @@ namespace Project.Spatial
         /// <param name="ground">World coordinates under the head.</param>
         private void SampleFloor(Vector3 ground)
         {
-            this._lastHorizontal = ground;
             float range = GameConfiguration.Float(SettingId.Room_Shadow_Range);
             Vector3 origin = ground;
-            origin.y = this._floor.bounds.max.y + range;
-            this._body.enabled = this._floor.Raycast(
-                new Ray(origin, Vector3.down),
-                out RaycastHit hit,
-                range + this._floor.bounds.size.y
-            );
-            this._ground = hit.point.y;
+            Bounds bounds = this._floor.bounds;
+            origin.y = bounds.max.y + range;
+            if (
+                this._floor.Raycast(
+                    new Ray(origin, Vector3.down),
+                    out RaycastHit hit,
+                    range + bounds.size.y + range
+                )
+            )
+            {
+                this._lastHorizontal = ground;
+                this._floorMissAt = null;
+                this._ground = hit.point.y;
+                this._body.enabled = true;
+                return;
+            }
+
+            // A seam in the scanned floor can miss for a few frames. Keep
+            // the last valid height while the next samples settle.
+            float now = Time.unscaledTime;
+            this._floorMissAt ??= now;
+            if (
+                this._body.enabled
+                && now - this._floorMissAt.Value
+                    < GameConfiguration.Float(SettingId.Room_Shadow_FloorGrace)
+            )
+            {
+                return;
+            }
+
+            this._lastHorizontal = ground;
+            this._floorMissAt = null;
+            this._body.enabled = false;
         }
 
         /// <summary>Adapts the player's shadow to height and stance.</summary>

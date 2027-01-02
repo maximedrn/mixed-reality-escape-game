@@ -91,9 +91,6 @@ namespace Project.Editor.Constants
         /// </summary>
         internal static readonly Vector3 AlchemyAt = new(-.263f, 0f, .035f);
 
-        /// <summary>Cabinet notebook stays next to the game shelf.</summary>
-        internal static readonly Vector3 CabinetAt = new(.31f, -.06f, -.12f);
-
         /// <summary>Chain instructions stand to the side of the hook.</summary>
         internal static readonly Vector3 ChainAt = new(.27f, .06f, -.09f);
 

@@ -99,13 +99,15 @@ namespace Project.Editor
             body.collisionDetectionMode =
                 CollisionDetectionMode.ContinuousSpeculative;
             key.Bind(body, shape);
-            key.GetComponent<ObjectGrip>().Refine(shape);
+            ObjectGrip grip = key.GetComponent<ObjectGrip>();
+            grip.Refine(shape);
             Transform ring = Node(
                 Constants.DoorWorkshopArt.KeyRingGrip,
                 art,
                 Constants.DoorWorkshopArt.KeyRingCenter
             );
-            key.GetComponent<ObjectGrip>().BindFingerAnchor(ring);
+            grip.BindFingerAnchor(ring);
+            grip.EnableSlotPlacement();
             return key;
         }
 

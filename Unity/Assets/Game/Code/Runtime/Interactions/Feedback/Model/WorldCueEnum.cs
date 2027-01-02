@@ -42,6 +42,18 @@ namespace Project.Interactions
         /// <summary>The other footfall recorded on a hard floor.</summary>
         StepAlternate,
 
+        /// <summary>Paper and leather as a library book is picked up.</summary>
+        BookLift,
+
+        /// <summary>A book settling into a shelf opening.</summary>
+        BookSeat,
+
+        /// <summary>The cabinet accepting the order and releasing the key.</summary>
+        BookSolved,
+
+        /// <summary>Books dissolving and the cabinet reforming its trial.</summary>
+        BookMagic,
+
         /// <summary>Size of the room sound table.</summary>
         Count,
     }

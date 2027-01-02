@@ -51,6 +51,9 @@ namespace Project.Monster
         /// <summary>Gets the normalized contact frame.</summary>
         internal float Impact { get; }
 
+        /// <summary>Gets the phase at which the arm begins to accelerate.</summary>
+        internal float SwingStart => this._accelerateFrom;
+
         /// <summary>Gets the phase where a blow commits its aim.</summary>
         internal float AimStart => this._aimFrom;
 

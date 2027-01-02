@@ -48,23 +48,69 @@ namespace Project.Tests.EditMode
             for (int seed = 0; seed < 100; seed++)
             {
                 BookChallenge variant = new(new Random(seed));
-                Assert.That(variant.Clues.Count, Is.GreaterThanOrEqualTo(3));
+                Assert.That(
+                    variant.Clues.Count,
+                    Is.EqualTo(BookChallenge.TrialCount)
+                );
                 Assert.That(
                     variant.Clues.All(clue =>
                         !clue.Trial.SequenceEqual(variant.Answer)
                     ),
                     Is.True
                 );
+                Assert.That(
+                    variant.Clues.Select(clue => string.Concat(clue.Trial)),
+                    Is.Unique
+                );
+                Assert.That(
+                    variant.Clues.Select(clue =>
+                        clue.Marks.Count(mark => mark == BookTrialMark.Correct)
+                    ),
+                    Is.EqualTo(
+                        Enumerable
+                            .Repeat(1, BookChallenge.RevealedPositionCount)
+                            .Concat(
+                                Enumerable.Repeat(
+                                    0,
+                                    BookChallenge.TrialCount
+                                        - BookChallenge.RevealedPositionCount
+                                )
+                            )
+                    ),
+                    $"Seed {seed}"
+                );
                 int[][] feasible = answers
                     .Where(candidate =>
                         variant.Clues.All(clue =>
-                            BookChallenge.Matches(candidate, clue)
+                            RepresentsPaintedClue(candidate, clue)
                         )
                     )
                     .ToArray();
                 Assert.That(feasible, Has.Length.EqualTo(1));
                 Assert.That(feasible[0], Is.EqualTo(variant.Answer));
             }
+        }
+
+        private static bool RepresentsPaintedClue(int[] answer, BookClue clue)
+        {
+            for (int i = 0; i < clue.Trial.Count; i++)
+            {
+                int book = clue.Trial[i];
+                bool agrees = clue.Marks[i] switch
+                {
+                    BookTrialMark.Absent => !answer.Contains(book),
+                    BookTrialMark.Misplaced => answer[i] != book
+                        && answer.Contains(book),
+                    BookTrialMark.Correct => answer[i] == book,
+                    _ => false,
+                };
+                if (!agrees)
+                {
+                    return false;
+                }
+            }
+
+            return true;
         }
 
         /// <summary>

@@ -2,6 +2,7 @@ namespace Project.Editor
 {
     using Project.Core.Constants;
     using Project.Editor.Constants;
+    using Project.Puzzles;
     using UnityEditor;
     using UnityEngine;
     using static Project.Editor.Constants.DoorWorkshopArt;
@@ -19,7 +20,8 @@ namespace Project.Editor
         /// The physical carrier of the visual model.
         /// </param>
         /// <param name="model">An authored mesh in meter units.</param>
-        internal static void Mount(Transform parent, string model)
+        /// <returns>The modeled part in the scene.</returns>
+        internal static GameObject Mount(Transform parent, string model)
         {
             GameObject asset = Load<GameObject>(model);
             GameObject part =
@@ -31,6 +33,8 @@ namespace Project.Editor
             {
                 surface.sharedMaterial = iron;
             }
+
+            return part;
         }
 
         /// <summary>
@@ -93,11 +97,15 @@ namespace Project.Editor
         /// <param name="door">The leaf the lock moves with.</param>
         /// <param name="seat">Center of the fully inserted key.</param>
         /// <param name="art">The shared recessed metal finish.</param>
+        /// <param name="exit">The controller that owns the physical key.</param>
+        /// <param name="slot">The index of the key seat on the door.</param>
         /// <returns>The final pose of the key when fully inserted.</returns>
         internal static Transform Lock(
             Transform door,
             Vector3 seat,
-            SalonPuzzleArt art
+            SalonPuzzleArt art,
+            SalonEscape exit,
+            int slot
         )
         {
             Vector3 face = seat + (Vector3.forward * (KeyholeDepth - Bore.z));
@@ -109,7 +117,14 @@ namespace Project.Editor
                 Bore,
                 art.Ink
             );
-            Mount(plate, Escutcheon);
+            GameObject ironPlate = Mount(plate, Escutcheon);
+            MeshFilter surface = ironPlate.GetComponentInChildren<MeshFilter>();
+            Bounds bounds = surface.sharedMesh.bounds;
+            BoxCollider aim = surface.gameObject.AddComponent<BoxCollider>();
+            aim.isTrigger = true;
+            aim.center = bounds.center;
+            aim.size = bounds.size + (Vector3.forward * KeyholeDepth);
+            surface.gameObject.AddComponent<DoorLockTarget>().Bind(exit, slot);
             Material iron = Iron();
             foreach (float x in EscapeSetLayout.Sides)
             {

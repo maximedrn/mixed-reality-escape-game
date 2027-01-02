@@ -39,16 +39,8 @@ namespace Project.Editor
         /// </summary>
         public static void Run()
         {
-            string folder = Directory
-                .GetDirectories(AssetsLocalRoomPreview, ScanSpace)
-                .OrderByDescending(path => path, StringComparer.Ordinal)
-                .First();
             EditorSceneManager.OpenScene(
-                Path.Combine(folder, SalonUnity)
-                    .Replace(
-                        ConfigurationProtocol.WindowsPathSeparator,
-                        ConfigurationProtocol.AssetPathSeparator
-                    )
+                GrimoireSceneInstaller.LatestScenePath()
             );
             SessionState.SetBool(Running, true);
             EditorApplication.EnterPlaymode();

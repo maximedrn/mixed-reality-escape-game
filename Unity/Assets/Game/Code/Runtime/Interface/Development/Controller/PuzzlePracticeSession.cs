@@ -1,22 +1,18 @@
 namespace Project.Interface
 {
-    using Oculus.Interaction.Input;
     using Project.Core.Configuration;
     using Project.Interactions;
     using Project.Puzzles;
     using UnityEngine;
     using static Project.Interface.Constants.PuzzlePracticeConstants;
+    using static Project.Interface.Constants.QuestWorkshopPlacementConstants;
 
     /// <summary>
-    /// Runs a single production puzzle with simulated desktop hands.
+    /// Runs a production puzzle with tracked or simulated hands.
     /// </summary>
     public sealed class PuzzlePracticeSession : MonoBehaviour
     {
-        private readonly HandItemController _right = new();
-        private readonly HandItemController _left = new();
-
-        private readonly GrimoirePointerController _leftPointer = new();
-        private readonly GrimoirePointerController _rightPointer = new();
+        private readonly HandInteractionSession _hands = new();
 
         [SerializeField]
         private Camera _camera;
@@ -31,6 +27,9 @@ namespace Project.Interface
         private QuestWorkshopRig _quest;
 
         [SerializeField]
+        private PuzzlePracticePlacement _placement;
+
+        [SerializeField]
         private PuzzleFolio _folio;
 
         [SerializeField]
@@ -43,6 +42,10 @@ namespace Project.Interface
         private DesktopRoomInput _input;
 #endif
         private bool _ready;
+        private bool _floorAligned;
+        private bool _reframeOnResume;
+        private PuzzleFolio[] _folios;
+        private InteractionAudio _roomSound;
 
         /// <summary>Binds the room and the single playable station.</summary>
         /// <param name="camera">The desktop player viewpoint.</param>
@@ -63,34 +66,40 @@ namespace Project.Interface
         /// Installs the tracked viewer and its physical book.
         /// </summary>
         /// <param name="quest">The shared test viewer.</param>
+        /// <param name="placement">The fixture anchored in front of it.</param>
         /// <param name="folio">The real puzzle grimoire.</param>
         /// <param name="leftBeam">Reach guide for the left hand.</param>
         /// <param name="rightBeam">Reach guide for the right hand.</param>
         public void BindQuest(
             QuestWorkshopRig quest,
+            PuzzlePracticePlacement placement,
             PuzzleFolio folio,
             LineRenderer leftBeam,
             LineRenderer rightBeam
         )
         {
             this._quest = quest;
+            this._placement = placement;
             this._folio = folio;
             this._leftBeam = leftBeam;
             this._rightBeam = rightBeam;
         }
 
+        /// <summary>Checks that the floor-relative headset height is usable.</summary>
+        /// <param name="height">Observed headset height in metres.</param>
+        /// <returns>Whether the headset has established a floor pose.</returns>
+        private static bool IsPlausibleEyeHeight(float height) =>
+            height >= MinTrackedEyeHeight && height <= MaxTrackedEyeHeight;
+
         /// <summary>Starts input and a fresh puzzle variant.</summary>
         private void Start()
         {
-            this._right.PairWith(this._left);
-            if (this._quest && this._quest.Tracked)
-            {
-                this._right.BindReach(this._rightBeam);
-                this._left.BindReach(this._leftBeam);
-                this._room.gameObject.SetActive(false);
-            }
+            this._hands.Bind(this._leftBeam, this._rightBeam);
+            this._folios = this._folio ? new[] { this._folio } : null;
+            this.TryGetComponent(out this._roomSound);
+            this._reframeOnResume = true;
 #if UNITY_EDITOR
-            else
+            if (!this._quest || !this._quest.Tracked)
             {
                 this._input = DesktopRoomInput.StartPractice(
                     this._camera,
@@ -98,6 +107,8 @@ namespace Project.Interface
                 );
             }
 #endif
+            this.ResetPuzzle();
+            this._ready = true;
         }
 
         /// <summary>
@@ -107,37 +118,144 @@ namespace Project.Interface
         {
             if (!this._ready)
             {
-                if (this._quest && !this._quest.Align(this._room))
-                {
-                    return;
-                }
-
-                this._room.gameObject.SetActive(true);
-                this.ResetPuzzle();
-                this._ready = true;
+                return;
             }
 
             if (this._quest && this._quest.Tracked)
             {
-                this._quest.Poll(
-                    HandFinger.Index,
-                    this._left.Busy,
-                    this._right.Busy
-                );
                 Transform eye = this._quest.Eye;
+                this._hands.SampleTrackedHands(
+                    eye,
+                    this._quest.Left,
+                    this._quest.Right
+                );
                 this.SampleHands(this._quest.Left, this._quest.Right, eye);
             }
 #if UNITY_EDITOR
             else if (this._input != null)
             {
-                this._input.Poll(false, true);
+                Transform eye = this._camera.transform;
+                this._input.Poll(
+                    HandInteractionSession.FolioPage(
+                        this._input.Primary,
+                        eye,
+                        this._folios
+                    ),
+                    true
+                );
                 this.SampleHands(
-                    this._input.Secondary,
                     this._input.Primary,
-                    this._camera.transform
+                    this._input.Secondary,
+                    eye
                 );
             }
 #endif
+        }
+
+        /// <summary>Positions the fixture using the pose submitted for XR.</summary>
+        private void LateUpdate()
+        {
+            if (this._ready && this._quest && this._quest.Tracked)
+            {
+                this.RecenterQuestFixture();
+            }
+        }
+
+        /// <summary>Requests a fresh heading when the app returns to view.</summary>
+        /// <param name="paused">Whether the headset has paused the app.</param>
+        private void OnApplicationPause(bool paused)
+        {
+            this._reframeOnResume = !paused;
+        }
+
+        /// <summary>Requests a fresh heading after a system overlay closes.</summary>
+        /// <param name="focused">Whether the workshop has input focus.</param>
+        private void OnApplicationFocus(bool focused)
+        {
+            if (focused)
+            {
+                this._reframeOnResume = true;
+            }
+        }
+
+        /// <summary>Extracts a horizontal room heading from the rendered eye.</summary>
+        /// <param name="eye">The eye pose updated by the XR rig.</param>
+        /// <returns>Head position and horizontal heading.</returns>
+        private Pose HeadHeading(Transform eye)
+        {
+            Vector3 forward = Vector3.ProjectOnPlane(eye.forward, Vector3.up);
+            Quaternion yaw =
+                forward.sqrMagnitude >= MinimumHorizontalGazeSquared
+                    ? Quaternion.LookRotation(forward)
+                    : this._placement.transform.rotation;
+            return new Pose(eye.position, yaw);
+        }
+
+        /// <summary>Fits the fixture using the visible headset pose.</summary>
+        /// <param name="heading">Head pose without pitch or roll.</param>
+        private void PlaceFromHead(Pose heading)
+        {
+            this._floorAligned = IsPlausibleEyeHeight(heading.position.y);
+            float eyeHeight = this._floorAligned
+                ? heading.position.y
+                : PreviewEyeHeight;
+            heading.position.y -= eyeHeight;
+            this._placement.Fit(heading, eyeHeight);
+            this._reframeOnResume = false;
+        }
+
+        /// <summary>Reports the first visible placement for this workshop.</summary>
+        /// <param name="eye">The active headset viewpoint.</param>
+        private void ReportPlacement(Transform eye)
+        {
+            Vector3 offset = eye.InverseTransformPoint(this._placement.Focus);
+            Debug.Log(
+                GameConfiguration.Format(
+                    TextId.Workspace_PracticePlacementObserved,
+                    offset.x,
+                    offset.y,
+                    offset.z
+                )
+            );
+        }
+
+        /// <summary>Moves the idle fixture after a sustained turn.</summary>
+        private void RecenterQuestFixture()
+        {
+            if (this._hands.Busy)
+            {
+                this._quest.ResetLookAway();
+                return;
+            }
+
+            Transform eye = this._quest.Eye;
+            bool usableHeight = IsPlausibleEyeHeight(eye.position.y);
+            if (
+                (this._reframeOnResume && this._quest.HasPosition)
+                || (
+                    usableHeight
+                    && (this._reframeOnResume || !this._floorAligned)
+                )
+            )
+            {
+                this.PlaceFromHead(this.HeadHeading(eye));
+                this._quest.ResetLookAway();
+                this.ReportPlacement(eye);
+                return;
+            }
+
+            if (
+                this._floorAligned
+                && this._quest.HasLookedAway(
+                    eye,
+                    this._placement.Focus,
+                    Time.unscaledTime
+                )
+            )
+            {
+                this._placement.Recenter(this.HeadHeading(eye));
+                this._quest.ResetLookAway();
+            }
         }
 
         /// <summary>
@@ -148,40 +266,23 @@ namespace Project.Interface
         /// <param name="eye">The active player viewpoint.</param>
         private void SampleHands(IGameHand left, IGameHand right, Transform eye)
         {
-            RectTransform page = this._folio ? this._folio.Page : null;
-            this._leftPointer.Poll(left, page, eye);
-            this._rightPointer.Poll(right, page, eye);
-            HandGrabInput.Poll(
-                left,
-                this._left,
-                this._right.Held,
-                true,
-                this._leftPointer
-            );
-            HandGrabInput.Poll(
-                right,
-                this._right,
-                this._left.Held,
-                false,
-                this._rightPointer
-            );
-            this._right.UpdateSupport();
-            this._left.UpdateSupport();
+            if (this._roomSound)
+            {
+                this._roomSound.Tick(eye, true);
+            }
+
+            this._hands.PollPointers(eye, left, right, null, this._folios);
+            this._hands.PollItems(left, right, playing: true);
             this._puzzle.Tick(eye, Time.deltaTime);
         }
 
         /// <summary>Moves held objects in the physics step.</summary>
-        private void FixedUpdate()
-        {
-            this._right.Move();
-            this._left.Move();
-        }
+        private void FixedUpdate() => this._hands.Move();
 
         /// <summary>Releases held props and restores the cursor.</summary>
         private void OnDestroy()
         {
-            this._right.Cancel();
-            this._left.Cancel();
+            this._hands.Cancel();
 #if UNITY_EDITOR
             this._input?.Dispose();
 #endif
@@ -201,12 +302,15 @@ namespace Project.Interface
             Rect area = new(GuideInset, GuideInset, GuideWidth, GuideHeight);
             GUILayout.BeginArea(area, GUI.skin.box);
             GUILayout.Label(this._puzzle.Title);
-            GUILayout.Label(this._puzzle.Instructions);
-            this.DrawRecipe();
-            string clues = this._puzzle.JournalClues;
-            if (!string.IsNullOrEmpty(clues))
+            if (this._puzzle is not BookCabinet)
             {
-                GUILayout.Label(clues);
+                GUILayout.Label(this._puzzle.Instructions);
+                this.DrawRecipe();
+                string clues = this._puzzle.JournalClues;
+                if (!string.IsNullOrEmpty(clues))
+                {
+                    GUILayout.Label(clues);
+                }
             }
 
             if (this._puzzle.Solved)
@@ -248,8 +352,7 @@ namespace Project.Interface
         /// <summary>Resets the mechanism after releasing both hands.</summary>
         private void ResetPuzzle()
         {
-            this._right.Cancel();
-            this._left.Cancel();
+            this._hands.Cancel();
             this._puzzle.ResetRun(new System.Random());
             this._puzzle.SetPlaying(true);
             if (this._folio)

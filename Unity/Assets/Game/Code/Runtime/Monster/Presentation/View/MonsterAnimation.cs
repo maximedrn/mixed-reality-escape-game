@@ -59,6 +59,9 @@ namespace Project.Monster
         private MonsterHandContact _rightContact;
         private MonsterStrikeArm _strike;
         private MonsterStrikeTiming _strikeTiming;
+        private bool _swingSent;
+        private bool _contextCueSent;
+        private MonsterGaitClock _gaitAudio;
         private MonsterGroundContact _ground;
         private bool _paused;
         private Transform _player;
@@ -272,6 +275,11 @@ namespace Project.Monster
         public void Cancel()
         {
             this.ClearContacts();
+            if (this._sounds)
+            {
+                this._sounds.EndBreathAction();
+            }
+
             if (this._sequence == null)
             {
                 return;
@@ -295,25 +303,15 @@ namespace Project.Monster
         /// <param name="turnAngle">The turn angle.</param>
         public void Tick(float dt, float speed, float turnAngle)
         {
-            if (this._sounds && this._sounds.Tick(speed, dt))
+            if (this._sounds)
             {
-                PhysicalItemEvents.Publish(
-                    new NoiseEvent(
-                        this.transform.position,
-                        GameConfiguration.Float(
-                            SettingId.Monster_Animation_FootstepNoise
-                        ),
-                        NoiseKind.MonsterFootstep,
-                        this.gameObject
-                    )
-                );
-                this.Signal?.Invoke(
-                    new MonsterAnimationSignal(0, AnimationSignalKind.Footstep)
-                );
+                this._sounds.Tick(dt);
             }
 
             this._elapsed += dt * (this._animator ? this._animator.speed : 1f);
             float progress = this.Progress();
+            this.AdvanceGaitAudio(progress);
+            this.AdvanceContextAudio(progress);
             if (this._sequence != null)
             {
                 if (
@@ -361,6 +359,42 @@ namespace Project.Monster
             {
                 this.UpdateStanding(turnAngle, progress);
             }
+        }
+
+        /// <summary>Plays and publishes animation-driven floor contacts.</summary>
+        /// <param name="phase">Current normalized playback time.</param>
+        private void AdvanceGaitAudio(float phase)
+        {
+            if (this._paused || !this._sounds)
+            {
+                return;
+            }
+
+            (bool plant, bool drag) = this._gaitAudio.Advance(phase);
+            if (plant)
+                this.PublishStep(false);
+            if (drag)
+                this.PublishStep(true);
+        }
+
+        /// <summary>Announces a floor contact to audio and perception.</summary>
+        /// <param name="right">Whether this is the dragging foot.</param>
+        private void PublishStep(bool right)
+        {
+            this._sounds.Step(right);
+            PhysicalItemEvents.Publish(
+                new NoiseEvent(
+                    this.transform.position,
+                    GameConfiguration.Float(
+                        SettingId.Monster_Animation_FootstepNoise
+                    ),
+                    NoiseKind.MonsterFootstep,
+                    this.gameObject
+                )
+            );
+            this.Signal?.Invoke(
+                new MonsterAnimationSignal(0, AnimationSignalKind.Footstep)
+            );
         }
 
         /// <summary>
@@ -464,6 +498,11 @@ namespace Project.Monster
                 return 0;
             }
 
+            if (closing)
+            {
+                opening.SelectClosingDirection();
+            }
+
             string clip = closing ? opening.ClosingClip : opening.Clip;
             if (
                 !this._lengths.ContainsKey(clip)
@@ -494,6 +533,11 @@ namespace Project.Monster
         private void AdvanceSequence(float progress)
         {
             int id = this._actionId;
+            if (MonsterAnimationConstants.IsStrike(this._current))
+            {
+                this.PlaySwing(progress);
+            }
+
             if (
                 MonsterAnimationConstants.IsStrike(this._current)
                 && !this._hitSent
@@ -559,7 +603,17 @@ namespace Project.Monster
             }
 
             this._sequence = null;
+            if (this._opening)
+            {
+                this._opening.FinishCurtainStroke();
+            }
+
             this.ClearContacts();
+            if (this._sounds)
+            {
+                this._sounds.EndBreathAction();
+            }
+
             if (this._current == MonsterBrainConstants.LookUnderTable)
             {
                 // The authored tail is the first idle pose. Start the
@@ -570,6 +624,71 @@ namespace Project.Monster
             this.Signal?.Invoke(
                 new MonsterAnimationSignal(id, AnimationSignalKind.Finished)
             );
+        }
+
+        /// <summary>Plays one swing at the acceleration frame of the strike.</summary>
+        /// <param name="progress">The normalized animation phase.</param>
+        private void PlaySwing(float progress)
+        {
+            if (this._swingSent || progress < this._strikeTiming.SwingStart)
+            {
+                return;
+            }
+
+            this._swingSent = true;
+            if (this._sounds)
+            {
+                this._sounds.Swing();
+            }
+        }
+
+        /// <summary>Plays contextual cues at their animation phases.</summary>
+        /// <param name="phase">Normalized time in the active clip.</param>
+        private void AdvanceContextAudio(float phase)
+        {
+            if (this._contextCueSent || this._paused || !this._sounds)
+            {
+                return;
+            }
+
+            switch (this._current)
+            {
+                case MonsterAnimationConstants.TurnLeft
+                or MonsterAnimationConstants.TurnRight
+                    when phase
+                        >= GameConfiguration.Float(
+                            SettingId.Monster_Animation_TurnBegin
+                        ):
+                    this._sounds.Pivot();
+                    break;
+                case MonsterBrainConstants.TargetLost
+                    when phase
+                        >= GameConfiguration.Float(
+                            SettingId.Monster_Sound_ListeningBreathPhase
+                        ):
+                    this._sounds.BreatheAfterListening();
+                    break;
+                case MonsterBrainConstants.StunRecovery
+                    when phase
+                        >= GameConfiguration.Float(
+                            SettingId.Monster_Sound_RecoveryBreathPhase
+                        ):
+                    this._sounds.BreatheAfterStun();
+                    break;
+                default:
+                    return;
+            }
+
+            this._contextCueSent = true;
+        }
+
+        /// <summary>Sounds the contact validated by the monster's brain.</summary>
+        internal void StrikeContact()
+        {
+            if (this._sounds)
+            {
+                this._sounds.Impact();
+            }
         }
 
         /// <summary>Checks whether recoil feeds directly into a stun.</summary>
@@ -805,6 +924,11 @@ namespace Project.Monster
                 this._opening.DropLid();
             }
 
+            if (this._opening && this._opening.IsCurtain)
+            {
+                this._opening.ReleaseCurtain();
+            }
+
             this._opening = null;
             this._handContact?.Clear();
             this._leftContact?.Clear();
@@ -896,7 +1020,14 @@ namespace Project.Monster
             );
             if (this._opening && this._opening.isActiveAndEnabled)
             {
-                this._opening.Pull(this.Progress(), this._handContact.Gap);
+                bool lockerStarted = this._opening.Pull(
+                    this.Progress(),
+                    this._handContact.Gap
+                );
+                if (lockerStarted && this._sounds)
+                {
+                    this._sounds.OpenLocker(this._opening.transform.position);
+                }
             }
         }
 
@@ -934,7 +1065,33 @@ namespace Project.Monster
             if (this._current == MonsterBrainConstants.LookUnderTable)
             {
                 this._handContact.Support(progress, Time.deltaTime);
+                this.PlayTableContact(progress);
             }
+        }
+
+        /// <summary>Plays once when a reachable palm actually lands.</summary>
+        /// <param name="phase">Normalized time in the inspection.</param>
+        private void PlayTableContact(float phase)
+        {
+            if (
+                this._contextCueSent
+                || !this._sounds
+                || phase
+                    < GameConfiguration.Float(
+                        SettingId.Monster_Animation_Contact_PlantProgress
+                    )
+                || phase
+                    >= GameConfiguration.Float(
+                        SettingId.Monster_Animation_Contact_LiftProgress
+                    )
+                || !this._handContact.TryGetSupportPoint(out Vector3 position)
+            )
+            {
+                return;
+            }
+
+            this._contextCueSent = true;
+            this._sounds.TouchTable(position);
         }
 
         /// <summary>Plays.</summary>
@@ -943,10 +1100,13 @@ namespace Project.Monster
         {
             bool strike = MonsterAnimationConstants.IsStrike(clip);
             this._awaitingStrikeStart = false;
+            this._contextCueSent = false;
+            this._gaitAudio.Begin(clip);
             this._current = clip;
             this._strike?.Clear();
             if (strike)
             {
+                this._swingSent = false;
                 this._strikeTiming = new MonsterStrikeTiming(
                     GameConfiguration.Float(
                         SettingId.Monster_Animation_AttackHitProgress
@@ -972,6 +1132,10 @@ namespace Project.Monster
             if (this._sounds)
             {
                 this._sounds.Action(clip);
+                if (strike)
+                {
+                    this._sounds.Charge();
+                }
             }
 
             if (!this._animator)

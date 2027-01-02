@@ -2,11 +2,6 @@ namespace Project.Interface
 {
     using Oculus.Interaction.Input;
     using UnityEngine;
-#if UNITY_ANDROID && !UNITY_EDITOR
-    using Project.Core.Constants;
-    using Project.Interface.Constants;
-    using UnityEngine.SceneManagement;
-#endif
 #if UNITY_EDITOR
     using UnityEngine.InputSystem;
 #endif
@@ -55,34 +50,6 @@ namespace Project.Interface
             this._room = room;
             this._wire = wire;
             this._assets = assets;
-        }
-
-        /// <summary>
-        /// Routes an editor-requested puzzle on Android startup.
-        /// </summary>
-        private void Start()
-        {
-#if UNITY_ANDROID && !UNITY_EDITOR
-            // Unity owns the activity wrapper.
-            AndroidJavaObject activity = UnityEngine
-                .Android
-                .AndroidApplication
-                .currentActivity;
-            using AndroidJavaObject intent = activity?.Call<AndroidJavaObject>(
-                FrameBenchmarkConstants.GetIntent
-            );
-            int scene =
-                intent?.Call<int>(
-                    QuestWorkshopProtocol.ReadIndex,
-                    QuestWorkshopProtocol.SceneExtra,
-                    0
-                ) ?? 0;
-            if (scene > 0 && scene < SceneManager.sceneCountInBuildSettings)
-            {
-                this.enabled = false;
-                SceneManager.LoadSceneAsync(scene);
-            }
-#endif
         }
 
         /// <summary>

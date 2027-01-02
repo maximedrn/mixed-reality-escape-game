@@ -230,9 +230,13 @@ namespace Project.Puzzles
         /// </param>
         internal void Dock(Vector3 position, Quaternion rotation)
         {
-            this._body.linearVelocity = Vector3.zero;
-            this._body.angularVelocity = Vector3.zero;
-            this._body.isKinematic = true;
+            if (!this._body.isKinematic)
+            {
+                this._body.linearVelocity = Vector3.zero;
+                this._body.angularVelocity = Vector3.zero;
+                this._body.isKinematic = true;
+            }
+
             this._body.position = position;
             this._body.rotation = rotation;
             this._shape.enabled = false;

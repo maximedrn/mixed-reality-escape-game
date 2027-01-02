@@ -15,6 +15,7 @@ namespace Project.Interactions
         private readonly HandPushContacts _pusher = new();
         private readonly HandPairPose _pair = new();
         private readonly RemotePickupTransit _transit = new();
+        private readonly HeldPlacementAim _placementAim = new();
         private readonly Vector3[] _pads = new Vector3[
             HandItemConstants.FingertipCount
         ];
@@ -292,6 +293,7 @@ namespace Project.Interactions
             {
                 this._pusher.Clear();
                 this.Highlight(null);
+                this._placementAim.Reset();
                 this._reach.Reset();
                 return;
             }
@@ -300,12 +302,28 @@ namespace Project.Interactions
             {
                 this.Highlight(null);
                 this._reach.Reset();
+                if (this.TryPlaceHeld(this, sample.Tracked, pinch))
+                {
+                    return;
+                }
+
                 this.PollHeld(
                     sample.Tracked,
                     sample.Wrist,
                     tips,
                     sample.Simulated
                 );
+                return;
+            }
+
+            if (
+                !this._contact
+                && !heldCap
+                && this.TryPlaceHeld(this._peer, sample.Tracked, pinch)
+            )
+            {
+                this._pusher.Clear();
+                this.Highlight(null);
                 return;
             }
 
@@ -838,7 +856,10 @@ namespace Project.Interactions
                     this._transit.Begin(body);
                 }
 
-                InteractionAudio.Play(WorldCue.Grip, body.position);
+                InteractionAudio.Play(
+                    this._objectGrip.PickupCue,
+                    body.position
+                );
             }
         }
 
@@ -895,7 +916,10 @@ namespace Project.Interactions
                 this._gripLostAt = -1f;
             }
 
-            if (this.IsOpeningGrip(wrist, tips, simulatedGrip))
+            if (
+                !this._placementAim.HasTarget
+                && this.IsOpeningGrip(wrist, tips, simulatedGrip)
+            )
             {
                 this.ConfirmRelease();
                 return;
@@ -903,6 +927,75 @@ namespace Project.Interactions
 
             this._openingAt = -1f;
             this.RecordMove(wrist);
+        }
+
+        /// <summary>Hands a carried item over to its selected slot.</summary>
+        /// <param name="owner">The hand currently holding the book.</param>
+        /// <param name="tracked">Whether the pointing hand is observed.</param>
+        /// <param name="pinch">Whether the pointing hand confirms placement.</param>
+        /// <returns>Whether placement takes priority for this hand.</returns>
+        private bool TryPlaceHeld(
+            HandItemController owner,
+            bool tracked,
+            bool pinch
+        )
+        {
+            if (
+                !tracked
+                || owner == null
+                || !owner._held
+                || !owner._objectGrip.CanAimAtSlots
+                || owner._transit.Active
+            )
+            {
+                this._placementAim.Reset();
+                return false;
+            }
+
+            HandPlacementTarget slot = this._placementAim.Poll(
+                owner._held,
+                this._gesture == HandGesture.Point || this.PointingWithPads(),
+                pinch,
+                this._aim,
+                this._reach
+            );
+            if (!slot)
+            {
+                return owner != this && this._placementAim.HasTarget;
+            }
+
+            Rigidbody body = owner._held;
+            owner.Release(false);
+            this._requiresRelease = true;
+            this._pinchIntent = false;
+            slot.Place(body);
+            return true;
+        }
+
+        /// <summary>Recognizes an extended index during a loose book grip.</summary>
+        /// <returns>Whether the index extends past the other fingertips.</returns>
+        private bool PointingWithPads()
+        {
+            if (this._padCount != HandItemConstants.FingertipCount)
+            {
+                return false;
+            }
+
+            Vector3 forward = (this._palm - this._wrist.position).normalized;
+            float index = Vector3.Dot(this._pads[1] - this._palm, forward);
+            for (int i = UnitConstants.DiameterFactor; i < this._padCount; i++)
+            {
+                float extension = Vector3.Dot(
+                    this._pads[i] - this._palm,
+                    forward
+                );
+                if (extension + HandItemConstants.PlacementPointLead >= index)
+                {
+                    return false;
+                }
+            }
+
+            return index >= HandItemConstants.PlacementPointLead;
         }
 
         /// <summary>Distinguishes an open hand from a loose grip.</summary>
@@ -1449,6 +1542,7 @@ namespace Project.Interactions
         /// <param name="transfer">Whether the other hand can take over.</param>
         private void Release(bool intentional, bool transfer = false)
         {
+            this._placementAim.Reset();
             this._transit.End();
             if (
                 this._held

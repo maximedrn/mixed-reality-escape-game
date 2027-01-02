@@ -7,119 +7,23 @@ namespace Project.Interface.Constants
         internal const string QuestCapturedViewpoint =
             "Quest captured viewpoint";
 
+        /// <summary>Reading distance in the menu preview, in metres.</summary>
+        internal const float PreviewDepth = 1.15f;
+
+        /// <summary>Height of the preview pages below eye level.</summary>
+        internal const float PreviewDrop = .62f;
+
         /// <summary>Value used by GrimoireController.B.</summary>
         internal const int BValue = 68;
 
         /// <summary>Value used by GrimoireController.B.</summary>
         internal const int BValue2 = 340;
 
-        /// <summary>Value used by GrimoireController.ReadPreferences.</summary>
-        internal const string TohannicUIVolume = "Tohannic.UI.Volume";
-
-        /// <summary>Marks migration of stale audio preferences.</summary>
-        internal const string AudioOutputMigration = "Tohannic.UI.AudioOutput";
-
-        /// <summary>Value used by GrimoireController.ReadPreferences.</summary>
-        internal const string TohannicUIScale = "Tohannic.UI.Scale";
-
-        /// <summary>Value used by GrimoireController.ReadPreferences.</summary>
-        internal const string TohannicUILeftHand = "Tohannic.UI.LeftHand";
-
-        /// <summary>Value used by GrimoireController.ReadPreferences.</summary>
-        internal const string TohannicUIContrast = "Tohannic.UI.Contrast";
-
-        /// <summary>Value used by GrimoireController.ReadPreferences.</summary>
-        internal const string TohannicUIReduceMotion =
-            "Tohannic.UI.ReduceMotion";
-
         /// <summary>Maximum seal and title size in page units.</summary>
         internal const int JournalHeadingFont = 47;
 
         /// <summary>Maximum notes size in page units.</summary>
         internal const int JournalNotesFont = 30;
-
-        /// <summary>Legible manuscript scale for the opening spread.</summary>
-        internal const int MenuTitleFont = 51;
-
-        /// <summary>Reading size for tips and preparation status.</summary>
-        internal const int MenuBodyFont = 40;
-
-        /// <summary>Space between selectable difficulties.</summary>
-        internal const float DifficultySpacing = .111f;
-
-        /// <summary>Heading on the left leaf of the opening spreads.</summary>
-        internal static readonly (float, float, float, float) MenuTipsTitle = (
-            -.232f,
-            .29f,
-            .355f,
-            .13f
-        );
-
-        /// <summary>Brief gameplay advice on the left leaf.</summary>
-        internal static readonly (float, float, float, float) MenuTips = (
-            -.227f,
-            -.032f,
-            .345f,
-            .50f
-        );
-
-        /// <summary>Title on the right leaf of the opening spreads.</summary>
-        internal static readonly (float, float, float, float) MenuRightTitle = (
-            .235f,
-            .31f,
-            .375f,
-            .105f
-        );
-
-        /// <summary>Main action on the right leaf.</summary>
-        internal static readonly (float, float, float, float) MenuAction = (
-            .235f,
-            .068f,
-            .348f,
-            .124f
-        );
-
-        /// <summary>
-        /// Position of the first of five difficulty controls.
-        /// </summary>
-        internal static readonly (float, float, float, float) MenuDifficulty = (
-            .235f,
-            .182f,
-            .342f,
-            .094f
-        );
-
-        /// <summary>Selected difficulty on the start spread.</summary>
-        internal static readonly (float, float, float, float) MenuSelection = (
-            .235f,
-            .195f,
-            .34f,
-            .087f
-        );
-
-        /// <summary>Calibrated room status below the start action.</summary>
-        internal static readonly (float, float, float, float) MenuStatus = (
-            .235f,
-            -.089f,
-            .35f,
-            .13f
-        );
-
-        /// <summary>Settings on the home spread.</summary>
-        internal static readonly (float, float, float, float) MenuOptions = (
-            .235f,
-            -.113f,
-            .313f,
-            .084f
-        );
-
-        /// <summary>Secondary action at the foot of the right leaf.</summary>
-        internal static readonly (float, float, float, float) MenuFooter = (
-            .235f,
-            -.362f,
-            .30f,
-            .079f
-        );
 
         /// <summary>Title above the engraved figure.</summary>
         internal static readonly (
@@ -202,10 +106,6 @@ namespace Project.Interface.Constants
         /// <summary>Previous spread on the right leaf's footer.</summary>
         internal static readonly (float, float, float, float) JournalPrevious =
             (.08f, -.36f, .12f, .08f);
-
-        /// <summary>Settings on the journal's left leaf.</summary>
-        internal static readonly (float, float, float, float) JournalSettings =
-            (-.335f, -.415f, .16f, .075f);
 
         /// <summary>Restart on the journal's left leaf.</summary>
         internal static readonly (float, float, float, float) JournalRestart = (

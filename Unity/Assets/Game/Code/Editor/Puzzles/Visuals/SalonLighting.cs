@@ -1,15 +1,13 @@
 namespace Project.Editor
 {
     using System.Linq;
-    using Project.Core.Configuration;
     using Project.Editor.Constants;
     using Project.Interactions;
     using Project.Spatial;
+    using Project.Spatial.Infrastructure;
     using UnityEditor;
     using UnityEngine;
     using UnityEngine.Rendering;
-    using static Project.Editor.Constants.FixedRoomRenderBudgetConstants;
-    using static Project.Editor.SalonPuzzleArt;
 
     /// <summary>Keeps one stable shadow source for the fitted room.</summary>
     internal static class SalonLighting
@@ -20,7 +18,6 @@ namespace Project.Editor
         /// <returns>The room-owned shadow proxy of the player.</returns>
         internal static PlayerShadow Apply(Transform room, Transform fixture)
         {
-            Light[] lights = room.GetComponentsInChildren<Light>(true);
             MeshCollider floor = room.GetComponentsInChildren<MeshCollider>(
                     true
                 )
@@ -32,28 +29,7 @@ namespace Project.Editor
                 return null;
             }
 
-            RenderSettings.sun = AddShadowLight(fixture, floor.bounds);
-            MeshRenderer[] surfaces =
-                room.GetComponentsInChildren<MeshRenderer>(true);
-            foreach (MeshRenderer surface in surfaces)
-            {
-                if (surface.name is Vault or TimberVault)
-                {
-                    surface.shadowCastingMode = ShadowCastingMode.Off;
-                    EditorUtility.SetDirty(surface);
-                }
-            }
-
-            foreach (Light light in lights)
-            {
-                light.shadows = LightShadows.None;
-                if (light.type == LightType.Directional)
-                {
-                    light.enabled = false;
-                }
-
-                EditorUtility.SetDirty(light);
-            }
+            RoomShadowLighting.Apply(room, fixture, floor.bounds.center);
 
             ApplyCasterFlags(room);
             return PlayerShadowArt.Place(fixture, floor);
@@ -87,39 +63,6 @@ namespace Project.Editor
                     }
                 }
             }
-        }
-
-        /// <summary>
-        /// Builds a constant room-wide light with one shadow map.
-        /// </summary>
-        /// <param name="root">The generated fixtures.</param>
-        /// <param name="floor">The measured walking surface.</param>
-        /// <returns>The URP main light for the fitted room.</returns>
-        private static Light AddShadowLight(Transform root, Bounds floor)
-        {
-            Transform source = Node(SalonShadowLight, root, Vector3.zero);
-            source.SetPositionAndRotation(
-                floor.center,
-                Quaternion.Euler(SalonLightDirection)
-            );
-            Light key = source.gameObject.AddComponent<Light>();
-            key.type = LightType.Directional;
-            key.color = SalonLightColor;
-            key.intensity = GameConfiguration.Float(
-                SettingId.Room_Fog_KeyIntensity
-            );
-            key.useViewFrustumForShadowCasterCull = false;
-            key.shadows = LightShadows.Soft;
-            key.shadowStrength = GameConfiguration.Float(
-                SettingId.Room_Fog_KeyShadowStrength
-            );
-            key.shadowBias = GameConfiguration.Float(
-                SettingId.Room_Fog_KeyBias
-            );
-            key.shadowNormalBias = GameConfiguration.Float(
-                SettingId.Room_Fog_KeyNormalBias
-            );
-            return key;
         }
     }
 }

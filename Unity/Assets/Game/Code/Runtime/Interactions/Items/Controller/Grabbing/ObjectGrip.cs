@@ -27,6 +27,12 @@ namespace Project.Interactions
         private Transform _fingerAnchor;
 
         [SerializeField]
+        private bool _canAimAtSlots;
+
+        [SerializeField]
+        private bool _spineGrip;
+
+        [SerializeField]
         private Vector3 _palmContactOffset;
 
         /// <summary>
@@ -46,6 +52,16 @@ namespace Project.Interactions
 
         /// <summary>Gets the separately manipulable stopper, if any.</summary>
         internal ScrewCapContact Cap => this._cap;
+
+        /// <summary>Gets a value indicating whether the item can use slots.</summary>
+        internal bool CanAimAtSlots => this._canAimAtSlots;
+
+        /// <summary>Gets the pickup cue matching the physical grip.</summary>
+        internal WorldCue PickupCue =>
+            this._spineGrip ? WorldCue.BookLift : WorldCue.Grip;
+
+        /// <summary>Gets a value indicating whether the hand seats a spine.</summary>
+        internal bool SeatsSpine => this._spineGrip;
 
         /// <summary>Registers the body and its optional cap.</summary>
         /// <param name="glass">The glass contact surface.</param>
@@ -122,6 +138,17 @@ namespace Project.Interactions
         /// <param name="anchor">The physical point and forward axis.</param>
         public void BindFingerAnchor(Transform anchor) =>
             this._fingerAnchor = anchor;
+
+        /// <summary>Binds a spine so the book sits across the fingertips.</summary>
+        /// <param name="anchor">The center of the binding between both covers.</param>
+        public void BindSpineGrip(Transform anchor)
+        {
+            this.BindFingerAnchor(anchor);
+            this._spineGrip = true;
+        }
+
+        /// <summary>Enables aiming at compatible destinations while held.</summary>
+        public void EnableSlotPlacement() => this._canAimAtSlots = true;
 
         /// <summary>
         /// Allows a resting tabletop item to drop after pickup.

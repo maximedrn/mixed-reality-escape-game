@@ -35,13 +35,6 @@ namespace Project.Editor.Constants
         /// <summary>Value used by ScanSpaceImportWindow.Open.</summary>
         internal const float OpenMinSize2 = 540f;
 
-        /// <summary>Value used by ScanSpaceImportWindow.OnEnable.</summary>
-        internal const string AssetsLocalRoomPreview =
-            "Assets/_LocalRoomPreview";
-
-        /// <summary>Value used by ScanSpaceImportWindow.OnEnable.</summary>
-        internal const string SalonUnity = "Salon.unity";
-
         /// <summary>
         /// Value used by ScanSpaceImportWindow.IsOriginalFixedRoom.
         /// </summary>
@@ -49,9 +42,6 @@ namespace Project.Editor.Constants
 
         /// <summary>Value used by ScanSpaceImportWindow.OnGUI.</summary>
         internal const float OnGUIWidthArgument1 = 90f;
-
-        /// <summary>Value used by ScanSpaceImportWindow.OnGUI.</summary>
-        internal const string AssetsScanspace = "../assets/scanspace";
 
         /// <summary>Value used by ScanSpaceImportWindow.OnGUI.</summary>
         internal const string ScanSpace2 = "ScanSpace";

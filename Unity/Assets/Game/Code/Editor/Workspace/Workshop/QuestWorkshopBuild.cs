@@ -1,9 +1,11 @@
 namespace Project.Editor
 {
     using System;
+    using System.Collections.Generic;
     using System.Globalization;
     using System.IO;
     using System.Linq;
+    using Project.Core.Constants;
     using Project.Editor.Constants;
     using Project.Persistence;
     using Project.Puzzles;
@@ -29,27 +31,53 @@ namespace Project.Editor
                 CultureInfo.InvariantCulture
             );
 
-        /// <summary>
-        /// Builds the workshop APK with the gallery as its entry.
-        /// </summary>
-        public static void Build()
+        /// <summary>Builds the standalone asset gallery APK.</summary>
+        public static void Build() =>
+            BuildEntry(
+                QuestWorkshopLayout.AssetsName,
+                AssetGallerySceneBuilder.Generate
+            );
+
+        /// <summary>Builds a player that opens directly on its workshop.</summary>
+        /// <param name="name">Name of the selected workshop.</param>
+        /// <param name="generate">Builder for that workshop scene.</param>
+        private static void BuildEntry(string name, Func<string> generate)
         {
-            string[] scenes = Generate();
-            RoomAppearanceScene.BuildQuestScenes(
-                scenes,
-                QuestWorkshopLayout.Apk,
-                QuestWorkshopLayout.Package,
-                QuestWorkshopLayout.Product
+            string[] scenes = GenerateScenes(() => new[] { generate() });
+            RoomAppearanceScene.BuildQuestScene(
+                scenes[0],
+                Apk(name),
+                Package(name),
+                GameProduct.Name + QuestWorkshopLayout.SceneSeparator + name
             );
             SessionState.SetString(
-                QuestWorkshopLayout.BuiltVersion,
+                QuestWorkshopLayout.BuiltVersion + name,
                 ArtifactVersion
             );
         }
 
         /// <summary>Rebuilds the authored workshop scenes.</summary>
-        /// <returns>Scene paths in Android launch order.</returns>
-        public static string[] Generate()
+        /// <returns>Paths to the generated scene assets.</returns>
+        public static string[] Generate() =>
+            GenerateScenes(() =>
+            {
+                List<string> scenes = new()
+                {
+                    AssetGallerySceneBuilder.Generate(),
+                };
+                scenes.AddRange(
+                    _puzzles.Select(kind =>
+                        PuzzlePracticeScenes.Generate(kind, quest: true)
+                    )
+                );
+                scenes.Add(MenuWorkshopSceneBuilder.Generate());
+                return scenes.ToArray();
+            });
+
+        /// <summary>Runs a scene generator and restores the editor scene.</summary>
+        /// <param name="generate">Generator for the requested scenes.</param>
+        /// <returns>Paths to the generated scene assets.</returns>
+        private static string[] GenerateScenes(Func<string[]> generate)
         {
             SceneSetup[] setup = EditorSceneManager.GetSceneManagerSetup();
             ConfigurationResources.RegisterSource();
@@ -57,14 +85,7 @@ namespace Project.Editor
             AssetDatabase.Refresh();
             try
             {
-                string gallery = AssetGallerySceneBuilder.Generate();
-                return new[] { gallery }
-                    .Concat(
-                        _puzzles.Select(kind =>
-                            PuzzlePracticeScenes.Generate(kind, quest: true)
-                        )
-                    )
-                    .ToArray();
+                return generate();
             }
             finally
             {
@@ -79,20 +100,45 @@ namespace Project.Editor
         }
 
         /// <summary>Builds again when editor assets have changed.</summary>
-        internal static void EnsureBuild()
+        /// <param name="name">Name of the requested workshop.</param>
+        /// <param name="generate">Builder for that workshop scene.</param>
+        /// <returns>The APK path and its Android application ID.</returns>
+        internal static (string Apk, string Package) EnsureBuild(
+            string name,
+            Func<string> generate
+        )
         {
             AssetDatabase.Refresh();
+            string apk = Apk(name);
             if (
-                !File.Exists(QuestWorkshopLayout.Apk)
+                !File.Exists(apk)
                 || SessionState.GetString(
-                    QuestWorkshopLayout.BuiltVersion,
+                    QuestWorkshopLayout.BuiltVersion + name,
                     string.Empty
                 ) != ArtifactVersion
             )
             {
-                Build();
+                BuildEntry(name, generate);
             }
+
+            return (apk, Package(name));
         }
+
+        /// <summary>Gets the artifact path of a named workshop.</summary>
+        /// <param name="name">Name shown after the game title.</param>
+        /// <returns>A Windows-compatible relative APK path.</returns>
+        private static string Apk(string name) =>
+            QuestWorkshopLayout.ApkPrefix
+            + QuestWorkshopLayout.SceneSeparator
+            + name
+            + QuestWorkshopLayout.ApkExtension;
+
+        /// <summary>Gets the install identity of a named workshop.</summary>
+        /// <param name="name">Name shown after the game title.</param>
+        /// <returns>An Android ID independent of the other workshops.</returns>
+        private static string Package(string name) =>
+            QuestWorkshopLayout.PackagePrefix
+            + name.Replace(' ', '_').ToLowerInvariant();
 
         /// <summary>
         /// Builds and launches one puzzle selected from Unity.
@@ -100,7 +146,16 @@ namespace Project.Editor
         /// <param name="kind">The requested real escape mechanism.</param>
         internal static void LaunchPuzzle(EscapePuzzleKind kind) =>
             _ = QuestGameCommands.LaunchWorkshop(
-                Array.IndexOf(_puzzles, kind) + 1
+                kind switch
+                {
+                    EscapePuzzleKind.Alchemy => PuzzleRoomLayout.LaboratoryName,
+                    EscapePuzzleKind.Cabinet => PuzzleRoomLayout.LibraryName,
+                    EscapePuzzleKind.Maze => PuzzleRoomLayout.MazeName,
+                    EscapePuzzleKind.Counterweight =>
+                        PuzzleRoomLayout.ChainName,
+                    _ => throw new ArgumentOutOfRangeException(nameof(kind)),
+                },
+                () => PuzzlePracticeScenes.Generate(kind, quest: true)
             );
 
         /// <summary>
@@ -108,6 +163,17 @@ namespace Project.Editor
         /// </summary>
         [MenuItem(WorkspaceMenuPaths.AssetWorkshop)]
         private static void LaunchGallery() =>
-            _ = QuestGameCommands.LaunchWorkshop(0);
+            _ = QuestGameCommands.LaunchWorkshop(
+                QuestWorkshopLayout.AssetsName,
+                AssetGallerySceneBuilder.Generate
+            );
+
+        /// <summary>Opens the grimoire in the menu preview.</summary>
+        [MenuItem(WorkspaceMenuPaths.ViewMenus)]
+        private static void LaunchMenus() =>
+            _ = QuestGameCommands.LaunchWorkshop(
+                QuestWorkshopLayout.MenusName,
+                MenuWorkshopSceneBuilder.Generate
+            );
     }
 }

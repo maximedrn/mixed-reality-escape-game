@@ -5,6 +5,8 @@
     "Project.Core",
     "Project.Spatial",
     "Project.Interactions",
-    "Unity.Animation.Rigging"
+    "Unity.Animation.Rigging",
+    "Unity.Burst",
+    "Unity.Mathematics"
   ]
 }

@@ -72,10 +72,14 @@ namespace Project.Editor
             BoxCollider[] tables
         )
         {
+            Transform mount =
+                station is BookCabinet
+                    ? station.transform.Find(BookcaseDisplayLayout.FolioMount)
+                    : null;
             Transform support = Node(
                 nameof(PuzzleFolio),
-                station.transform,
-                Position(station, tables)
+                mount ? mount : station.transform,
+                mount ? Vector3.zero : Position(station, tables)
             );
             if (station is AlchemyLab)
             {
@@ -87,13 +91,24 @@ namespace Project.Editor
             body.SetLocalPositionAndRotation(Vector3.zero, Quaternion.identity);
             body.localScale = Vector3.one * Scale;
             body.gameObject.SetActive(true);
-            if (station is AlchemyLab)
+            if (mount)
+            {
+                prop.MountStationary(Vector3.zero);
+                Transform volume = BookVolume(prop);
+                volume.localRotation = Quaternion.Euler(
+                    BookcaseDisplayLayout.FolioPitch,
+                    0f,
+                    0f
+                );
+                BindVolumeCollider(volume);
+            }
+            else if (station is AlchemyLab)
             {
                 prop.MountOnTable(
                     support.position.y - SalonEscapeLayout.ContactSlop,
                     FlatBookPitch
                 );
-                BindTableCollider(prop);
+                BindVolumeCollider(BookVolume(prop));
             }
             else
             {
@@ -116,15 +131,20 @@ namespace Project.Editor
             return folio;
         }
 
-        /// <summary>Fits a solid collider to the book.</summary>
-        /// <param name="prop">The book mounted against the table.</param>
-        private static void BindTableCollider(GrimoireProp prop)
+        /// <summary>Finds the bound mesh hierarchy of the open pages.</summary>
+        /// <param name="prop">The stationary book.</param>
+        /// <returns>The volume supported by the mount.</returns>
+        private static Transform BookVolume(GrimoireProp prop)
         {
             using SerializedObject serialized = new(prop);
-            SerializedProperty bookVolume = serialized.FindProperty(
-                BookVolumeField
-            );
-            Transform volume = (Transform)bookVolume.objectReferenceValue;
+            SerializedProperty book = serialized.FindProperty(BookVolumeField);
+            return (Transform)book.objectReferenceValue;
+        }
+
+        /// <summary>Fits a solid collider to the book.</summary>
+        /// <param name="volume">The open pages and binding.</param>
+        private static void BindVolumeCollider(Transform volume)
+        {
             Bounds bounds = RoomDecorationInstaller.LocalBounds(volume);
             BoxCollider collider =
                 volume.gameObject.AddComponent<BoxCollider>();
@@ -142,11 +162,6 @@ namespace Project.Editor
         )
         {
             Transform frame = station.transform;
-            if (station is BookCabinet)
-            {
-                return CabinetAt;
-            }
-
             if (station is AlchemyLab)
             {
                 return AlchemyAt;

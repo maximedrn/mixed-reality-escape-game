@@ -151,11 +151,47 @@ namespace Project.Tests.PlayMode
                     Assert.That(handle.Accepts(true), Is.False);
                 }
 
-                Place(station.Key, slots[slots.Length - i - 1]);
+                int slot = slots.Length - i - 1;
+                float align = EscapeMechanicConstants.KeyAlignDuration;
+                if (i == 0)
+                {
+                    DoorLockTarget target = slots[slot]
+                        .parent.GetComponentsInChildren<DoorLockTarget>()
+                        .Single(lockTarget =>
+                            Read<int>(lockTarget, "_slot") == slot
+                        );
+                    Vector3 approach = slots[slot]
+                        .TransformPoint(
+                            Vector3.back * EscapeMechanicConstants.KeyApproach
+                        );
+                    station.Key.Body.useGravity = false;
+                    station.Key.LocateAt(
+                        approach - slots[slot].forward,
+                        slots[slot].rotation
+                    );
+                    Assert.That(target.CanAccept(station.Key.Body), Is.True);
+                    target.SetAimed(true);
+                    Assert.That(
+                        target.GetComponent<ItemGrabOutline>(),
+                        Is.Not.Null
+                    );
+                    target.SetAimed(false);
+                    target.Place(station.Key.Body);
+                    Assert.That(target.CanAccept(station.Key.Body), Is.False);
+                    align =
+                        1f
+                        / GameConfiguration.Float(
+                            SettingId.Ui_Hands_LaserReelSpeed
+                        );
+                }
+                else
+                {
+                    Place(station.Key, slots[slot]);
+                }
+
                 yield return null;
                 yield return new WaitForSeconds(
-                    EscapeMechanicConstants.KeyAlignDuration
-                        + EscapeMechanicConstants.KeyGlideDuration
+                    align + EscapeMechanicConstants.KeyGlideDuration
                 );
                 yield return null;
             }
@@ -239,24 +275,12 @@ namespace Project.Tests.PlayMode
                 head.position = position;
             }
 
-            yield return PressWithRay(
-                grimoire,
-                view.CurrentPage,
-                MenuControl(view, TextId.Menu_Settings)
-            );
-            yield return new WaitUntil(() => !prop.IsTurningPage);
-            Assert.That(
-                Read<GrimoirePage>(grimoire, "_page"),
-                Is.EqualTo(GrimoirePage.Settings)
-            );
             Assert.That(view.gameObject.activeSelf, Is.True);
             Assert.That(grimoire.State, Is.EqualTo(GameState.Paused));
-            yield return PressWithRay(
-                grimoire,
-                view.CurrentPage,
-                MenuControl(view, TextId.Menu_Back)
+            Assert.That(
+                view.CurrentPage.GetComponentsInChildren<Button>(),
+                Has.Length.EqualTo(4)
             );
-            yield return new WaitUntil(() => !prop.IsTurningPage);
             yield return PressWithRay(
                 grimoire,
                 view.CurrentPage,
@@ -265,7 +289,7 @@ namespace Project.Tests.PlayMode
             yield return new WaitUntil(() => !prop.IsTurningPage);
             Assert.That(
                 Read<GrimoirePage>(grimoire, "_page"),
-                Is.EqualTo(GrimoirePage.Confirm)
+                Is.EqualTo(GrimoirePage.ConfirmRestart)
             );
             yield return PressWithRay(
                 grimoire,
@@ -291,11 +315,16 @@ namespace Project.Tests.PlayMode
             Assert.That(view, Is.Not.Null);
             Assert.That(audio, Is.Not.Null);
             Assert.That(Read<AudioClip>(audio, "_clip"), Is.Not.Null);
+            PlayerInjuryEffect injury = Read<PlayerInjuryEffect>(
+                view,
+                "_effect"
+            );
+            Assert.That(injury, Is.Not.Null);
             typeof(MonsterSessionBridge)
                 .GetMethod("StartMonster", Runtime)
                 .Invoke(bridge, new object[] { Difficulty.Normal });
             Assert.That(Read<int>(bridge, "_hearts"), Is.EqualTo(3));
-            Assert.That(Read<MeshRenderer>(view, "_blood"), Is.Null);
+            Assert.That(injury.enabled, Is.False);
 
             MethodInfo sample = typeof(MonsterProximityAudio).GetMethod(
                 "Sample",
@@ -318,25 +347,19 @@ namespace Project.Tests.PlayMode
             );
             hit.Invoke(bridge, null);
             Assert.That(Read<int>(bridge, "_hearts"), Is.EqualTo(2));
-            MeshRenderer blood = Read<MeshRenderer>(view, "_blood");
-            Assert.That(blood.gameObject.activeSelf, Is.True);
+            Assert.That(injury.enabled, Is.True);
+            Assert.That(Read<bool>(injury, "_critical"), Is.False);
             Assert.That(grimoire.State, Is.EqualTo(GameState.Playing));
 
             hit.Invoke(bridge, null);
             Assert.That(Read<int>(bridge, "_hearts"), Is.EqualTo(1));
-            Assert.That(blood.gameObject.activeSelf, Is.True);
-            Assert.That(
-                blood.sharedMaterial.GetFloat("_Critical"),
-                Is.EqualTo(1f)
-            );
-            Behaviour volume = Read<Behaviour>(view, "_volume");
-            Assert.That(volume.enabled, Is.True);
+            Assert.That(injury.enabled, Is.True);
+            Assert.That(Read<bool>(injury, "_critical"), Is.True);
             Assert.That(grimoire.State, Is.EqualTo(GameState.Playing));
 
             hit.Invoke(bridge, null);
             Assert.That(Read<int>(bridge, "_hearts"), Is.Zero);
-            Assert.That(volume.enabled, Is.False);
-            Assert.That(blood.gameObject.activeSelf, Is.False);
+            Assert.That(injury.enabled, Is.False);
             Assert.That(Read<bool>(audio, "_inside"), Is.False);
             Assert.That(grimoire.State, Is.EqualTo(GameState.Lost));
             Assert.That(
@@ -401,7 +424,6 @@ namespace Project.Tests.PlayMode
                     "_station"
                 );
                 Assert.That(view.gameObject.activeInHierarchy, Is.True);
-                Assert.That(MenuControl(view, TextId.Menu_Settings), Is.Null);
                 Assert.That(MenuControl(view, TextId.Pause_Restart), Is.Null);
                 string closeLabel = GameConfiguration.Text(
                     TextId.Escape_CloseFolio
@@ -573,18 +595,17 @@ namespace Project.Tests.PlayMode
                 Read<GrimoirePage>(grimoire, "_page"),
                 Is.EqualTo(GrimoirePage.Preparation)
             );
-            Assert.That(MenuControl(view, TextId.Menu_Start), Is.Null);
-            yield return PressWithRay(
-                grimoire,
-                view.CurrentPage,
-                MenuControl(view, TextId.Difficulty_Peaceful_Name)
-            );
-            Assert.That(prop.IsTurningPage, Is.True);
-            yield return new WaitUntil(() => !prop.IsTurningPage);
-            Assert.That(
-                Read<GrimoirePage>(grimoire, "_page"),
-                Is.EqualTo(GrimoirePage.Launch)
-            );
+            Assert.That(MenuControl(view, TextId.Menu_Start), Is.Not.Null);
+            while (grimoire.SelectedDifficulty != Difficulty.Easy)
+            {
+                yield return PressWithRay(
+                    grimoire,
+                    view.CurrentPage,
+                    MenuControl(view, TextId.Menu_PreviousDifficulty)
+                );
+            }
+
+            Assert.That(prop.IsTurningPage, Is.False);
             Assert.That(grimoire.State, Is.EqualTo(GameState.Ready));
             yield return PressWithRay(
                 grimoire,
@@ -820,7 +841,7 @@ namespace Project.Tests.PlayMode
             ProbeFootstep(audio, clips, voices);
         }
 
-        /// <summary>Checks reach on the near and far sides of 30 cm.</summary>
+        /// <summary>Checks reach on either side of the configured limit.</summary>
         /// <returns>Time through the pinch dwell.</returns>
         private static IEnumerator CheckLaserReach()
         {
@@ -861,7 +882,12 @@ namespace Project.Tests.PlayMode
                 if (hand.Held)
                 {
                     Assert.That(body.detectCollisions, Is.False);
-                    for (int step = 0; step < 20; step++)
+                    float speed = GameConfiguration.Float(
+                        SettingId.Ui_Hands_LaserReelSpeed
+                    );
+                    float travel = limit / speed;
+                    int steps = Mathf.CeilToInt(travel / Time.fixedDeltaTime);
+                    for (int step = 0; step < steps; step++)
                     {
                         hand.Move();
                         yield return new WaitForFixedUpdate();
@@ -1317,6 +1343,7 @@ namespace Project.Tests.PlayMode
                 cabinet,
                 "_challenge"
             );
+            Transform[] previousSlots = slots.ToArray();
             int[] wrong = challenge.Answer.Reverse().ToArray();
             for (int i = 0; i < slots.Length; ++i)
             {
@@ -1332,7 +1359,13 @@ namespace Project.Tests.PlayMode
                     + GameConfiguration.Float(SettingId.Escape_BookRecheck)
                     + .1f
             );
-            Assert.That(books[wrong[0]].Body.isKinematic, Is.False);
+            Assert.That(books[wrong[0]].Body.isKinematic, Is.True);
+            Assert.That(books.All(book => book.gameObject.activeSelf), Is.True);
+            BookChallenge next = Read<BookChallenge>(cabinet, "_challenge");
+            Assert.That(next.Answer, Is.Not.EqualTo(challenge.Answer));
+            Transform[] freshSlots = Read<Transform[]>(cabinet, "_slots");
+            Assert.That(freshSlots, Is.Not.EqualTo(previousSlots));
+            challenge = next;
             for (int i = 0; i < slots.Length; ++i)
             {
                 Place(books[challenge.Answer[i]], slots[i]);

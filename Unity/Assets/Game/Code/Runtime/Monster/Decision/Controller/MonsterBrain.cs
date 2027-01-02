@@ -13,7 +13,7 @@ namespace Project.Monster
     /// One non-hierarchical FSM; destinations only come from remembered
     /// observations and the navigation graph.
     /// </summary>
-    public sealed class MonsterBrain : MonoBehaviour
+    public sealed partial class MonsterBrain : MonoBehaviour
     {
         private readonly List<Vector3> _scratchPath = new();
         private readonly List<Vector3> _visited = new();
@@ -69,6 +69,9 @@ namespace Project.Monster
 
         /// <summary>Raised when the monster hits the player.</summary>
         public event Action PlayerHit;
+
+        /// <summary>Signals a confirmed hit or the final grip.</summary>
+        public event Action<bool> PlayerContact;
 
 #if UNITY_EDITOR
         /// <summary>Raised for noises accepted by the hearing sensor.</summary>
@@ -200,6 +203,8 @@ namespace Project.Monster
             this._openings = this._room.GetComponentsInChildren<MonsterOpening>(
                 true
             );
+            this._hidingSpots =
+                this._room.GetComponentsInChildren<HidingSpot>();
             this._graph = navigation;
             this._profile = difficulty;
             if (this.TryGetComponent(out CapsuleCollider capsule))
@@ -219,7 +224,8 @@ namespace Project.Monster
                 this._eyes,
                 playerHead,
                 this._room,
-                this._profile
+                this._profile,
+                this._hidingSpots
             );
             this._movement = new MonsterMovement(
                 this.transform,
@@ -341,6 +347,13 @@ namespace Project.Monster
                 MonsterState.Chase => this._profile.ChaseSpeed,
                 _ => 0f,
             };
+            if (this._hideInspection)
+            {
+                // A stopped path would clear TurnAngle before the pivot clip
+                // can turn the monster toward the handle.
+                speed = this._hideFacing ? 0f : this._profile.InvestigateSpeed;
+            }
+
             if (now < this._slowUntil)
             {
                 speed *= this._profile.SlowSpeedMultiplier;
@@ -355,6 +368,26 @@ namespace Project.Monster
                 );
             bool yielded =
                 canYield && this._movement.SeparateFromPlayer(Time.deltaTime);
+            if (
+                this._hideFacing
+                && this._hideInspection
+                && (
+                    !this._hideOpened
+                    || (this._curtainPeek && !this._curtainClosing)
+                )
+                && !this._animationController.Busy
+            )
+            {
+                Vector3 goal =
+                    this.transform.position
+                    + this._hideInspection.InspectionDirection(
+                        this.transform.position
+                    );
+                this._movement.Face(
+                    this._room.InverseTransformPoint(goal),
+                    Time.deltaTime
+                );
+            }
             if (!yielded && speed > 0f && !this._animationController.Busy)
             {
                 this._movement.Tick(speed, Time.deltaTime);
@@ -393,6 +426,11 @@ namespace Project.Monster
                 nav is NavigationSignal.Blocked or NavigationSignal.Unreachable;
 
             if (this.HandleActionState(now, contact, canAttack, finished))
+            {
+                return;
+            }
+
+            if (this.UpdateHidingInspection(now, nav, finished, canAttack))
             {
                 return;
             }
@@ -880,6 +918,7 @@ namespace Project.Monster
         /// <param name="now">The current time in seconds.</param>
         private void Enter(MonsterState state, float now)
         {
+            this.CancelHidingInspection();
             this.State = state;
             this._holdingPlayer = false;
             this._enteredAt = now;
@@ -1257,7 +1296,12 @@ namespace Project.Monster
         {
             foreach (MonsterOpening grip in this._openings)
             {
-                if (!grip || grip.Inspected || !grip.isActiveAndEnabled)
+                if (
+                    !grip
+                    || grip.Inspected
+                    || !grip.isActiveAndEnabled
+                    || grip.GetComponentInParent<HidingSpot>()
+                )
                 {
                     continue;
                 }
@@ -1540,9 +1584,15 @@ namespace Project.Monster
                     return;
                 }
 
+                if (!this._finalAttack)
+                {
+                    this._animationController.StrikeContact();
+                }
+
                 // Validate at impact, then keep the hand on the tracked
                 // player until the death screen replaces this action.
                 this._holdingPlayer = this._finalAttack;
+                this.PlayerContact?.Invoke(this._finalAttack);
                 if (!this._finalAttack)
                 {
                     this.PlayerHit?.Invoke();

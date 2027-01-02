@@ -1,9 +1,10 @@
 namespace Project.Interactions
 {
     using Project.Core.Configuration;
+    using Project.Interactions.Constants;
     using UnityEngine;
 
-    /// <summary>Tests the short hand ray against physical targets.</summary>
+    /// <summary>Tests the hand ray against physical targets.</summary>
     internal sealed class ItemReachRay
     {
         private readonly RaycastHit[] _hits = new RaycastHit[
@@ -16,9 +17,50 @@ namespace Project.Interactions
         private float _aimAt;
         private bool _pinching;
 
+        /// <summary>Resolves an opening that can receive the carried prop.</summary>
+        /// <param name="hit">A collider on the ray.</param>
+        /// <param name="body">The item that would be placed there.</param>
+        /// <returns>The eligible destination or no match.</returns>
+        internal static HandPlacementTarget PlacementTarget(
+            RaycastHit hit,
+            Rigidbody body
+        ) =>
+            hit.collider
+            && hit.collider.TryGetComponent(out HandPlacementTarget target)
+            && target.CanAccept(body)
+                ? target
+                : null;
+
         /// <summary>Connects the reusable, scene-owned line renderer.</summary>
         /// <param name="beam">Line used for visual reach feedback.</param>
         internal void Bind(LineRenderer beam) => this._beam = beam;
+
+        /// <summary>Tests a held item's placement ray against the room.</summary>
+        /// <param name="ray">The hand's aim or its pinned target.</param>
+        /// <param name="body">The carried item to ignore in the trace.</param>
+        /// <param name="tolerant">Whether a narrow miss can use an opening.</param>
+        /// <returns>The first visible compatible opening.</returns>
+        internal RaycastHit TracePlacement(
+            Ray ray,
+            Rigidbody body,
+            bool tolerant = false
+        )
+        {
+            float reach = GameConfiguration.Float(
+                SettingId.Ui_Hands_LaserReach
+            );
+            RaycastHit exact = this.Cast(ray, reach, false, body);
+            if (tolerant && !PlacementTarget(exact, body))
+            {
+                RaycastHit near = this.NearPlacement(ray, body, reach);
+                if (near.collider)
+                {
+                    return near;
+                }
+            }
+
+            return exact;
+        }
 
         /// <summary>
         /// Finds a short target and retains aim during a pinch.
@@ -83,7 +125,8 @@ namespace Project.Interactions
         /// <param name="aim">
         /// Current pose at the front of the palm.
         /// </param>
-        internal void Preview(Pose? aim)
+        /// <param name="stop">Optional physical obstruction on the ray.</param>
+        internal void Preview(Pose? aim, RaycastHit stop = default)
         {
             if (this._beam && aim.HasValue)
             {
@@ -95,7 +138,10 @@ namespace Project.Interactions
                 this._beam.SetPosition(0, head.position);
                 this._beam.SetPosition(
                     1,
-                    head.position + (head.rotation * Vector3.forward * reach)
+                    stop.collider
+                        ? stop.point
+                        : head.position
+                            + (head.rotation * Vector3.forward * reach)
                 );
             }
         }
@@ -165,6 +211,24 @@ namespace Project.Interactions
                 )
             );
 
+        /// <summary>Skips unrelated triggers and the item being carried.</summary>
+        /// <param name="contact">The collider returned by the query.</param>
+        /// <param name="placementBody">The carried item, if placing one.</param>
+        /// <returns>Whether the contact should be ignored.</returns>
+        private static bool IsIgnored(Collider contact, Rigidbody placementBody)
+        {
+            if (placementBody)
+            {
+                return contact.attachedRigidbody == placementBody
+                    || (
+                        contact.isTrigger
+                        && !contact.TryGetComponent<HandPlacementTarget>(out _)
+                    );
+            }
+
+            return contact.isTrigger && !IsTarget(contact);
+        }
+
         /// <summary>
         /// Revalidates the target seen before closing the fingers.
         /// </summary>
@@ -233,6 +297,63 @@ namespace Project.Interactions
             return hit;
         }
 
+        /// <summary>Finds the closest visible slot just off the center ray.</summary>
+        /// <param name="ray">The pointing direction.</param>
+        /// <param name="body">The item held by either hand.</param>
+        /// <param name="reach">The maximum distance to an opening.</param>
+        /// <returns>The tolerated contact, if directly visible.</returns>
+        private RaycastHit NearPlacement(Ray ray, Rigidbody body, float reach)
+        {
+            int count = Physics.SphereCastNonAlloc(
+                ray,
+                HandItemConstants.PlacementRayPadding,
+                this._hits,
+                reach,
+                Physics.DefaultRaycastLayers,
+                QueryTriggerInteraction.Collide
+            );
+            HandPlacementTarget closest = null;
+            Vector3 point = Vector3.zero;
+            float best = float.PositiveInfinity;
+            for (int i = 0; i < count; i++)
+            {
+                RaycastHit hit = this._hits[i];
+                HandPlacementTarget slot = PlacementTarget(hit, body);
+                if (!slot)
+                {
+                    continue;
+                }
+
+                Vector3 center = hit.collider.bounds.center;
+                Vector3 delta = center - ray.origin;
+                float alignment = Vector3
+                    .Cross(ray.direction, delta.normalized)
+                    .sqrMagnitude;
+                if (alignment < best)
+                {
+                    closest = slot;
+                    point = center;
+                    best = alignment;
+                }
+            }
+
+            if (!closest)
+            {
+                return default;
+            }
+
+            // The wider query proposes a target. A narrow one still checks walls.
+            RaycastHit visible = this.Cast(
+                new Ray(ray.origin, point - ray.origin),
+                reach,
+                false,
+                body
+            );
+            return PlacementTarget(visible, body) == closest
+                ? visible
+                : default;
+        }
+
         /// <summary>
         /// Allows a small miss without grabbing behind a solid.
         /// </summary>
@@ -260,8 +381,14 @@ namespace Project.Interactions
         /// <param name="wide">
         /// Whether to allow a small pointing tolerance.
         /// </param>
+        /// <param name="placementBody">The held item for a placement ray.</param>
         /// <returns>The nearest physical hit in reach.</returns>
-        private RaycastHit Cast(Ray ray, float reach, bool wide)
+        private RaycastHit Cast(
+            Ray ray,
+            float reach,
+            bool wide,
+            Rigidbody placementBody = null
+        )
         {
             float radius = GameConfiguration.Float(SettingId.Ui_Hands_LaserPad);
             int layers = Physics.DefaultRaycastLayers;
@@ -296,7 +423,7 @@ namespace Project.Interactions
                 RaycastHit hit = this._hits[i];
                 if (
                     hit.distance > closest
-                    || (hit.collider.isTrigger && !IsTarget(hit.collider))
+                    || IsIgnored(hit.collider, placementBody)
                 )
                 {
                     continue;

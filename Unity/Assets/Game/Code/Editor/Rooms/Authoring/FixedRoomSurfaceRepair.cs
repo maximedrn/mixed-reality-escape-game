@@ -27,11 +27,7 @@ namespace Project.Editor
             MeshFilter[] filters = room.GetComponentsInChildren<MeshFilter>(
                 true
             );
-            string folder = Path.GetDirectoryName(scenePath)
-                .Replace(
-                    ConfigurationProtocol.WindowsPathSeparator,
-                    ConfigurationProtocol.AssetPathSeparator
-                );
+            string folder = RoomContentPaths.MrukFolder(scenePath);
             string meshPath = folder + SeparatedSurfaceBackingsAsset;
             int backingCount = 0;
             int duplicateCount = 0;

@@ -3,6 +3,7 @@ namespace Project.Interface
     using System;
     using System.Collections.Generic;
     using Project.Core.Configuration;
+    using Project.Core.Constants;
     using Project.Interface.Constants;
     using Project.Puzzles;
     using TMPro;
@@ -31,10 +32,17 @@ namespace Project.Interface
         private TMP_FontAsset _bodyFont;
 
         [SerializeField]
-        private TMP_FontAsset _writing;
+        private Texture2D _menuArt;
+
+        [SerializeField]
+        private GrimoireThemeConfig _theme;
+
+        private AudioSource _themeAudio;
 
         [SerializeField]
         private Texture2D _alchemyArt;
+        private Texture2D _bookTrialArt;
+        private Material _bookTrialPigment;
 
         [SerializeField]
         private Mesh _buttonMesh;
@@ -63,6 +71,11 @@ namespace Project.Interface
 
         /// <summary>Gets the canvas.</summary>
         public Canvas Canvas => this.GetComponent<Canvas>();
+
+        /// <summary>
+        /// Gets the editable presentation asset for this book.
+        /// </summary>
+        public GrimoireThemeConfig Theme => this._theme;
 
         /// <summary>Gets a value indicating whether interacting.</summary>
         public bool IsInteracting => this._handInteracting;
@@ -137,18 +150,37 @@ namespace Project.Interface
         }
 
         /// <summary>
-        /// Registers the handwritten font and five drawn vials.
+        /// Registers the illustrations available on the physical pages.
         /// </summary>
-        /// <param name="writing">
-        /// The manuscript face for physical books.
-        /// </param>
+        /// <param name="menuArt">Engravings on the opening spread.</param>
         /// <param name="alchemyArt">
         /// The transparent alchemy drawing atlas.
         /// </param>
-        public void SetPaperArt(TMP_FontAsset writing, Texture2D alchemyArt)
+        public void SetPaperArt(Texture2D menuArt, Texture2D alchemyArt)
         {
-            this._writing = writing;
+            this._menuArt = menuArt;
             this._alchemyArt = alchemyArt;
+        }
+
+        /// <summary>
+        /// Assigns the book theme and world-space canvas density.
+        /// </summary>
+        /// <param name="theme">Theme asset for this physical book.</param>
+        public void SetTheme(GrimoireThemeConfig theme)
+        {
+            this._theme = theme;
+            if (!theme)
+            {
+                return;
+            }
+
+            CanvasScaler scaler = this.GetComponent<CanvasScaler>();
+            if (!scaler)
+            {
+                scaler = this.gameObject.AddComponent<CanvasScaler>();
+            }
+
+            scaler.dynamicPixelsPerUnit = theme.CanvasDensity;
         }
 
         /// <summary>Computes lock page.</summary>
@@ -310,6 +342,18 @@ namespace Project.Interface
                 this._referenceSize.x,
                 this._referenceSize.y
             );
+            if (!hud && this._theme && this._theme.Border)
+            {
+                this.PrintBorder(
+                    -GrimoireOpeningLayout.LeafOffset,
+                    GrimoireOpeningLayout.BorderLeft
+                );
+                this.PrintBorder(
+                    GrimoireOpeningLayout.LeafOffset,
+                    GrimoireOpeningLayout.BorderRight
+                );
+            }
+
             if (contrast && !hud)
             {
                 foreach (
@@ -604,12 +648,14 @@ namespace Project.Interface
                 layout.width,
                 layout.height
             );
+            Color paperInk = this._theme ? this._theme.Ink : Ink;
+            Color fallback = this._compactHud ? Ivory : paperInk;
             this.ConfigureText(
                 text,
                 value,
                 size,
                 heading,
-                color ?? (this._compactHud ? Ivory : Ink),
+                color ?? fallback,
                 alignment
             );
             return text;
@@ -731,39 +777,8 @@ namespace Project.Interface
                 GameConfiguration.Float(SettingId.Ui_View_ButtonAt_Color_B),
                 GameConfiguration.Float(SettingId.Ui_View_ButtonAt_Color_A)
             );
-            MeshRenderer plate = null;
-            if (this._buttonMesh && this._buttonMetal)
-            {
-                GameObject relief = new GameObject(
-                    GrimoireViewConstants.SculptedBronzeKey,
-                    typeof(MeshFilter),
-                    typeof(MeshRenderer)
-                );
-                relief.transform.SetParent(surface.transform, false);
-                relief.transform.localPosition = new Vector3(
-                    0,
-                    0,
-                    GameConfiguration.Integer(
-                        SettingId.Ui_View_ButtonAt_LocalPosition_Z
-                    )
-                );
-                surface
-                    .gameObject.AddComponent<ResponsiveButtonMesh>()
-                    .Configure(
-                        relief.transform,
-                        GameConfiguration.Integer(
-                            SettingId.Ui_View_ButtonAt_LocalScale_Z
-                        )
-                    );
-                relief.GetComponent<MeshFilter>().sharedMesh = this._buttonMesh;
-                plate = relief.GetComponent<MeshRenderer>();
-                plate.sharedMaterial =
-                    primary && this._buttonPrimary
-                        ? this._buttonPrimary
-                        : this._buttonMetal;
-                surface.color = Color.clear;
-            }
-
+            (MeshRenderer plate, ResponsiveButtonMesh fit) =
+                this.MakeButtonRelief(surface, primary);
             Button b = plate
                 ? surface.gameObject.AddComponent<GrimoireButton>()
                 : surface.gameObject.AddComponent<Button>();
@@ -833,28 +848,135 @@ namespace Project.Interface
                 width - GameConfiguration.Integer(SettingId.Ui_View_ButtonAt_T),
                 height3
             );
-            this.ConfigureText(
-                t,
-                label,
-                GameConfiguration.Integer(
-                    SettingId.Ui_View_ButtonAt_ConfigureTextArg3
-                ),
-                false,
-                Ivory,
-                TextAnchor.MiddleCenter
-            );
+            this.PaintButtonCaption(t, label);
             if (b is GrimoireButton sculpted)
             {
-                Material illuminated = this._buttonMaterials.Highlight(
-                    plate.sharedMaterial,
-                    Gold
-                );
-                sculpted.BindRelief(plate, illuminated);
+                sculpted.BindRelief(plate, fit, t, this, this._buttonMaterials);
             }
 
-            t.fontStyle = FontStyles.Bold;
-            b.onClick.AddListener(() => onClick?.Invoke());
+            b.onClick.AddListener(() =>
+            {
+                this.PlayFeedback(this._theme?.ClickSound);
+                onClick?.Invoke();
+            });
             return b;
+        }
+
+        /// <summary>
+        /// Prints a title or decorative mark without a ray target.
+        /// </summary>
+        /// <param name="sprite">Artwork to print.</param>
+        /// <param name="layout">Position on the spread.</param>
+        internal void PrintSprite(Sprite sprite, Rect layout)
+        {
+            Image image = this.Make<Image>(
+                this._page,
+                GrimoireViewConstants.EngravingTexture,
+                layout.x,
+                layout.y,
+                layout.width,
+                layout.height
+            );
+            image.sprite = sprite;
+            image.preserveAspect = true;
+            image.raycastTarget = false;
+        }
+
+        /// <summary>
+        /// Prints the same left leaf on the two opening pages.
+        /// </summary>
+        /// <returns>Whether the advice prefab was available.</returns>
+        internal bool PrintAdvice()
+        {
+            if (!this._theme || !this._theme.Advice)
+            {
+                return false;
+            }
+
+            float left = this.PageSize.x * GrimoireOpeningLayout.LeafOffset;
+            RectTransform leaf = this.Make<RectTransform>(
+                this._page,
+                nameof(GrimoireAdviceView),
+                -left,
+                0f,
+                this.PageSize.x,
+                this.PageSize.y
+            );
+            GrimoireAdviceView advice = Instantiate(this._theme.Advice, leaf);
+            RectTransform rect = (RectTransform)advice.transform;
+            rect.anchorMin = rect.anchorMax = Vector2.one * UnitConstants.Half;
+            rect.sizeDelta = this.PageSize;
+            rect.anchoredPosition = Vector2.right * left;
+            advice.Print(this._theme);
+            return true;
+        }
+
+        /// <summary>
+        /// Prints a session heading in the theme subtitle face.
+        /// </summary>
+        /// <param name="value">Localized heading.</param>
+        /// <param name="layout">Position on the leaf.</param>
+        /// <param name="size">Maximum heading size.</param>
+        internal void SubtitleAt(string value, Rect layout, int size)
+        {
+            TMP_Text text = this.TextAt(value, layout, size, true);
+            if (this._theme && this._theme.Subtitle)
+            {
+                text.font = this._theme.Subtitle;
+            }
+        }
+
+        /// <summary>
+        /// Plays an optional themed sound using a reused source.
+        /// </summary>
+        /// <param name="clip">The sound chosen in the theme asset.</param>
+        internal void PlayFeedback(AudioClip clip)
+        {
+            GrimoireFoley.Play(this.gameObject, ref this._themeAudio, clip);
+        }
+
+        /// <summary>Builds the central plaque of the difficulty dial.</summary>
+        /// <param name="value">Selected difficulty.</param>
+        /// <param name="layout">Position on the leaf.</param>
+        /// <param name="size">Maximum label size.</param>
+        /// <returns>The label to refresh when an arrow is pressed.</returns>
+        internal TMP_Text DifficultyPlaque(string value, Rect layout, int size)
+        {
+            Button plaque = this.ButtonAt(
+                value,
+                layout.position,
+                null,
+                interactable: false,
+                width: layout.width,
+                height: layout.height
+            );
+            plaque.targetGraphic.raycastTarget = false;
+            TMP_Text caption = plaque.GetComponentInChildren<TMP_Text>();
+            caption.fontSizeMax = size;
+            return caption;
+        }
+
+        /// <summary>Prints an opening-menu engraving into the paper.</summary>
+        /// <param name="layout">The position on the opening spread.</param>
+        /// <param name="cell">The image region in the menu atlas.</param>
+        internal void MenuEngraving(Rect layout, Rect cell)
+        {
+            if (!this._menuArt)
+            {
+                return;
+            }
+
+            RawImage ink = this.Make<RawImage>(
+                this._page,
+                GrimoireViewConstants.EngravingTexture,
+                layout.x,
+                layout.y,
+                layout.width,
+                layout.height
+            );
+            ink.texture = this._menuArt;
+            ink.uvRect = cell;
+            ink.raycastTarget = false;
         }
 
         /// <summary>Prints one engraved figure on the active leaf.</summary>
@@ -879,6 +1001,45 @@ namespace Project.Interface
             ink.uvRect = cell;
             ink.color = Ink;
             ink.raycastTarget = false;
+        }
+
+        /// <summary>Paints the rejected six-book trials on the right leaf.</summary>
+        /// <param name="clues">Examples with one brush mark per book.</param>
+        /// <param name="pigments">The matching leather colors on the shelf.</param>
+        internal void DrawBookClues(
+            IReadOnlyList<BookClue> clues,
+            IReadOnlyList<Color> pigments
+        )
+        {
+            if (clues == null)
+            {
+                return;
+            }
+
+            for (int row = 0; row < clues.Count; row++)
+            {
+                BookClue clue = clues[row];
+                float y =
+                    PuzzleFolioLayout.TrialTop
+                    - (row * PuzzleFolioLayout.TrialRowStep);
+                for (int column = 0; column < clue.Trial.Count; column++)
+                {
+                    float x =
+                        PuzzleFolioLayout.TrialFirstBook
+                        + (column * PuzzleFolioLayout.TrialBookStep);
+                    Rect location = new(
+                        x,
+                        y,
+                        PuzzleFolioLayout.TrialBookWidth,
+                        PuzzleFolioLayout.TrialBookHeight
+                    );
+                    this.BookIllustration(
+                        pigments[clue.Trial[column]],
+                        (int)clue.Marks[column],
+                        location
+                    );
+                }
+            }
         }
 
         /// <summary>Prints three ordered illustrated dose lines.</summary>
@@ -959,8 +1120,22 @@ namespace Project.Interface
                 green,
                 blue
             );
+            if (this._theme)
+            {
+                colors.highlightedColor = this._theme.Hover;
+                colors.pressedColor = this._theme.Pressed;
+            }
+
             button.colors = colors;
-            button.onClick.AddListener(() => click());
+            button.onClick.AddListener(() =>
+            {
+                if (this._theme)
+                {
+                    this.PlayFeedback(this._theme.ClickSound);
+                }
+
+                click();
+            });
         }
 
         /// <summary>Updates the interaction state from hand input.</summary>
@@ -1075,21 +1250,18 @@ namespace Project.Interface
         )
         {
             TMP_FontAsset font = heading ? this._headingFont : this._bodyFont;
-            if (!this._compactHud && this._writing)
-            {
-                font = this._writing;
-            }
-
             text.font = font ? font : TMP_Settings.defaultFontAsset;
             text.text = value;
             text.fontSize = size;
             text.enableAutoSizing = true;
-            text.fontSizeMin = Mathf.Min(
-                size,
-                GameConfiguration.Integer(
-                    SettingId.Ui_View_ConfigureText_FontSizeMin
-                )
+            int fallbackSize = GameConfiguration.Integer(
+                SettingId.Ui_View_ConfigureText_FontSizeMin
             );
+            int minimum =
+                this._theme && !this._compactHud
+                    ? this._theme.MinSize
+                    : fallbackSize;
+            text.fontSizeMin = Mathf.Min(size, minimum);
             text.fontSizeMax = size;
             text.color = color;
             text.alignment =
@@ -1103,7 +1275,159 @@ namespace Project.Interface
             text.extraPadding = !this._compactHud;
         }
 
+        /// <summary>Builds geometry inside a fixed ray target.</summary>
+        /// <param name="surface">The button hitbox.</param>
+        /// <param name="primary">Whether to use the main finish.</param>
+        /// <returns>The renderer and its rectangle binding.</returns>
+        private (MeshRenderer Plate, ResponsiveButtonMesh Fit) MakeButtonRelief(
+            Image surface,
+            bool primary
+        )
+        {
+            MeshRenderer plate = null;
+            ResponsiveButtonMesh fit = null;
+            if (this._buttonMesh && this._buttonMetal)
+            {
+                GameObject relief = new GameObject(
+                    GrimoireViewConstants.SculptedBronzeKey,
+                    typeof(MeshFilter),
+                    typeof(MeshRenderer)
+                );
+                relief.transform.SetParent(surface.transform, false);
+                relief.transform.localPosition = new Vector3(
+                    0,
+                    0,
+                    GameConfiguration.Integer(
+                        SettingId.Ui_View_ButtonAt_LocalPosition_Z
+                    )
+                );
+                fit = surface.gameObject.AddComponent<ResponsiveButtonMesh>();
+                fit.Configure(
+                    relief.transform,
+                    GameConfiguration.Integer(
+                        SettingId.Ui_View_ButtonAt_LocalScale_Z
+                    )
+                );
+                relief.GetComponent<MeshFilter>().sharedMesh = this._buttonMesh;
+                plate = relief.GetComponent<MeshRenderer>();
+                Material face = this._buttonPrimary
+                    ? this._buttonPrimary
+                    : this._buttonMetal;
+                if (this._buttonMesh.subMeshCount > 1)
+                {
+                    plate.sharedMaterials = new[] { this._buttonMetal, face };
+                }
+                else
+                {
+                    plate.sharedMaterial = primary ? face : this._buttonMetal;
+                }
+
+                surface.color = Color.clear;
+            }
+
+            return (plate, fit);
+        }
+
+        /// <summary>Applies the shared button lettering to a control.</summary>
+        /// <param name="caption">Text on the sculpted control.</param>
+        /// <param name="label">The translated action.</param>
+        private void PaintButtonCaption(TMP_Text caption, string label)
+        {
+            int fallbackSize = GameConfiguration.Integer(
+                SettingId.Ui_View_ButtonAt_ConfigureTextArg3
+            );
+            int size = this._theme ? this._theme.ButtonSize : fallbackSize;
+            Color ivory = this._theme ? this._theme.Ivory : Ivory;
+            this.ConfigureText(
+                caption,
+                label,
+                size,
+                true,
+                ivory,
+                TextAnchor.MiddleCenter
+            );
+            caption.fontStyle = this._theme
+                ? FontStyles.Normal
+                : FontStyles.Bold;
+            if (this._theme && this._theme.Buttons)
+            {
+                caption.font = this._theme.Buttons;
+                if (this._theme.ButtonInk)
+                {
+                    caption.fontSharedMaterial = this._theme.ButtonInk;
+                }
+            }
+        }
+
+        /// <summary>
+        /// Places one half of the border on its own turning leaf.
+        /// </summary>
+        /// <param name="x">Leaf centre relative to the spread.</param>
+        /// <param name="region">Half of the border texture.</param>
+        private void PrintBorder(float x, Rect region)
+        {
+            RawImage image = this.Make<RawImage>(
+                this._page,
+                nameof(GrimoireThemeConfig.Border),
+                x * this.PageSize.x,
+                0f,
+                GrimoireOpeningLayout.BorderWidth * this.PageSize.x,
+                GrimoireOpeningLayout.BorderHeight * this.PageSize.y
+            );
+            image.texture = this._theme.Border.texture;
+            image.uvRect = region;
+            image.raycastTarget = false;
+        }
+
         /// <summary>Releases the shared runtime button finishes.</summary>
         private void OnDestroy() => this._buttonMaterials.Dispose();
+
+        /// <summary>Selects a painted book cell from the shared artwork.</summary>
+        /// <param name="color">The leather color of the book.</param>
+        /// <param name="mark">The atlas row for its painted feedback.</param>
+        /// <param name="location">The page-relative rectangle.</param>
+        private void BookIllustration(Color color, int mark, Rect location)
+        {
+            if (!this._bookTrialArt)
+            {
+                this._bookTrialArt = Resources.Load<Texture2D>(
+                    PuzzleFolioLayout.BookTrialArt
+                );
+            }
+
+            if (!this._bookTrialPigment)
+            {
+                this._bookTrialPigment = Resources.Load<Material>(
+                    PuzzleFolioLayout.BookTrialPigment
+                );
+            }
+
+            if (!this._bookTrialArt)
+            {
+                return;
+            }
+
+            Vector2 page = this.PageSize;
+            RawImage ink = this.Make<RawImage>(
+                this._page,
+                GrimoireViewConstants.EngravingTexture,
+                page.x * location.x,
+                page.y * location.y,
+                page.x * location.width,
+                page.y * location.height
+            );
+            float column = 1f / EscapeMechanicConstants.Books;
+            float row = 1f / PuzzleFolioLayout.BookArtRows;
+            ink.texture = this._bookTrialArt;
+            ink.material = this._bookTrialPigment;
+            ink.color = color;
+            ink.uvRect = new Rect(
+                1f - column,
+                1f - ((mark + 1) * row),
+                column,
+                row
+            );
+            ink.raycastTarget = false;
+        }
     }
 }

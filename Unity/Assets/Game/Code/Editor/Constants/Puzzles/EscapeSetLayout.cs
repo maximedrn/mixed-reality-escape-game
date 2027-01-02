@@ -1017,17 +1017,6 @@ namespace Project.Editor.Constants
         /// <summary>Local maze wall at in meters.</summary>
         internal static readonly Vector3 MazeWallAt = new(0f, .009f, 0f);
 
-        /// <summary>Varied size of the unmarked volumes.</summary>
-        internal static readonly float[] BookDecorSizes =
-        {
-            .93f,
-            .81f,
-            .96f,
-            .87f,
-            .91f,
-            .79f,
-        };
-
         /// <summary>Space for the covers and spine.</summary>
         internal static readonly Vector3 BookPageMargins = new(
             .012f,
@@ -1035,19 +1024,22 @@ namespace Project.Editor.Constants
             .02f
         );
 
-        /// <summary>Distinct existing leather grain tints.</summary>
+        /// <summary>Worn leather pigments in top-shelf rainbow order.</summary>
         internal static readonly (
             string Name,
             Color Tint,
             string Folder
         )[] BookBindings =
         {
-            ("CrimsonLeather", new Color(.52f, .062f, .049f), WarmBookFolder),
-            ("OchreLeather", new Color(.56f, .30f, .07f), WarmBookFolder),
-            ("MossLeather", new Color(.115f, .36f, .115f), CoolBookFolder),
-            ("IndigoLeather", new Color(.067f, .23f, .46f), CoolBookFolder),
-            ("PlumLeather", new Color(.35f, .105f, .31f), CoolBookFolder),
-            ("ChestnutLeather", new Color(.30f, .14f, .074f), WarmBookFolder),
+            ("CrimsonLeather", new Color(.60f, .29f, .28f), WarmBookFolder),
+            ("OchreLeather", new Color(.69f, .45f, .28f), WarmBookFolder),
+            ("GoldenLeather", new Color(.76f, .66f, .32f), WarmBookFolder),
+            ("MossLeather", new Color(.30f, .49f, .30f), CoolBookFolder),
+            ("TurquoiseLeather", new Color(.25f, .51f, .49f), CoolBookFolder),
+            ("IndigoLeather", new Color(.28f, .39f, .61f), CoolBookFolder),
+            ("PlumLeather", new Color(.50f, .34f, .53f), CoolBookFolder),
+            ("IvoryLeather", new Color(.84f, .84f, .84f), WarmBookFolder),
+            ("CharcoalLeather", new Color(.22f, .21f, .19f), WarmBookFolder),
         };
 
         /// <summary>Round band wrapping the frame.</summary>

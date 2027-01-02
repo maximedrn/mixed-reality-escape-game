@@ -32,6 +32,33 @@ namespace Project.Interface.Constants
         /// <summary>Size of the text on the open note.</summary>
         internal const int BodyFont = 61;
 
+        /// <summary>Resource holding the illustrated books and brush marks.</summary>
+        internal const string BookTrialArt = "BookTrialEngravings";
+
+        /// <summary>Shared material for book dye and painted feedback.</summary>
+        internal const string BookTrialPigment = "BookTrialPigment";
+
+        /// <summary>Rows for three marks and an unmarked inventory.</summary>
+        internal const int BookArtRows = 4;
+
+        /// <summary>Top baseline of the trials on the right page.</summary>
+        internal const float TrialTop = .301f;
+
+        /// <summary>Separation between current trial rows.</summary>
+        internal const float TrialRowStep = .082f;
+
+        /// <summary>Horizontal position of the first book in a trial.</summary>
+        internal const float TrialFirstBook = .088f;
+
+        /// <summary>Horizontal separation between two illustrations.</summary>
+        internal const float TrialBookStep = .063f;
+
+        /// <summary>Width of a trial illustration.</summary>
+        internal const float TrialBookWidth = .063f;
+
+        /// <summary>Height of a trial illustration.</summary>
+        internal const float TrialBookHeight = .085f;
+
         /// <summary>Illustration on the first, left-hand leaf.</summary>
         internal static readonly (float, float, float, float) Illustration = (
             -.23f,

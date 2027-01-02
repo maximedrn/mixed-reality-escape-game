@@ -1,6 +1,10 @@
 Shader "Tohannic/GUI/Pause Boundary"
 {
-    Properties { _BaseColor("Perimeter color", Color) = (.14,.78,.59,1) }
+    Properties
+    {
+        _BaseColor("Perimeter color", Color) = (.14,.78,.59,1)
+        [Enum(UnityEngine.Rendering.CompareFunction)] _DepthTest("Depth test", Float) = 4
+    }
     SubShader
     {
         Tags { "RenderPipeline"="UniversalPipeline" "Queue"="Transparent+15" "RenderType"="Transparent" }
@@ -8,6 +12,7 @@ Shader "Tohannic/GUI/Pause Boundary"
         {
             Blend SrcAlpha OneMinusSrcAlpha
             ZWrite Off
+            ZTest [_DepthTest]
             Cull Off
             HLSLPROGRAM
             #pragma vertex Vert

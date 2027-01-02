@@ -35,6 +35,12 @@ namespace Project.Monster
         private Vector3 _travel;
         private float _fallFrom;
         private float _fallTime;
+        private float _panelAmount;
+        private float _strokeFrom;
+        private CurtainHidingSpot _curtain;
+        private bool _curtainGripAcquired;
+        private bool _opened;
+        private const float ClothGripAllowance = .035f;
 
         /// <summary>
         /// Gets a value indicating whether the interaction has finished.
@@ -44,24 +50,77 @@ namespace Project.Monster
         /// <summary>
         /// Gets a value indicating whether the panel was left open.
         /// </summary>
-        public bool Opened { get; private set; }
+        public bool Opened
+        {
+            get => this._curtain ? this._curtain.HasOpening : this._opened;
+            private set => this._opened = value;
+        }
 
         /// <summary>
         /// Gets a value indicating whether the released door can close.
         /// </summary>
         internal bool CanClose =>
-            this.Opened
-            && !this._carrying
-            && (this._kind == MonsterOpeningKind.Locker || this.IsBarrel);
+            !this._carrying
+            && (
+                this.IsCurtain
+                    ? this.HasPanel
+                        && (
+                            this._curtain
+                                ? this._curtain.HasOpening
+                                : this._panelAmount > HidingGeometry.Small
+                        )
+                    : this.Opened
+                        && (
+                            this._kind == MonsterOpeningKind.Locker
+                            || this.IsBarrel
+                        )
+            );
+
+        internal bool IsCurtain =>
+            this._kind
+                is MonsterOpeningKind.CurtainLeft
+                    or MonsterOpeningKind.CurtainRight;
+
+        // The monster faces the cloth, so its right is the rail's left.
+        internal bool CurtainGathersLeft =>
+            this._kind == MonsterOpeningKind.CurtainRight;
+
+        internal void BindCurtain(CurtainHidingSpot curtain) =>
+            this._curtain = curtain;
+
+        internal void SelectCurtainDirection(bool left) =>
+            this._kind = left
+                ? MonsterOpeningKind.CurtainRight
+                : MonsterOpeningKind.CurtainLeft;
+
+        internal void SelectClosingDirection()
+        {
+            if (this._curtain)
+            {
+                this.SelectCurtainDirection(this._curtain.GatheredToLeft);
+            }
+        }
 
         /// <summary>Gets a value indicating whether this is a lid.</summary>
         internal bool IsBarrel => this._kind == MonsterOpeningKind.Barrel;
 
+        private bool HasPanel =>
+            this._movingPart
+            && this._openPose
+            && this._movingPart.parent == this._openPose.parent;
+
         /// <summary>Gets the return clip for this articulated panel.</summary>
         internal string ClosingClip =>
-            this.IsBarrel
-                ? MonsterContactConstants.BarrelClose
-                : MonsterContactConstants.LockerClose;
+            this._kind switch
+            {
+                MonsterOpeningKind.Barrel =>
+                    MonsterContactConstants.BarrelClose,
+                MonsterOpeningKind.CurtainLeft =>
+                    MonsterContactConstants.CurtainRight,
+                MonsterOpeningKind.CurtainRight =>
+                    MonsterContactConstants.CurtainLeft,
+                _ => MonsterContactConstants.LockerClose,
+            };
 
         /// <summary>Gets first contact in the selected clip.</summary>
         internal float GripStart
@@ -140,6 +199,9 @@ namespace Project.Monster
                 MonsterOpeningKind.Locker when this._closing =>
                     MonsterContactConstants.LockerClose,
                 MonsterOpeningKind.Locker => MonsterContactConstants.Locker,
+                MonsterOpeningKind.CurtainLeft
+                or MonsterOpeningKind.CurtainRight when this._closing =>
+                    this.ClosingClip,
                 MonsterOpeningKind.CurtainLeft =>
                     MonsterContactConstants.CurtainLeft,
                 _ => MonsterContactConstants.CurtainRight,
@@ -172,6 +234,7 @@ namespace Project.Monster
             this._carrying = false;
             this._offset = Vector3.zero;
             this._fallFrom = 0f;
+            this._panelAmount = 0f;
         }
 
         /// <summary>
@@ -212,6 +275,29 @@ namespace Project.Monster
             this._carrying = false;
             this.Inspected = false;
             this.Opened = false;
+        }
+
+        /// <summary>Keeps the rail where the hand released it.</summary>
+        internal void ReleaseCurtain()
+        {
+            if (this._curtain)
+            {
+                this._curtain.ReleaseMonsterRail();
+            }
+
+            this._closing = false;
+            this._curtainGripAcquired = false;
+            this._progress = 0f;
+            this.Inspected = false;
+            this.Opened = false;
+        }
+
+        internal void FinishCurtainStroke()
+        {
+            if (this._curtain && this._curtainGripAcquired)
+            {
+                this.PlacePanel(this._closing ? 0f : 1f);
+            }
         }
 
         /// <summary>
@@ -278,6 +364,18 @@ namespace Project.Monster
         /// <param name="closing">Reacquire the door from its open pose.</param>
         internal void Begin(bool closing)
         {
+            if (this.IsCurtain)
+            {
+                this._strokeFrom = this._curtain
+                    ? Mathf.Abs(this._curtain.VisibleRail)
+                    : this._panelAmount;
+                this._curtainGripAcquired = false;
+                if (this._curtain)
+                {
+                    this._curtain.BeginMonsterRail();
+                }
+            }
+
             if (closing && !this._closing)
             {
                 this._progress = 0f;
@@ -304,22 +402,37 @@ namespace Project.Monster
         /// </summary>
         /// <param name="progress">Animation phase.</param>
         /// <param name="gap">Distance to the handle in metres.</param>
-        internal void Pull(float progress, float gap)
+        /// <returns>Whether a locker started to open from rest.</returns>
+        internal bool Pull(float progress, float gap)
         {
-            if (
-                this.Inspected
-                || this._carrying
-                || gap
-                    > GameConfiguration.Float(
-                        SettingId.Monster_Animation_Contact_GripGap
-                    )
-            )
+            if (this.Inspected || this._carrying)
             {
-                return;
+                return false;
             }
 
             float start = this.GripStart;
             float end = this.GripEnd;
+            float contactRange = GameConfiguration.Float(
+                SettingId.Monster_Animation_Contact_GripGap
+            );
+            if (this._curtain)
+            {
+                // Acquire the fabric once and hold it through the stroke.
+                // Rechecking contact each frame left the rail short of its stop.
+                this._curtainGripAcquired |=
+                    progress >= start
+                    && progress < end
+                    && gap <= contactRange + ClothGripAllowance;
+                if (!this._curtainGripAcquired)
+                {
+                    return false;
+                }
+            }
+            else if (gap > contactRange)
+            {
+                return false;
+            }
+
             if (this.IsBarrel && !this._closing)
             {
                 end = GameConfiguration.Float(
@@ -335,6 +448,7 @@ namespace Project.Monster
             // Wait for the recorded gesture to catch up after interruption.
             // Keep the original resting pose even if the action is cancelled.
             desired = Mathf.Max(desired, this._progress);
+            bool atRest = this._progress <= 0f;
             this._progress = Mathf.MoveTowards(
                 this._progress,
                 desired,
@@ -348,6 +462,12 @@ namespace Project.Monster
                 this.Opened = !this._closing;
                 this.Inspected = !this.IsBarrel || this._closing;
             }
+
+            return atRest
+                && this._progress > 0f
+                && this.HasPanel
+                && this._kind == MonsterOpeningKind.Locker
+                && !this._closing;
         }
 
         /// <summary>Accelerates into the stroke before braking.</summary>
@@ -398,12 +518,18 @@ namespace Project.Monster
         /// <param name="amount">Fraction of travel from the rest pose.</param>
         private void PlacePanel(float amount)
         {
-            if (
-                !this._movingPart
-                || !this._openPose
-                || this._movingPart.parent != this._openPose.parent
-            )
+            if (!this.HasPanel)
             {
+                return;
+            }
+
+            this._panelAmount = amount;
+            if (this._curtain)
+            {
+                float travel = this.CurtainGathersLeft ? amount : -amount;
+                this._curtain.DriveMonsterRail(travel);
+                this._movingPart.localPosition =
+                    Vector3.left * (HidingGeometry.CurtainTravel * travel);
                 return;
             }
 
@@ -479,8 +605,14 @@ namespace Project.Monster
             float noise =
                 Mathf.Sin(primary * angle)
                 + (mix * Mathf.Sin(secondary * angle));
-            return Mathf.SmoothStep(0f, 1f, phase)
+            float stroke =
+                Mathf.SmoothStep(0f, 1f, phase)
                 + (wave * wave * ripple * noise);
+            return Mathf.Lerp(
+                this._strokeFrom,
+                this._closing ? 0f : 1f,
+                stroke
+            );
         }
     }
 }

@@ -18,14 +18,11 @@ namespace Project.Interface
         /// <summary>Pause.</summary>
         Pause,
 
-        /// <summary>Settings.</summary>
-        Settings,
-
         /// <summary>Help.</summary>
         Help,
 
-        /// <summary>Confirm.</summary>
-        Confirm,
+        /// <summary>Asks before closing the application.</summary>
+        ConfirmQuitGame,
 
         /// <summary>Result.</summary>
         Result,
@@ -36,7 +33,10 @@ namespace Project.Interface
         /// <summary>The room's puzzle notes in the same bound volume.</summary>
         Journal,
 
-        /// <summary>Selected difficulty and the action to launch.</summary>
-        Launch,
+        /// <summary>Asks before resetting the current run.</summary>
+        ConfirmRestart,
+
+        /// <summary>Asks before abandoning the current run.</summary>
+        ConfirmReturnToMenu,
     }
 }

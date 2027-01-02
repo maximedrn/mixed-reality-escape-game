@@ -1,5 +1,6 @@
 namespace Project.Puzzles
 {
+    using Project.Core.Configuration;
     using UnityEngine;
 
     /// <summary>
@@ -11,6 +12,7 @@ namespace Project.Puzzles
         private readonly Transform _seat;
         private readonly Vector3 _start;
         private readonly Quaternion _rotation;
+        private readonly float _alignTime;
         private float _elapsed;
 
         /// <summary>
@@ -22,7 +24,13 @@ namespace Project.Puzzles
         /// The final position and rotation of the key.
         /// </param>
         /// <param name="station">Original puzzle that awarded the key.</param>
-        internal DoorKeyInsertion(PuzzlePiece key, Transform seat, int station)
+        /// <param name="assisted">Whether the key starts in the hand.</param>
+        internal DoorKeyInsertion(
+            PuzzlePiece key,
+            Transform seat,
+            int station,
+            bool assisted
+        )
         {
             this._key = key;
             this._seat = seat;
@@ -30,6 +38,21 @@ namespace Project.Puzzles
             this._start = seat.InverseTransformPoint(key.Body.position);
             this._rotation =
                 Quaternion.Inverse(seat.rotation) * key.Body.rotation;
+            this._alignTime = EscapeMechanicConstants.KeyAlignDuration;
+            if (assisted)
+            {
+                Vector3 approach = seat.TransformPoint(
+                    Vector3.back * EscapeMechanicConstants.KeyApproach
+                );
+                float speed = GameConfiguration.Float(
+                    SettingId.Ui_Hands_LaserReelSpeed
+                );
+                this._alignTime = Mathf.Max(
+                    this._alignTime,
+                    Vector3.Distance(key.Body.position, approach) / speed
+                );
+            }
+
             key.transform.SetParent(seat.parent, true);
             key.Dock(key.Body.position, key.Body.rotation);
         }
@@ -45,7 +68,7 @@ namespace Project.Puzzles
         internal bool Advance(float delta)
         {
             this._elapsed += delta;
-            float align = EscapeMechanicConstants.KeyAlignDuration;
+            float align = this._alignTime;
             float glide = EscapeMechanicConstants.KeyGlideDuration;
             float face = EscapeMechanicConstants.KeyApproach;
             float time = Mathf.SmoothStep(0f, 1f, this._elapsed / align);

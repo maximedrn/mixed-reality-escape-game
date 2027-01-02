@@ -13,7 +13,8 @@ namespace Project.Editor.Constants
         internal const string Development = Root + "Development/";
 
         /// <summary>Builds and launches the player on the headset.</summary>
-        internal const string BuildGame = Game + "Build and Start APK";
+        internal const string BuildGame =
+            Game + "Build and Start APK on Meta Quest";
 
         /// <summary>Installs and launches the latest recorded build.</summary>
         internal const string RelaunchQuest =
@@ -27,28 +28,35 @@ namespace Project.Editor.Constants
         internal const string ComputerBenchmark =
             Game + "Start Benchmark on Computer";
 
-        /// <summary>Imports the captured Meta room.</summary>
-        internal const string ImportMruk = Game + "Import MRUK Room";
+        /// <summary>Shows the Quest captures and exports a selected pair.</summary>
+        internal const string ExportMruk =
+            Game + "Export MRUK Room from Meta Quest";
 
-        /// <summary>Validates and registers an iOS room capture.</summary>
-        internal const string ImportScanSpace = Game + "Import ScanSpace Room";
+        /// <summary>Launches Meta's room scanning flow.</summary>
+        internal const string ScanMruk =
+            Game + "Scan Room with MRUK on Meta Quest";
 
-        /// <summary>Opens the fit and combination tool.</summary>
-        internal const string CombineRooms =
-            Game + "Combine MRUK and ScanSpace Rooms";
+        /// <summary>Builds a playable room from two matching surveys.</summary>
+        internal const string CreateGameRoom = Game + "Create Game Room";
 
         /// <summary>Menu prefix for animation scenes.</summary>
         internal const string Animations =
-            Development + "Previsualize Animation/";
+            Development + "Previsualize Animation in Unity/";
 
         /// <summary>Opens the Quest asset inspection room.</summary>
         internal const string AssetWorkshop =
-            Development + "Visualize Assets on Meta Quest";
+            Development + "View Assets on Meta Quest";
+
+        /// <summary>Opens the grimoire menu preview on the Quest.</summary>
+        internal const string ViewMenus =
+            Development + "View the Menus on Meta Quest";
 
         /// <summary>Menu prefix for mechanical test rooms.</summary>
-        internal const string Puzzles = Development + "Play Puzzle/";
+        internal const string Puzzles =
+            Development + "Play Puzzle on Meta Quest/";
 
         /// <summary>Menu prefix for controlled monster sessions.</summary>
-        internal const string Monster = Development + "Observe Monster/";
+        internal const string Monster =
+            Development + "Observe Monster in Unity/";
     }
 }

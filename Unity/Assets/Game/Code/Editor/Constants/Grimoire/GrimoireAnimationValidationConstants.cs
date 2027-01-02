@@ -10,16 +10,6 @@ namespace Project.Editor.Constants
         /// </summary>
         internal const string Running = "Tohannic.GrimoireAnimationValidation";
 
-        /// <summary>Value used by GrimoireAnimationValidation.Run.</summary>
-        internal const string AssetsLocalRoomPreview =
-            "Assets/_LocalRoomPreview";
-
-        /// <summary>Value used by GrimoireAnimationValidation.Run.</summary>
-        internal const string ScanSpace = "*_ScanSpace*";
-
-        /// <summary>Value used by GrimoireAnimationValidation.Run.</summary>
-        internal const string SalonUnity = "Salon.unity";
-
         /// <summary>
         /// Value used by GrimoireAnimationValidation.OnPlayState.
         /// </summary>

@@ -52,9 +52,6 @@ namespace Project.Editor.Constants
         /// </summary>
         internal const string RecordReplacedFurniture = "replacedFurniture";
 
-        /// <summary>Value used by ScanSpaceSceneBuilder.LocalRoot.</summary>
-        internal const string LocalRoot = "Assets/_LocalRoomPreview";
-
         /// <summary>
         /// Value used by ScanSpaceSceneBuilder.FurnitureRootName.
         /// </summary>
@@ -103,13 +100,6 @@ namespace Project.Editor.Constants
         internal const string TwinBedPrefix = "TwinBed";
 
         /// <summary>Value used by ScanSpaceSceneBuilder.Generate.</summary>
-        internal const string GenerateFormat =
-            "{0}/Salon_Fixe_{1:yyyyMMdd_HHmmss}_ScanSpace";
-
-        /// <summary>Value used by ScanSpaceSceneBuilder.Generate.</summary>
-        internal const string GenerateFormat2 = "{0}/Salon.unity";
-
-        /// <summary>Value used by ScanSpaceSceneBuilder.Generate.</summary>
         internal const string RoomUuid = "_roomUuid";
 
         /// <summary>Value used by ScanSpaceSceneBuilder.Generate.</summary>
@@ -120,13 +110,7 @@ namespace Project.Editor.Constants
             "{0}/Geometry/Furniture/ScanSpaceFurniture.asset";
 
         /// <summary>Value used by ScanSpaceSceneBuilder.Generate.</summary>
-        internal const string GenerateFormat4 = "{0}/{1}";
-
-        /// <summary>Value used by ScanSpaceSceneBuilder.Generate.</summary>
         internal const string ScanSpace = "ScanSpace";
-
-        /// <summary>Value used by ScanSpaceSceneBuilder.Generate.</summary>
-        internal const string GenerateFormat5 = "{0}/ScanSpaceAlignment.json";
 
         /// <summary>
         /// Value used by ScanSpaceSceneBuilder.SelectTemplate.

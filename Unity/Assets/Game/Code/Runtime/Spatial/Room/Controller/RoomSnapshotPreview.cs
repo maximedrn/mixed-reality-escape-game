@@ -18,6 +18,7 @@ namespace Project.Spatial.Infrastructure
         [SerializeField]
         private Material _dust;
         private MRUKRoom _localizedRoom;
+        private bool _boundsAreLocal;
 
         /// <summary>Gets the room bounds.</summary>
         public Bounds RoomBounds => this._roomBounds;
@@ -47,17 +48,18 @@ namespace Project.Spatial.Infrastructure
         internal void SetLocalizedRoom(MRUKRoom room) =>
             this._localizedRoom = room;
 
+        /// <summary>Samples an oriented box in this room's local frame.</summary>
+        internal void UseLocalBounds() => this._boundsAreLocal = true;
+
         /// <summary>
         /// Starts the room snapshot preview after initialization.
         /// </summary>
         private void Start()
         {
             RenderSettings.fog = false;
-            this.gameObject.AddComponent<RoomLightFog>().Configure();
-            if (this._mist && this._dust)
+            RoomAtmosphere atmosphere = RoomLightFog.Attach(this.transform);
+            if (atmosphere && this._mist && this._dust)
             {
-                RoomAtmosphere atmosphere =
-                    this.gameObject.AddComponent<RoomAtmosphere>();
                 if (this._localizedRoom)
                 {
                     atmosphere.Configure(
@@ -71,7 +73,8 @@ namespace Project.Spatial.Infrastructure
                     atmosphere.Configure(
                         this._roomBounds,
                         this._mist,
-                        this._dust
+                        this._dust,
+                        this._boundsAreLocal ? this.transform : null
                     );
                 }
             }

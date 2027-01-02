@@ -2,111 +2,147 @@ Shader "Tohannic/GUI/PlayerBlood"
 {
     Properties
     {
-        _Opacity ("Blood opacity", Range(0, 1)) = 0.86
-        _Critical ("Critical injury", Range(0, 1)) = 0
+        _BloodFilm ("Blood film RGBA", 2D) = "black" {}
+        _BloodOpacity ("Blood opacity", Range(0, 1)) = .84
+        _BloodCoverage ("Blood peripheral coverage", Range(0, 1)) = .66
+        _BloodPulse ("Heartbeat opacity modulation", Range(0, 1)) = 0
+        _SceneSaturation ("Critical saturation", Range(0, 2)) = 0
+        _SceneExposure ("Critical exposure", Range(0, 1)) = .72
+        _Vignette ("Critical vignette", Range(0, 1)) = .58
     }
 
     SubShader
     {
-        Tags { "RenderPipeline"="UniversalPipeline" "Queue"="Overlay" }
+        Tags { "RenderPipeline"="UniversalPipeline" }
         Cull Off
         ZWrite Off
         ZTest Always
-        Blend SrcAlpha OneMinusSrcAlpha, One OneMinusSrcAlpha
+
+        HLSLINCLUDE
+        #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
+        #include "Packages/com.unity.render-pipelines.core/Runtime/Utilities/Blit.hlsl"
+
+        TEXTURE2D(_BloodFilm);
+
+        CBUFFER_START(UnityPerMaterial)
+            half _BloodOpacity;
+            half _BloodCoverage;
+            half _BloodPulse;
+            half _SceneSaturation;
+            half _SceneExposure;
+            half _Vignette;
+        CBUFFER_END
+
+        struct InjuryVaryings
+        {
+            float4 positionCS : SV_POSITION;
+            float2 sourceUv : TEXCOORD0;
+            float2 tangentView : TEXCOORD1;
+            float2 centerAngle : TEXCOORD2;
+            float4 eyeExtents : TEXCOORD3;
+            UNITY_VERTEX_OUTPUT_STEREO
+        };
+
+        InjuryVaryings VertInjury(Attributes input)
+        {
+            InjuryVaryings output = (InjuryVaryings)0;
+            UNITY_SETUP_INSTANCE_ID(input);
+            UNITY_INITIALIZE_VERTEX_OUTPUT_STEREO(output);
+
+            output.positionCS = GetFullScreenTriangleVertexPosition(input.vertexID);
+            float2 uv = GetFullScreenTriangleTexCoord(input.vertexID);
+            output.sourceUv = DYNAMIC_SCALING_APPLY_SCALEBIAS(uv);
+
+            // Headset eyes have off-axis projections. Measure each side from
+            // the center of that eye to its actual viewport limit.
+            const float epsilon = .0001;
+            float2 opticalOffset = float2(
+                UNITY_MATRIX_P._m02, UNITY_MATRIX_P._m12);
+            float2 halfTangent = rcp(max(abs(float2(
+                UNITY_MATRIX_P._m00, UNITY_MATRIX_P._m11)), epsilon));
+            output.centerAngle = atan(opticalOffset * halfTangent);
+            output.eyeExtents = float4(
+                output.centerAngle - atan((opticalOffset - 1) * halfTangent),
+                atan((opticalOffset + 1) * halfTangent) - output.centerAngle);
+            output.tangentView =
+                (output.positionCS.xy + opticalOffset) * halfTangent;
+            if (unity_OrthoParams.w > .5)
+                output.tangentView = output.positionCS.xy;
+            return output;
+        }
+
+        float2 AngularPosition(InjuryVaryings input)
+        {
+            if (unity_OrthoParams.w > .5)
+                return input.tangentView;
+
+            float2 angle = atan(input.tangentView) - input.centerAngle;
+            float2 extent = lerp(input.eyeExtents.xy, input.eyeExtents.zw,
+                step(0, angle));
+            return clamp(angle / max(extent, .0001), -1, 1);
+        }
+
+        half4 BloodFilm(float2 angular)
+        {
+            // Pull in the outer pattern while keeping the center and rim fixed.
+            float2 spread = angular * (1 - saturate(abs(angular)));
+            float2 uv = (angular + _BloodCoverage * spread) * .5 + .5;
+            half4 blood = SAMPLE_TEXTURE2D(_BloodFilm, sampler_LinearClamp, uv);
+            blood.gb = min(blood.gb, blood.r);
+            blood.a = saturate(blood.a * _BloodOpacity * (1 + _BloodPulse));
+            return blood;
+        }
+
+        half4 FragBlood(InjuryVaryings input) : SV_Target
+        {
+            UNITY_SETUP_STEREO_EYE_INDEX_POST_VERTEX(input);
+            half4 scene = SAMPLE_TEXTURE2D_X(
+                _BlitTexture, sampler_LinearClamp, input.sourceUv);
+            half4 blood = BloodFilm(AngularPosition(input));
+            return half4(lerp(scene.rgb, blood.rgb, blood.a),
+                scene.a + (1 - scene.a) * blood.a);
+        }
+
+        half4 FragCritical(InjuryVaryings input) : SV_Target
+        {
+            UNITY_SETUP_STEREO_EYE_INDEX_POST_VERTEX(input);
+            half4 scene = SAMPLE_TEXTURE2D_X(
+                _BlitTexture, sampler_LinearClamp, input.sourceUv);
+            float2 angular = AngularPosition(input);
+            half shade = 1 - _Vignette * smoothstep(.49, 1.32, length(angular));
+            half luminance = Luminance(scene.rgb);
+            half3 graded = lerp(luminance.xxx, scene.rgb,
+                _SceneSaturation) * (_SceneExposure * shade);
+            half4 blood = BloodFilm(angular);
+            blood.rgb *= lerp(1, _SceneExposure, .45);
+            half opacity = scene.a + (1 - scene.a) * blood.a;
+            return half4(lerp(graded, blood.rgb, blood.a), opacity);
+        }
+        ENDHLSL
 
         Pass
         {
+            Name "Peripheral blood"
+            Blend Off
+
             HLSLPROGRAM
-            #pragma vertex Vert
-            #pragma fragment Frag
+            #pragma target 3.5
+            #pragma vertex VertInjury
+            #pragma fragment FragBlood
             #pragma multi_compile_instancing
-            #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
+            ENDHLSL
+        }
 
-            struct Attributes
-            {
-                float4 positionOS : POSITION;
-                UNITY_VERTEX_INPUT_INSTANCE_ID
-            };
+        Pass
+        {
+            Name "Critical injury"
+            Blend Off
 
-            struct Varyings
-            {
-                float4 positionCS : SV_POSITION;
-                float2 screen : TEXCOORD0;
-                UNITY_VERTEX_OUTPUT_STEREO
-            };
-
-            CBUFFER_START(UnityPerMaterial)
-                half _Opacity;
-                half _Critical;
-            CBUFFER_END
-
-            Varyings Vert(Attributes input)
-            {
-                Varyings output = (Varyings)0;
-                UNITY_SETUP_INSTANCE_ID(input);
-                UNITY_INITIALIZE_VERTEX_OUTPUT_STEREO(output);
-                output.positionCS = float4(input.positionOS.xy, 0.5, 1);
-                output.screen = input.positionOS.xy;
-                return output;
-            }
-
-            float Hash(float2 p)
-            {
-                p = frac(p * float2(0.1031, 0.11369));
-                p += dot(p, p.yx + 19.19);
-                return frac(p.x * p.y);
-            }
-
-            float Noise(float2 p)
-            {
-                float2 cell = floor(p);
-                float2 t = frac(p);
-                t = t * t * (3 - 2 * t);
-                float a = lerp(Hash(cell), Hash(cell + float2(1, 0)), t.x);
-                float b = lerp(
-                    Hash(cell + float2(0, 1)),
-                    Hash(cell + 1),
-                    t.x
-                );
-                return lerp(a, b, t.y);
-            }
-
-            half4 Frag(Varyings input) : SV_Target
-            {
-                UNITY_SETUP_STEREO_EYE_INDEX_POST_VERTEX(input);
-                float2 p = input.screen;
-                float2 edge = abs(p);
-                float distance = 1 - max(edge.x, edge.y);
-                // Keep larger streaks near the rim and splashes across the view.
-                float tangent = edge.x > edge.y ? p.y : p.x;
-                float border = Noise(float2(tangent * 8, sign(p.x * p.y)));
-                float grain = Noise(p * 33);
-                float smear = 1 - smoothstep(
-                    0.15 + border * 0.15 + _Critical * 0.10,
-                    0.28 + border * 0.25 + _Critical * 0.16,
-                    distance + grain * 0.08
-                );
-                float2 drops = p * float2(22, 18);
-                float2 cell = floor(drops);
-                float seed = Hash(cell);
-                float2 center = float2(seed, Hash(cell + 9.17));
-                float droplet = 1 - smoothstep(
-                    0.12 + _Critical * 0.04,
-                    0.29 + _Critical * 0.08,
-                    length(frac(drops) - lerp(0.2, 0.8, center))
-                );
-                droplet *= step(0.55 - _Critical * 0.12, seed)
-                    * lerp(1, 0.62 + _Critical * 0.18, distance);
-                float film = (0.055 + _Critical * 0.12)
-                    * lerp(0.5, 1, Noise(p * 4));
-                half alpha = saturate(max(smear, droplet) + film) * _Opacity;
-                half3 red = lerp(
-                    half3(0.10, 0.003, 0.004),
-                    half3(0.54, 0.025, 0.021),
-                    saturate(distance * 3 + grain * 0.65)
-                );
-                return half4(red, alpha);
-            }
+            HLSLPROGRAM
+            #pragma target 3.5
+            #pragma vertex VertInjury
+            #pragma fragment FragCritical
+            #pragma multi_compile_instancing
             ENDHLSL
         }
     }

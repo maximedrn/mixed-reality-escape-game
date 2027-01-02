@@ -6,6 +6,27 @@
 
   "version": 2,
 
+  "hiding": {
+    // Temps pour regagner le cercle après une traversée interdite.
+    "graceSeconds": 15.0,
+    // Souvenir d'une entrée observée directement.
+    "witnessSeconds": 1.25,
+    // Un seul tirage lorsque le monstre passe devant un abri.
+    "patrolDistance": 1.15,
+    "patrolChance": 0.30,
+    "inspectionReach": 0.45,
+    "peekSeconds": 0.6,
+    "facingDot": 0.82,
+    // Orienter le buste à moins de 8° de la normale du rideau.
+    "curtainFacingDot": 0.992,
+    // Fenêtre pendant laquelle le monstre peut réagir après avoir vu le joueur.
+    "revealSeconds": 4.0,
+    // Temps laissé au joueur avant que le monstre approche du rideau.
+    "workshopInspectionDelay": 4.5,
+    // Exposition sous le couvercle.
+    "barrelExposure": 0.075
+  },
+
   "escape": {
 
     // Rotation cumulée pour libérer un bouchon, en degrés.
@@ -1471,7 +1492,35 @@
 
       "lightVolume": 0.76,
 
-      "alertVolume": 0.85
+      "alertVolume": 0.85,
+
+      // Silence entre deux prises de respiration, en secondes.
+      "breathGapMin": 0.6,
+      "breathGapMax": 1.4,
+
+      // Reprise du souffle vers la fin de l'écoute après perte de piste.
+      "listeningBreathPhase": 0.74,
+
+      // Inspiration quand le monstre se redresse après l'étourdissement.
+      "recoveryBreathPhase": 0.48,
+
+      // Écart maximal entre la paume et son point d'appui, en mètres.
+      "tableContactDistance": 0.027,
+
+      // Niveau du choc entendu à la première personne.
+      "playerImpactVolume": 0.92,
+
+      "gait": {
+        // Appui et traînée, relevés dans Unity sur la première demi-boucle.
+        "loopPlant": 0.207,
+        "loopDrag": 0.302,
+        // Les deux transitions reprennent la même pose de contact.
+        "transitionPlant": 0.415,
+        "transitionDrag": 0.605,
+        // Appui et traînée de la marche sous la porte.
+        "doorPlant": 0.390,
+        "doorDrag": 0.568
+      }
 
     }
 
@@ -2085,346 +2134,6 @@
 
     },
 
-    "pause": {
-
-      "relocalized": {
-
-        // Position signée dans le canevas.
-
-        "x": -220,
-
-        // Position verticale dans le canevas.
-
-        "y": 17,
-
-        // Largeur dans le canevas.
-
-        "width": 332,
-
-        // Hauteur dans le canevas.
-
-        "height": 155,
-
-        // Taille du texte dans le canevas.
-
-        "fontSize": 32
-
-      },
-
-      "elapsed": {
-
-        // Position signée dans le canevas.
-
-        "x": -220,
-
-        // Position signée dans le canevas.
-
-        "y": -136,
-
-        // Largeur dans le canevas.
-
-        "width": 340,
-
-        // Hauteur dans le canevas.
-
-        "height": 48,
-
-        // Taille du texte dans le canevas.
-
-        "fontSize": 29
-
-      },
-
-      "clock": {
-
-        // Position signée dans le canevas.
-
-        "x": -220,
-
-        // Position signée dans le canevas.
-
-        "y": -204,
-
-        // Largeur dans le canevas.
-
-        "width": 340,
-
-        // Hauteur dans le canevas.
-
-        "height": 65,
-
-        // Taille du texte dans le canevas.
-
-        "fontSize": 47
-
-      },
-
-      "resume": {
-
-        // Position horizontale dans le canevas.
-
-        "x": 220,
-
-        // Position verticale dans le canevas.
-
-        "y": 185
-
-      },
-
-      "settings": {
-
-        // Position horizontale dans le canevas.
-
-        "x": 220,
-
-        // Position verticale dans le canevas.
-
-        "y": 88
-
-      },
-
-      "quit": {
-
-        // Position horizontale dans le canevas.
-
-        "x": 220,
-
-        // Position signée dans le canevas.
-
-        "y": -9
-
-      },
-
-      "restart": {
-
-        // Position horizontale dans le canevas.
-
-        "x": 220,
-
-        // Position signée dans le canevas.
-
-        "y": -106
-
-      },
-
-      "mainMenu": {
-
-        // Position horizontale dans le canevas.
-
-        "x": 220,
-
-        // Position signée dans le canevas.
-
-        "y": -203
-
-      }
-
-    },
-
-    "options": {
-
-      "audio": {
-
-        // Position signée dans le canevas.
-
-        "x": -220,
-
-        // Position verticale dans le canevas.
-
-        "y": 68
-
-      },
-
-      "interface": {
-
-        // Position signée dans le canevas.
-
-        "x": -220,
-
-        // Position signée dans le canevas.
-
-        "y": -29
-
-      },
-
-      "back": {
-
-        // Position signée dans le canevas.
-
-        "x": -220,
-
-        // Position signée dans le canevas.
-
-        "y": -220
-
-      },
-
-      "volume": {
-
-        // Position horizontale dans le canevas.
-
-        "x": 220,
-
-        // Position verticale dans le canevas.
-
-        "y": 235,
-
-        // Largeur dans le canevas.
-
-        "width": 350,
-
-        // Hauteur dans le canevas.
-
-        "height": 60,
-
-        // Taille du texte dans le canevas.
-
-        "fontSize": 35
-
-      },
-
-      "percent": {
-
-        // Position horizontale dans le canevas.
-
-        "x": 220,
-
-        // Position verticale dans le canevas.
-
-        "y": 140,
-
-        // Largeur dans le canevas.
-
-        "width": 320,
-
-        // Hauteur dans le canevas.
-
-        "height": 70,
-
-        // Taille du texte dans le canevas.
-
-        "fontSize": 48
-
-      },
-
-      "decrease": {
-
-        // Position horizontale dans le canevas.
-
-        "x": 122,
-
-        // Position verticale dans le canevas.
-
-        "y": 34,
-
-        // Hauteur dans le canevas.
-
-        "height": 68,
-
-        // Largeur dans le canevas.
-
-        "width": 140
-
-      },
-
-      "setVolumeArg1": 0.1,
-
-      "increase": {
-
-        // Position horizontale dans le canevas.
-
-        "x": 318,
-
-        // Position verticale dans le canevas.
-
-        "y": 34,
-
-        // Hauteur dans le canevas.
-
-        "height": 68,
-
-        // Largeur dans le canevas.
-
-        "width": 140
-
-      },
-
-      "setVolumeArg12": 0.1,
-
-      "hudSize": {
-
-        // Position horizontale dans le canevas.
-
-        "x": 220,
-
-        // Position verticale dans le canevas.
-
-        "y": 234,
-
-        // Hauteur dans le canevas.
-
-        "height": 63
-
-      },
-
-      "uiScale": 1.15,
-
-      "uiScale2": 0.85,
-
-      "uiScale3": 0.95,
-
-      "uiScale4": 1.2,
-
-      "leftHand": {
-
-        // Position horizontale dans le canevas.
-
-        "x": 220,
-
-        // Position verticale dans le canevas.
-
-        "y": 72,
-
-        // Hauteur dans le canevas.
-
-        "height": 63
-
-      },
-
-      "highContrast": {
-
-        // Position horizontale dans le canevas.
-
-        "x": 220,
-
-        // Position signée dans le canevas.
-
-        "y": -9,
-
-        // Hauteur dans le canevas.
-
-        "height": 63
-
-      },
-
-      "reducedMotion": {
-
-        // Position horizontale dans le canevas.
-
-        "x": 220,
-
-        // Position signée dans le canevas.
-
-        "y": -90,
-
-        // Hauteur dans le canevas.
-
-        "height": 63
-
-      }
-
-    },
-
     "help": {
 
       "pauseGesture": {
@@ -2513,233 +2222,9 @@
 
     },
 
-    "confirm": {
-
-      "confirmMessage": {
-
-        // Position signée dans le canevas.
-
-        "x": -220,
-
-        // Largeur dans le canevas.
-
-        "width": 340,
-
-        // Hauteur dans le canevas.
-
-        "height": 200,
-
-        // Taille du texte dans le canevas.
-
-        "fontSize": 36
-
-      },
-
-      "accept": {
-
-        // Position horizontale dans le canevas.
-
-        "x": 220,
-
-        // Position verticale dans le canevas.
-
-        "y": 94
-
-      },
-
-      "cancel": {
-
-        // Position horizontale dans le canevas.
-
-        "x": 220,
-
-        // Position signée dans le canevas.
-
-        "y": -21
-
-      }
-
-    },
-
-    "result": {
-
-      "resultReason": {
-
-        // Position signée dans le canevas.
-
-        "x": -220,
-
-        // Position verticale dans le canevas.
-
-        "y": 46,
-
-        // Largeur dans le canevas.
-
-        "width": 345,
-
-        // Hauteur dans le canevas.
-
-        "height": 155,
-
-        // Taille du texte dans le canevas.
-
-        "fontSize": 30
-
-      },
-
-      "elapsed": {
-
-        // Position signée dans le canevas.
-
-        "x": -220,
-
-        // Position signée dans le canevas.
-
-        "y": -95,
-
-        // Largeur dans le canevas.
-
-        "width": 340,
-
-        // Hauteur dans le canevas.
-
-        "height": 50,
-
-        // Taille du texte dans le canevas.
-
-        "fontSize": 29
-
-      },
-
-      "clock": {
-
-        // Position signée dans le canevas.
-
-        "x": -220,
-
-        // Position signée dans le canevas.
-
-        "y": -164,
-
-        // Largeur dans le canevas.
-
-        "width": 340,
-
-        // Hauteur dans le canevas.
-
-        "height": 75,
-
-        // Taille du texte dans le canevas.
-
-        "fontSize": 52
-
-      },
-
-      "difficultyName": {
-
-        // Position horizontale dans le canevas.
-
-        "x": 220,
-
-        // Position verticale dans le canevas.
-
-        "y": 240,
-
-        // Largeur dans le canevas.
-
-        "width": 340,
-
-        // Hauteur dans le canevas.
-
-        "height": 60,
-
-        // Taille du texte dans le canevas.
-
-        "fontSize": 34
-
-      },
-
-      "hints": {
-
-        // Position horizontale dans le canevas.
-
-        "x": 220,
-
-        // Position verticale dans le canevas.
-
-        "y": 112,
-
-        // Largeur dans le canevas.
-
-        "width": 340,
-
-        // Hauteur dans le canevas.
-
-        "height": 130,
-
-        // Taille du texte dans le canevas.
-
-        "fontSize": 30
-
-      },
-
-      "replay": {
-
-        // Position horizontale dans le canevas.
-
-        "x": 220,
-
-        // Position signée dans le canevas.
-
-        "y": -61
-
-      },
-
-      "mainMenu": {
-
-        // Position horizontale dans le canevas.
-
-        "x": 220,
-
-        // Position signée dans le canevas.
-
-        "y": -158
-
-      }
-
-    },
-
     "b": {
 
       "playOneShotArg2": 0.4
-
-    },
-
-    "preferences": {
-
-      "uiScale": 0.85,
-
-      "uiScale2": 1.2,
-
-      // Volume général normalisé de 0 à 1.
-
-      "volume": 1,
-
-      // Échelle initiale de l’ATH.
-
-      "hudScale": 1,
-
-      // 1 = main gauche, 0 = main droite.
-
-      "leftHand": 1,
-
-      // 1 = contraste fort, 0 = contraste normal.
-
-      "highContrast": 0,
-
-      // 1 = animations réduites, 0 = normales.
-
-      "reducedMotion": 0
 
     },
 
@@ -2763,12 +2248,29 @@
 
       // Opacité maximale du sang en bord d’image.
 
-      "bloodOpacity": 0.86,
-      "criticalBloodOpacity": 0.98,
+      "bloodOpacity": 0.84,
+
+      // Opacité réduite du film de sang à un cœur.
+      "criticalBloodOpacity": 0.56,
+
+      // Étend le sang vers l’intérieur de la vision périphérique.
+      "bloodCoverage": 0.66,
 
       // La saturation est exprimée de -100 à 100.
 
-      "criticalSaturation": -100
+      "criticalSaturation": -100,
+      // Exposition du décor à un cœur.
+      "criticalExposure": 0.72,
+      // Assombrissement progressif vers la périphérie à un cœur.
+      "criticalVignette": 0.58,
+      // Battements par minute à deux cœurs.
+      "bloodBpm": 85,
+      // Battements par minute à un cœur.
+      "criticalBpm": 125,
+      // Niveau du battement entendu dans le casque.
+      "heartbeatVolume": 0.48,
+      // Variation d’opacité maximale du sang pendant un battement.
+      "heartbeatPulse": 0.08
 
     },
 
@@ -2826,9 +2328,9 @@
 
       "touchDepth": 0.025,
 
-      // Maximum distance from the headset to a pointed button (m).
+      // Distance maximale pour viser un bouton du grimoire (m).
 
-      "rayRange": 4.0,
+      "rayRange": 2.0,
 
       // Radius of the item grab query (m).
 
@@ -2877,7 +2379,7 @@
 
       // Distance maximale entre la main et la surface ciblée au laser.
 
-      "laserReach": 0.30,
+      "laserReach": 2.0,
 
       // Tolérance latérale du rayon depuis le bout de l'index.
 
@@ -3233,6 +2735,12 @@
     },
 
     "book": {
+
+      // Niveau du motif sonore joué à l'apparition du grimoire.
+      "openingCueVolume": 0.58,
+
+      // Niveau du parchemin, du sceau et de la poussière magique.
+      "foleyVolume": 0.60,
 
       "turn": {
 
@@ -3638,7 +3146,7 @@
 
         "t2": 8,
 
-        "configureTextArg3": 33
+        "configureTextArg3": 47
 
       },
 
@@ -4940,9 +4448,9 @@
 
         "size4": 0.008,
 
-        "opacity": 0.13,
+        "opacity": 0.21,
 
-        "opacity2": 0.28,
+        "opacity2": 0.35,
 
         "opacity3": 0.16,
 
@@ -4952,15 +4460,15 @@
 
           // Composante rouge.
 
-          "r": 0.61,
+          "r": 0.44,
 
           // Composante verte.
 
-          "g": 0.65,
+          "g": 0.46,
 
           // Composante bleue.
 
-          "b": 0.58,
+          "b": 0.43,
 
           "r2": 0.94,
 
@@ -4994,7 +4502,7 @@
 
           "x": 1.4,
 
-          "y": 0.6
+          "y": 0.72
 
         },
 
@@ -5010,7 +4518,7 @@
 
         "height": 0.12,
 
-        "height2": 0.72,
+        "height2": 0.85,
 
         "height3": 1.55,
 
@@ -5037,6 +4545,9 @@
       // Déplacement horizontal avant une nouvelle mesure du sol.
 
       "resample": 0.021,
+
+      // Délai de maintien de l'ombre si un relevé touche un joint du sol (s).
+      "floorGrace": 0.18,
 
       // Longueur maximale de la mesure de hauteur.
 
@@ -5072,11 +4583,11 @@
 
       "keyRange": 4.2,
 
-      "keyShadowStrength": 0.85,
+      "keyShadowStrength": 0.72,
 
-      "keyBias": 0.18,
+      "keyBias": 0.28,
 
-      "keyNormalBias": 0.32,
+      "keyNormalBias": 0.48,
 
       // Torches prises en compte par le voile atmosphérique du Quest.
 
@@ -5086,31 +4597,31 @@
 
         // Composante rouge.
 
-        "r": 0.007,
+        "r": 0.0032,
 
         // Composante verte.
 
-        "g": 0.01,
+        "g": 0.0042,
 
         // Composante bleue.
 
-        "b": 0.008
+        "b": 0.0037
 
       },
 
       // Extinction du brouillard dans l’obscurité (par mètre).
 
-      "density": 1.32,
+      "density": 1.70,
 
       // Distance initiale sans brouillard (m).
 
-      "clearDistance": 0.22,
+      "clearDistance": 0.25,
 
       // Extinction sur les surfaces éclairées (par mètre).
 
-      "litDensity": 0.23,
+      "litDensity": 0.28,
 
-      "scattering": 0.065,
+      "scattering": 0.043,
 
       "uiLightMinRadius": 0.2,
 
@@ -5362,7 +4873,7 @@
 
       // Peak-to-peak intensity range of local firelight.
 
-      "lightDepth": 0.26,
+      "lightDepth": 0.18,
 
       "update": {
 

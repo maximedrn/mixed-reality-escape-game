@@ -5,7 +5,10 @@ namespace Project.Core.Constants
     /// </summary>
     public static class GameProduct
     {
-        /// <summary>Application ID used by every Quest build.</summary>
+        /// <summary>Title of the game and prefix of its previews.</summary>
+        public const string Name = "Tohannic: No Way Out";
+
+        /// <summary>Application ID of the production Quest game.</summary>
         public const string AndroidPackage = "com.tohannic.no_way_out";
 
         /// <summary>Intent extra that opts into the Quest benchmark.</summary>

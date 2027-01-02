@@ -10,7 +10,6 @@ namespace Project.Editor
     using Project.Core.Configuration;
     using Project.Editor.Constants;
     using Project.Interface;
-    using Project.Spatial.Constants;
     using Project.Spatial.Infrastructure;
     using TMPro;
     using UnityEditor;
@@ -76,10 +75,8 @@ namespace Project.Editor
         public static void ValidateLatestScene()
         {
             string path = LatestScenePath();
-            string folder = Path.GetDirectoryName(path);
-            ScanSpaceRoom.ReadQuest(
-                Path.Combine(folder, RoomSnapshotFileConstants.ScanFileName)
-            );
+            string folder = RoomContentPaths.ScanSpaceFolder(path);
+            ScanSpaceRoom.ReadQuest(RoomContentPaths.MrukFile(path));
             string reportPath = Path.Combine(
                 folder,
                 ScanSpaceSceneBuilderConstants.ScanSpaceAlignmentJson
@@ -97,11 +94,7 @@ namespace Project.Editor
         internal static string BenchmarkScenePath() =>
             EditorBuildSettings
                 .scenes.FirstOrDefault(scene =>
-                    scene.enabled
-                    && scene.path.StartsWith(
-                        AssetsLocalRoomPreview,
-                        StringComparison.Ordinal
-                    )
+                    scene.enabled && RoomContentPaths.IsGameScene(scene.path)
                 )
                 ?.path
             ?? LatestScenePath();
@@ -110,18 +103,11 @@ namespace Project.Editor
         /// Finds the latest combined ScanSpace and MRUK room scene.
         /// </summary>
         /// <returns>The Unity scene asset path.</returns>
-        internal static string LatestScenePath()
-        {
-            string folder = Directory
-                .GetDirectories(AssetsLocalRoomPreview, ScanSpace)
-                .OrderByDescending(path => path, StringComparer.Ordinal)
-                .First();
-            return Path.Combine(folder, SalonUnity)
-                .Replace(
-                    ConfigurationProtocol.WindowsPathSeparator,
-                    ConfigurationProtocol.AssetPathSeparator
-                );
-        }
+        internal static string LatestScenePath() =>
+            RoomContentPaths.LatestGameScene()
+            ?? throw new InvalidOperationException(
+                GameConfiguration.Text(TextId.Editor_Grimoire_RoomRequired)
+            );
 
         /// <summary>Installs.</summary>
         /// <param name="path">The file or asset path.</param>
@@ -229,7 +215,7 @@ namespace Project.Editor
                 bookView = CreateCanvas(Grimoire, rig);
             }
 
-            BindBookView(prop, bookView, heading, body);
+            BindBookView(prop, bookView);
 
             GrimoireView hud = CreateCanvas(HeadLockedATH, rig);
             hud.transform.SetParent(controller.transform, false);
@@ -257,7 +243,11 @@ namespace Project.Editor
                 hintHand
             );
             controller.ConfigureDeathOverlay(
-                CreateDeathOverlay(controller.transform, rig, heading)
+                CreateDeathOverlay(
+                    controller.transform,
+                    rig.GetComponentInChildren<Camera>(true),
+                    heading
+                )
             );
             RoomDecorationInstaller.Configure(alignment.ContentTransform);
             MonsterSceneInstaller.Install(alignment, controller, rig);
@@ -289,19 +279,19 @@ namespace Project.Editor
             Selection.activeGameObject = prop.gameObject;
         }
 
-        /// <summary>Attaches a readable canvas to a station book.</summary>
+        /// <summary>Attaches the production page canvas to a book.</summary>
         /// <param name="prop">The production book mesh instance.</param>
         /// <param name="rig">Tracking camera used by the preview.</param>
-        internal static void CreateStationPage(
+        /// <returns>The configured page view.</returns>
+        internal static GrimoireView CreateBookPage(
             GrimoireProp prop,
             OVRCameraRig rig
-        ) =>
-            BindBookView(
-                prop,
-                CreateCanvas(Grimoire, rig),
-                FontAsset(Cinzel),
-                FontAsset(SourceSans)
-            );
+        )
+        {
+            GrimoireView view = CreateCanvas(Grimoire, rig);
+            BindBookView(prop, view);
+            return view;
+        }
 
         /// <summary>Computes font asset.</summary>
         /// <param name="name">The name associated with the entry.</param>
@@ -382,14 +372,7 @@ namespace Project.Editor
         /// <summary>Fits the page canvas to the physical book.</summary>
         /// <param name="prop">The production book mesh.</param>
         /// <param name="view">The world-space page canvas.</param>
-        /// <param name="heading">The display face.</param>
-        /// <param name="body">The text face.</param>
-        private static void BindBookView(
-            GrimoireProp prop,
-            GrimoireView view,
-            TMP_FontAsset heading,
-            TMP_FontAsset body
-        )
+        private static void BindBookView(GrimoireProp prop, GrimoireView view)
         {
             view.transform.SetParent(prop.PageAnchor, false);
             view.transform.SetLocalPositionAndRotation(
@@ -397,14 +380,8 @@ namespace Project.Editor
                 Quaternion.identity
             );
             view.transform.localScale = Vector3.one * InstallLocalScale;
-            view.Configure(
-                heading,
-                body,
-                GrimoireModelBuilder.ButtonMesh,
-                GrimoireModelBuilder.ButtonMetal,
-                GrimoireModelBuilder.ButtonPrimary
-            );
             view.Canvas.sortingOrder = InstallSortingOrder;
+            GrimoirePaperArt.Apply(view);
         }
 
         /// <summary>Creates canvas.</summary>
@@ -439,16 +416,14 @@ namespace Project.Editor
         /// <param name="rig">The rig.</param>
         /// <param name="font">The font.</param>
         /// <returns>The resulting grimoire death overlay.</returns>
-        private static GrimoireDeathOverlay CreateDeathOverlay(
+        internal static GrimoireDeathOverlay CreateDeathOverlay(
             Transform owner,
-            OVRCameraRig rig,
+            Camera camera,
             TMP_FontAsset font
         )
         {
             GrimoireDeathOverlay old =
-                Object.FindFirstObjectByType<GrimoireDeathOverlay>(
-                    FindObjectsInactive.Include
-                );
+                owner.GetComponentInChildren<GrimoireDeathOverlay>(true);
             if (old)
             {
                 Object.DestroyImmediate(old.gameObject);
@@ -468,7 +443,7 @@ namespace Project.Editor
             );
             Canvas canvas = panel.GetComponent<Canvas>();
             canvas.renderMode = RenderMode.WorldSpace;
-            canvas.worldCamera = rig.centerEyeAnchor.GetComponent<Camera>();
+            canvas.worldCamera = camera;
             canvas.sortingOrder = CreateDeathOverlaySortingOrder;
 
             GameObject background = new GameObject(
@@ -632,9 +607,8 @@ namespace Project.Editor
                 Vector3 Forward,
                 float Floor
             ) context = (room, snapshot, eye, forward, floor);
-            string scanPath = Path.Combine(
-                Path.GetDirectoryName(SceneManager.GetActiveScene().path),
-                RoomSnapshotFileConstants.ScanFileName
+            string scanPath = RoomContentPaths.MrukFile(
+                SceneManager.GetActiveScene().path
             );
             if (File.Exists(scanPath) && snapshot)
             {
@@ -927,7 +901,13 @@ namespace Project.Editor
             {
                 controller.PreviewHome();
                 Click(GameConfiguration.Text(TextId.Menu_Play));
-                Click(GameConfiguration.Text(TextId.Difficulty_Peaceful_Name));
+                while (controller.SelectedDifficulty != Difficulty.Easy)
+                {
+                    Click(
+                        GameConfiguration.Text(TextId.Menu_PreviousDifficulty)
+                    );
+                }
+
                 Click(GameConfiguration.Text(TextId.Menu_Start));
                 ValidateImmersivePlay(controller, view, hud, prop);
 
@@ -967,8 +947,6 @@ namespace Project.Editor
                     );
                 }
 
-                Click(GameConfiguration.Text(TextId.Menu_Settings));
-                Click(GameConfiguration.Text(TextId.Menu_Back));
                 Click(GameConfiguration.Text(TextId.Menu_Resume));
                 ValidateResumedHud(controller, hud, prop, oldScale);
 

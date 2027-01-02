@@ -18,6 +18,10 @@ namespace Project.Monster
         private readonly Transform _room;
 
         private readonly DifficultyProfile _profile;
+        private readonly HidingSpot[] _hidingSpots;
+        private Vector3 _lastVisiblePose;
+        private float _lastVisibleTime = float.NegativeInfinity;
+        private HidingSpot _reportedHide;
         private RaycastHit[] _hits = new RaycastHit[
             MonsterPerceptionConstants.HitsHits
         ];
@@ -43,7 +47,8 @@ namespace Project.Monster
             Transform eye,
             Transform player,
             Transform room,
-            DifficultyProfile profile
+            DifficultyProfile profile,
+            HidingSpot[] hidingSpots = null
         )
         {
             this._body = body;
@@ -51,6 +56,7 @@ namespace Project.Monster
             this._player = player;
             this._room = room;
             this._profile = profile;
+            this._hidingSpots = hidingSpots ?? System.Array.Empty<HidingSpot>();
         }
 
         /// <summary>Gets a value indicating whether physical sight.</summary>
@@ -58,6 +64,35 @@ namespace Project.Monster
 
         /// <summary>Gets a value indicating whether may attack.</summary>
         public bool MayAttack { get; private set; }
+
+        /// <summary>Returns a cachette witnessed at its actual entrance.</summary>
+        internal HidingSpot WitnessedHide(float now)
+        {
+            if (
+                this.PhysicalSight
+                || now - this._lastVisibleTime
+                    > GameConfiguration.Float(Hiding_WitnessSeconds)
+            )
+            {
+                return null;
+            }
+
+            foreach (HidingSpot spot in this._hidingSpots)
+            {
+                if (
+                    spot
+                    && spot != this._reportedHide
+                    && spot.Concealed
+                    && spot.AtEntrance(this._lastVisiblePose)
+                )
+                {
+                    this._reportedHide = spot;
+                    return spot;
+                }
+            }
+
+            return null;
+        }
 
 #if UNITY_EDITOR
         /// <summary>
@@ -128,6 +163,10 @@ namespace Project.Monster
                 this._visibleSince = -1f;
                 return null;
             }
+
+            this._lastVisiblePose = this._player.position;
+            this._lastVisibleTime = now;
+            this._reportedHide = null;
 
             if (this._visibleSince < 0f)
             {
@@ -358,6 +397,14 @@ namespace Project.Monster
         /// <returns>Whether the stated condition holds.</returns>
         private bool ClearLine(Vector3 origin, Vector3 destination)
         {
+            foreach (HidingSpot spot in this._hidingSpots)
+            {
+                if (spot && spot.BlocksSight(origin, destination))
+                {
+                    return false;
+                }
+            }
+
             Vector3 delta = destination - origin;
             if (
                 delta.sqrMagnitude

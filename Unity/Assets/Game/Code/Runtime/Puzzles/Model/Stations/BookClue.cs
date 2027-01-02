@@ -1,31 +1,37 @@
 namespace Project.Puzzles
 {
-    /// <summary>One incorrect trial and its Mastermind counts.</summary>
+    using System;
+    using System.Collections.Generic;
+
+    /// <summary>An unsuccessful attempt with one mark per position.</summary>
     public readonly struct BookClue
     {
         /// <summary>
         /// Initializes a new instance of the <see cref="BookClue"/> struct.
         /// </summary>
-        /// <param name="trial">The four book indices in the trial.</param>
-        /// <param name="exact">The number of correct positions.</param>
-        /// <param name="elsewhere">The number of wrong positions.</param>
-        public BookClue(int[] trial, int exact, int elsewhere)
+        /// <param name="trial">The color indices of the books shown.</param>
+        /// <param name="answer">The secret order of the books.</param>
+        internal BookClue(int[] trial, IReadOnlyList<int> answer)
         {
-            this.Trial = trial;
-            this.Exact = exact;
-            this.Elsewhere = elsewhere;
+            this.Trial = Array.AsReadOnly(trial);
+            BookTrialMark[] marks = new BookTrialMark[trial.Length];
+            int membership = BookChallenge.Membership(answer);
+            for (int position = 0; position < marks.Length; position++)
+            {
+                marks[position] = BookChallenge.Mark(
+                    trial[position],
+                    answer[position],
+                    membership
+                );
+            }
+
+            this.Marks = Array.AsReadOnly(marks);
         }
 
         /// <summary>Gets the displayed book indices.</summary>
-        public int[] Trial { get; }
+        public IReadOnlyList<int> Trial { get; }
 
-        /// <summary>Gets the number of books already in place.</summary>
-        public int Exact { get; }
-
-        /// <summary>Gets the number of books found in another place.</summary>
-        public int Elsewhere { get; }
-
-        /// <summary>Gets the number of books outside the combination.</summary>
-        public int Absent => this.Trial.Length - this.Exact - this.Elsewhere;
+        /// <summary>Gets the marks in the same order as the six books.</summary>
+        public IReadOnlyList<BookTrialMark> Marks { get; }
     }
 }

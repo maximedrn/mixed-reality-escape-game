@@ -209,8 +209,7 @@ namespace Project.Tests.PlayMode
         public void BindsFittedSalonMeshes()
         {
             const string asset =
-                "Assets/_LocalRoomPreview/"
-                + "Salon_Fixe_20261218_233412_ScanSpace/"
+                "Assets/Game/Content/ScanSpace/Room20261218_2334/"
                 + "Geometry/Furniture/ScanSpaceFurniture.asset";
             Mesh[] meshes = AssetDatabase
                 .LoadAllAssetsAtPath(asset)

@@ -24,7 +24,6 @@ namespace Project.Editor
     public static class RoomSnapshotImporter
     {
         /// <summary>Imports from file.</summary>
-        [MenuItem(Project.Editor.Constants.WorkspaceMenuPaths.ImportMruk)]
         public static void ImportFromFile()
         {
             if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo())
@@ -32,9 +31,9 @@ namespace Project.Editor
                 return;
             }
 
-            string folder = Directory.Exists(ArtifactsRoomAppearance)
-                ? ArtifactsRoomAppearance
-                : string.Empty;
+            string folder = Directory.Exists(RoomContentPaths.Mruk)
+                ? RoomContentPaths.Mruk
+                : ArtifactsRoomAppearance;
             string path = EditorUtility.OpenFilePanel(
                 GameConfiguration.Text(TextId.Editor_RoomImport_SelectSnapshot),
                 folder,
@@ -73,14 +72,13 @@ namespace Project.Editor
         /// <summary>Builds latest fixed.</summary>
         public static void BuildLatestFixed()
         {
-            string folder = Directory
-                .GetDirectories(LocalRoot, SalonFixe)
-                .OrderByDescending(path => path, StringComparer.Ordinal)
-                .First();
-            string scenePath = Path.Combine(folder, SalonUnity)
-                .Replace(
-                    ConfigurationProtocol.WindowsPathSeparator,
-                    ConfigurationProtocol.AssetPathSeparator
+            string scenePath =
+                RoomContentPaths.LatestGameScene()
+                ?? RoomContentPaths.LatestImportedScene()
+                ?? throw new InvalidOperationException(
+                    GameConfiguration.Text(
+                        TextId.Editor_RoomImport_SceneRequired
+                    )
                 );
             EditorSceneManager.OpenScene(scenePath);
             RoomAppearanceScene.BuildQuestScene(scenePath);
@@ -111,7 +109,7 @@ namespace Project.Editor
         /// <summary>Imports.</summary>
         /// <param name="path">The file or asset path.</param>
         /// <returns>The resulting string.</returns>
-        private static string Import(string path)
+        internal static string Import(string path)
         {
             string scan = Path.Combine(
                 Path.GetDirectoryName(path),
@@ -189,11 +187,9 @@ namespace Project.Editor
                 ground = ReadColor(reader);
             float ambientIntensity = reader.ReadSingle();
 
-            Directory.CreateDirectory(LocalRoot);
-            string folder = string.Format(
-                ImportFormat,
-                LocalRoot,
-                DateTime.Now
+            Directory.CreateDirectory(RoomContentPaths.MrukImports);
+            string folder = AssetDatabase.GenerateUniqueAssetPath(
+                $"{RoomContentPaths.MrukImports}/{RoomContentPaths.Name(DateTime.Now)}"
             );
             Directory.CreateDirectory(folder);
             AssetDatabase.Refresh();
@@ -336,6 +332,13 @@ namespace Project.Editor
                 RoomSnapshotFileConstants.ScanFileName
             );
             File.Copy(scan, destination);
+            if (!RoomContentPaths.IsStoredMrukSnapshot(path))
+            {
+                File.Copy(
+                    path,
+                    Path.Combine(folder, RoomSnapshotFileConstants.FileName)
+                );
+            }
             AssetDatabase.ImportAsset(destination);
             AssetDatabase.SaveAssets();
             string scenePath = string.Format(ImportFormat6, folder);

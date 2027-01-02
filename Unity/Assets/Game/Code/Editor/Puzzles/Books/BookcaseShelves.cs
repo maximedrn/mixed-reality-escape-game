@@ -1,13 +1,64 @@
 namespace Project.Editor
 {
     using System;
+    using Project.Core.Constants;
     using UnityEngine;
+    using static Project.Editor.Constants.BookcaseDisplayLayout;
     using static Project.Editor.Constants.EscapeSetLayout;
     using Object = UnityEngine.Object;
 
     /// <summary>Measures the usable openings of the fitted bookcase.</summary>
     internal static class BookcaseShelves
     {
+        /// <summary>Fits a book between the board and any trim above it.</summary>
+        /// <param name="box">The measured outer footprint.</param>
+        /// <param name="frame">The frame at the front of the bookcase.</param>
+        /// <param name="x">The center of the requested book.</param>
+        /// <param name="bottom">The supporting board surface.</param>
+        /// <param name="top">The next board top or the cabinet crown.</param>
+        /// <returns>Book height with room to pull it off the shelf.</returns>
+        internal static float BookHeight(
+            BoxCollider box,
+            Transform frame,
+            float x,
+            float bottom,
+            float top
+        )
+        {
+            if (!box.TryGetComponent(out MeshCollider surface))
+            {
+                return BookScale.y;
+            }
+
+            float opening = top - bottom;
+            float headroom = opening - BoardTopAllowance;
+            foreach (float side in Sides)
+            {
+                foreach (float end in Sides)
+                {
+                    float depth =
+                        ShelfBookDepth
+                        + (end * BookScale.z * UnitConstants.Half);
+                    Vector3 sample = new(
+                        x + (side * BookScale.x * UnitConstants.Half),
+                        bottom + BookRestGap,
+                        depth
+                    );
+                    Ray up = new(frame.TransformPoint(sample), frame.up);
+                    if (surface.Raycast(up, out RaycastHit trim, opening))
+                    {
+                        headroom = Mathf.Min(headroom, trim.distance);
+                    }
+                }
+            }
+
+            return Mathf.Clamp(
+                headroom - BookExtractionGap,
+                MinBookHeight,
+                MaxBookHeight
+            );
+        }
+
         /// <summary>
         /// Finds existing boards behind the accessible front.
         /// </summary>

@@ -2,13 +2,11 @@ namespace Project.Editor
 {
     using System;
     using System.Diagnostics;
-    using System.Globalization;
     using System.IO;
     using System.Linq;
     using System.Threading.Tasks;
     using Project.Core.Configuration;
     using Project.Core.Constants;
-    using Project.Editor.Constants;
     using UnityEditor;
     using UnityEditor.Android;
     using static Project.Editor.Constants.QuestDeviceConstants;
@@ -56,6 +54,7 @@ namespace Project.Editor
         {
             string listing = await this.Run(Devices);
             string selected = null;
+            string identity = null;
             foreach (string row in listing.Split(ListingSeparator).Skip(1))
             {
                 string[] fields = row.Split(
@@ -82,14 +81,43 @@ namespace Project.Editor
                     continue;
                 }
 
-                if (selected != null)
+                string hardware = (
+                    await this.Run(
+                        Select,
+                        serial,
+                        Shell,
+                        GetProp,
+                        HardwareSerial
+                    )
+                ).Trim();
+                if (
+                    selected != null
+                    && (
+                        string.IsNullOrEmpty(hardware)
+                        || !string.Equals(
+                            identity,
+                            hardware,
+                            StringComparison.Ordinal
+                        )
+                    )
+                )
                 {
                     throw new InvalidOperationException(
                         GameConfiguration.Text(TextId.Workspace_MultipleQuests)
                     );
                 }
 
-                selected = serial;
+                // USB exposes the physical serial directly. Network ADB
+                // can list the same headset a second time under an alias.
+                if (
+                    selected == null
+                    || string.Equals(serial, hardware, StringComparison.Ordinal)
+                )
+                {
+                    selected = serial;
+                }
+
+                identity = hardware;
             }
 
             return selected
@@ -116,55 +144,101 @@ namespace Project.Editor
                 serial,
                 apk,
                 GameProduct.AndroidPackage,
-                (
-                    BoolExtraFlag,
-                    GameProduct.BenchmarkExtra,
-                    benchmark ? Enabled : Disabled
-                )
+                BoolExtraFlag,
+                GameProduct.BenchmarkExtra,
+                benchmark ? Enabled : Disabled
             );
 
         /// <summary>
-        /// Starts the selected scene of the separate workshop APK.
+        /// Starts the standalone workshop APK.
         /// </summary>
         /// <param name="serial">The authorized Quest.</param>
         /// <param name="apk">The generated workshop package.</param>
-        /// <param name="index">The entry's index in the workshop build.</param>
+        /// <param name="package">The workshop's Android application ID.</param>
         /// <returns>The installation and scene launch.</returns>
-        internal Task LaunchWorkshop(string serial, string apk, int index) =>
+        internal Task LaunchWorkshop(
+            string serial,
+            string apk,
+            string package
+        ) => this.Deliver(serial, apk, package);
+
+        /// <summary>Starts the independent room capture activity.</summary>
+        internal Task LaunchCapture(
+            string serial,
+            string apk,
+            string package,
+            string request,
+            bool scan
+        ) =>
             this.Deliver(
                 serial,
                 apk,
-                QuestWorkshopLayout.Package,
-                (
-                    IntExtraFlag,
-                    QuestWorkshopProtocol.SceneExtra,
-                    index.ToString(CultureInfo.InvariantCulture)
-                )
+                package,
+                "--es",
+                Project
+                    .Spatial
+                    .Infrastructure
+                    .QuestRoomCaptureProtocol
+                    .RequestExtra,
+                request,
+                BoolExtraFlag,
+                Project
+                    .Spatial
+                    .Infrastructure
+                    .QuestRoomCaptureProtocol
+                    .ScanExtra,
+                scan ? Enabled : Disabled
             );
+
+        /// <summary>Reads a published catalog from the headset.</summary>
+        internal Task<string> ReadFile(string serial, string path) =>
+            this.Run(Select, serial, Shell, "cat", path);
+
+        /// <summary>Copies an exported room file to the workstation.</summary>
+        internal Task<string> PullFile(
+            string serial,
+            string path,
+            string local
+        ) => this.Run(Select, serial, "pull", path, Path.GetFullPath(local));
+
+        /// <summary>Checks whether the capture sidecar is installed.</summary>
+        internal async Task<bool> IsInstalled(string serial, string package)
+        {
+            string commands = $"pm list packages {package}";
+            string result = await this.Run(Select, serial, Shell, commands);
+            return result
+                .Split(ListingSeparator)
+                .Any(line => line.Trim() == $"package:{package}");
+        }
 
         /// <summary>Installs the APK and opens its Android activity.</summary>
         /// <param name="serial">The authorized Quest.</param>
         /// <param name="apk">The generated APK.</param>
         /// <param name="package">Package whose VR activity is started.</param>
-        /// <param name="extra">
-        /// Type, name and value of the launch extra.
+        /// <param name="extras">
+        /// Optional Android launch arguments after the component.
         /// </param>
         /// <returns>The validated launch.</returns>
         private async Task Deliver(
             string serial,
             string apk,
             string package,
-            (string Flag, string Key, string Value) extra
+            params string[] extras
         )
         {
-            await this.Run(
-                Select,
-                serial,
-                Install,
-                Reinstall,
-                Path.GetFullPath(apk)
-            );
-            string response = await this.Run(
+            if (!string.IsNullOrEmpty(apk))
+            {
+                await this.Run(
+                    Select,
+                    serial,
+                    Install,
+                    Reinstall,
+                    Path.GetFullPath(apk)
+                );
+            }
+            await this.Run(Select, serial, Shell, Input, KeyEvent, WakeScreen);
+            string[] arguments =
+            {
                 Select,
                 serial,
                 Shell,
@@ -178,9 +252,9 @@ namespace Project.Editor
                 VrCategory,
                 ComponentFlag,
                 package + GameActivity,
-                extra.Flag,
-                extra.Key,
-                extra.Value
+            };
+            string response = await this.Run(
+                arguments.Concat(extras).ToArray()
             );
             if (response.IndexOf(LaunchSucceeded, StringComparison.Ordinal) < 0)
             {

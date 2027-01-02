@@ -9,8 +9,11 @@ namespace Project.Spatial.Infrastructure
     /// <summary>
     /// Publishes the actual room lights to the stereo depth-fog pass.
     /// </summary>
-    internal sealed class RoomLightFog : MonoBehaviour
+    public sealed class RoomLightFog : MonoBehaviour
     {
+        /// <summary>Resource used by fixed rooms and the Quest capture scene.</summary>
+        public const string PrefabResource = "Effects/Atmosphere/RoomFog";
+
         private static readonly int _eyeLightId = Shader.PropertyToID(
             RoomLightFogConstants.RoomFogEyeLight
         );
@@ -54,10 +57,32 @@ namespace Project.Spatial.Infrastructure
         /// <summary>Gets a value indicating whether active.</summary>
         internal static bool IsActive => _active && _active.isActiveAndEnabled;
 
-        /// <summary>
-        /// Assigns the dependencies and settings used by the room light fog.
-        /// </summary>
-        internal void Configure()
+        /// <summary>Activates the room prefab and returns its particle controller.</summary>
+        internal static RoomAtmosphere Attach(Transform room)
+        {
+            RoomLightFog fog = room.GetComponentInChildren<RoomLightFog>(true);
+            if (!fog)
+            {
+                GameObject prefab = Resources.Load<GameObject>(PrefabResource);
+                if (!prefab)
+                {
+                    return null;
+                }
+
+                fog = Instantiate(prefab, room, false)
+                    .GetComponent<RoomLightFog>();
+            }
+
+            if (!fog || !fog.isActiveAndEnabled)
+            {
+                return null;
+            }
+
+            fog.Configure(room);
+            return fog.GetComponent<RoomAtmosphere>();
+        }
+
+        private void Configure(Transform room)
         {
             if (Application.platform == RuntimePlatform.Android)
             {
@@ -67,7 +92,7 @@ namespace Project.Spatial.Infrastructure
                 this._lightBudget = Mathf.Clamp(count, 1, MaximumLights);
             }
 
-            this._lights = this.GetComponentsInChildren<Light>(true);
+            this._lights = room.GetComponentsInChildren<Light>(true);
             System.Array.Sort(
                 this._lights,
                 (a, b) =>

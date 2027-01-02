@@ -16,6 +16,7 @@ namespace Project.Spatial.Infrastructure
         private readonly System.Random _random = new();
         private MRUKRoom _room;
         private Bounds _bounds;
+        private Transform _sampleFrame;
         private ParticleSystem _mist;
         private ParticleSystem _dust;
         private int _mistCount;
@@ -49,10 +50,12 @@ namespace Project.Spatial.Infrastructure
         internal void Configure(
             Bounds worldBounds,
             Material mistMaterial,
-            Material dustMaterial
+            Material dustMaterial,
+            Transform sampleFrame = null
         )
         {
             this._bounds = worldBounds;
+            this._sampleFrame = sampleFrame;
             float area = this._bounds.size.x * this._bounds.size.z;
             this._mistCount = Mathf.Clamp(
                 Mathf.RoundToInt(
@@ -86,6 +89,12 @@ namespace Project.Spatial.Infrastructure
                 this._dustCount,
                 false
             );
+            if (!this._mist || !this._dust)
+            {
+                this.enabled = false;
+                return;
+            }
+
             this.Refill(this._mist, this._mistCount, true);
             this.Refill(this._dust, this._dustCount, false);
             this.StaggerAge(this._mist);
@@ -136,9 +145,18 @@ namespace Project.Spatial.Infrastructure
             bool haze
         )
         {
-            GameObject container = new GameObject(name);
-            container.transform.SetParent(this.transform, false);
-            ParticleSystem particles = container.AddComponent<ParticleSystem>();
+            ParticleSystem particles = ParticleEffects.Create(
+                haze
+                    ? ParticleEffectKind.RoomMist
+                    : ParticleEffectKind.RoomDust,
+                this.transform
+            );
+            if (!particles)
+            {
+                return null;
+            }
+
+            particles.name = name;
             particles.Stop(
                 true,
                 ParticleSystemStopBehavior.StopEmittingAndClear
@@ -265,7 +283,7 @@ namespace Project.Spatial.Infrastructure
             );
 
             ParticleSystemRenderer renderer =
-                container.GetComponent<ParticleSystemRenderer>();
+                particles.GetComponent<ParticleSystemRenderer>();
             renderer.sharedMaterial = material;
             renderer.renderMode = ParticleSystemRenderMode.Billboard;
             renderer.alignment = ParticleSystemRenderSpace.View;
@@ -486,6 +504,11 @@ namespace Project.Spatial.Infrastructure
                     this._bounds.min.y + height,
                     this.Range(this._bounds.min.z, this._bounds.max.z)
                 );
+                if (this._sampleFrame)
+                {
+                    point = this._sampleFrame.TransformPoint(point);
+                }
+
                 if (!this._room || this._room.IsPositionInRoom(point, true))
                 {
                     return true;

@@ -3,9 +3,6 @@ namespace Project.Editor.Constants
     /// <summary>Technical literals owned by MonsterSceneInstaller.</summary>
     internal static class MonsterSceneInstallerConstants
     {
-        /// <summary>Shader for the headset blood overlay.</summary>
-        internal const string PlayerBloodShader = "Tohannic/GUI/PlayerBlood";
-
         /// <summary>Bundled cue for proximity feedback.</summary>
         internal const string ProximityCueAsset =
             "Assets/Game/Art/Audio/Monster/Vocals/MonsterAlert.wav";
@@ -182,16 +179,41 @@ namespace Project.Editor.Constants
         /// </summary>
         internal const float PreparePrefabVolume2 = .58f;
 
-        /// <summary>
-        /// Value used by MonsterSceneInstaller.PreparePrefab.
-        /// </summary>
-        internal const string VocalsMonsterBreathing =
-            "Vocals/MonsterBreathing";
+        /// <summary>Local volume of the positional breathing source.</summary>
+        internal const float BreathSourceVolume = .34f;
 
         /// <summary>
         /// Value used by MonsterSceneInstaller.PreparePrefab.
         /// </summary>
         internal const string VocalsMonsterAlert = "Vocals/MonsterAlert";
+
+        /// <summary>Sound of the creature winding up a blow.</summary>
+        internal const string ChargeEffort = "Combat/ChargeEffort";
+
+        /// <summary>First-person sound at the creature's final grip.</summary>
+        internal const string BoneFracture = "Combat/BoneFracture";
+
+        /// <summary>Prefab child that plays contact Foley.</summary>
+        internal const string ContactAudioObject = "Furniture audio";
+
+        /// <summary>Base level of furniture Foley.</summary>
+        internal const float ContactAudioVolume = .64f;
+
+        /// <summary>Foley for the palm landing on the tabletop.</summary>
+        internal const string PalmOnWood = "Furniture/PalmOnWood";
+
+        /// <summary>Foley for the start of the locker opening.</summary>
+        internal const string LockerLatch = "Furniture/LockerLatch";
+
+        /// <summary>Air cut off by a blow to the monster.</summary>
+        internal const string BreathCutoff = "Vocals/Reactions/BreathCutoff";
+
+        /// <summary>Breath drawn while recovering balance.</summary>
+        internal const string StunBreath = "Vocals/Reactions/StunBreath";
+
+        /// <summary>Breath after listening for the lost player.</summary>
+        internal const string ListeningBreath =
+            "Vocals/Reactions/ListeningBreath";
 
         /// <summary>Value used by MonsterSceneInstaller.LoadSound.</summary>
         internal const string LoadSoundFormat =
@@ -205,13 +227,16 @@ namespace Project.Editor.Constants
         /// <summary>
         /// Value used by MonsterSceneInstaller.PrepareMaterial.
         /// </summary>
-        internal const string MonsterBaseColorPng = "Monster_BaseColor.png";
+        internal const string MonsterBaseColorPng = "MonsterSkin.png";
 
         /// <summary>
         /// Value used by MonsterSceneInstaller.PrepareMaterial.
         /// </summary>
         internal const string MonsterMetallicSmoothnessPng =
-            "Monster_MetallicSmoothness.png";
+            "MonsterSurface.png";
+
+        /// <summary>Tangent-space detail for pores and raised scars.</summary>
+        internal const string MonsterNormalPng = "MonsterNormal.png";
 
         /// <summary>
         /// Value used by MonsterSceneInstaller.PrepareMaterial.
@@ -229,6 +254,12 @@ namespace Project.Editor.Constants
         /// Value used by MonsterSceneInstaller.PrepareMaterial.
         /// </summary>
         internal const string BaseMap = "_BaseMap";
+
+        /// <summary>URP Lit's tangent-space normal map slot.</summary>
+        internal const string BumpMap = "_BumpMap";
+
+        /// <summary>Enables sampling the normal atlas on the body.</summary>
+        internal const string NormalMapKeyword = "_NORMALMAP";
 
         /// <summary>
         /// Value used by MonsterSceneInstaller.PrepareMaterial.
@@ -258,7 +289,7 @@ namespace Project.Editor.Constants
         /// <summary>
         /// Value used by MonsterSceneInstaller.ImportTexture.
         /// </summary>
-        internal const int ImportTextureMaxTextureSize = 2048;
+        internal const int ImportTextureMaxTextureSize = 1024;
 
         /// <summary>
         /// Value used by MonsterSceneInstaller.ImportTexture.
@@ -366,24 +397,55 @@ namespace Project.Editor.Constants
         internal const string Prefab =
             ArtAssetPathsConstants.Prefabs + MonsterMonsterPrefab;
 
-        /// <summary>Footstep clips in their original playback order.</summary>
+        /// <summary>Regular left-foot strikes on the stone floor.</summary>
         internal static readonly string[] FootstepClips =
         {
-            "Footsteps/SoftFloor/MonsterFootstepDeep",
-            "Footsteps/HardFloor/MonsterFootstepBright",
-            "Footsteps/SoftFloor/MonsterFootstepSoft",
-            "Footsteps/SoftFloor/MonsterFootstepMuted",
-            "Footsteps/HardFloor/MonsterFootstepTextured",
-            "Footsteps/HardFloor/MonsterFootstepHeavy",
+            "Footsteps/Stone/StonePlant",
+            "Footsteps/Stone/StoneTread",
         };
 
-        /// <summary>Attack clips in their original playback order.</summary>
+        /// <summary>The right boot drags on the floor with each limp.</summary>
+        internal static readonly string[] HeavyFootstepClips =
+        {
+            "Footsteps/Stone/StoneDrag",
+            "Footsteps/Stone/StoneScrape",
+        };
+
+        /// <summary>Scuffs for the right foot turning on stone.</summary>
+        internal static readonly string[] PivotClips =
+        {
+            "Footsteps/Pivot/PivotScuff",
+            "Footsteps/Pivot/PivotDrag",
+        };
+
+        /// <summary>Short breaths with varied intensity.</summary>
+        internal static readonly string[] BreathClips =
+        {
+            "Vocals/Breaths/Restrained",
+            "Vocals/Breaths/Labored",
+            "Vocals/Breaths/Rattle",
+            "Vocals/Breaths/Exhausted",
+        };
+
+        /// <summary>Arm and leather sounds before the hit window.</summary>
         internal static readonly string[] AttackClips =
         {
-            "Vocals/Attacks/MonsterAttackRasp",
-            "Vocals/Attacks/MonsterAttackSharp",
-            "Vocals/Attacks/MonsterAttackDeep",
-            "Vocals/Attacks/MonsterAttackLow",
+            "Combat/HeavySwing",
+            "Combat/TightSwing",
+        };
+
+        /// <summary>Forceful contact Foley for ordinary hits.</summary>
+        internal static readonly string[] StrikeImpactClips =
+        {
+            "Combat/Impact/HeavyBlow",
+            "Combat/Impact/BluntBlow",
+        };
+
+        /// <summary>First-person reactions layered with the monster impact.</summary>
+        internal static readonly string[] PlayerHitClips =
+        {
+            "Combat/Player/HitBreath",
+            "Combat/Player/HitGasp",
         };
     }
 }

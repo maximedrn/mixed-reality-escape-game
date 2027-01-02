@@ -1,5 +1,6 @@
 namespace Project.Editor
 {
+    using System.IO;
     using Project.Core.Constants;
     using UnityEditor;
     using UnityEngine;
@@ -14,13 +15,15 @@ namespace Project.Editor
         /// <returns>The rounded open chain link.</returns>
         internal static Mesh Mesh()
         {
+            string assetName = Path.GetFileNameWithoutExtension(ChainLinkAsset);
             Mesh saved = AssetDatabase.LoadAssetAtPath<Mesh>(ChainLinkAsset);
-            if (saved && saved.name == nameof(Forge))
+            if (saved && saved.name == assetName)
             {
                 return saved;
             }
 
             Mesh link = Forge();
+            link.name = assetName;
             if (!saved)
             {
                 AssetDatabase.CreateAsset(link, ChainLinkAsset);
@@ -89,7 +92,6 @@ namespace Project.Editor
 
             Mesh mesh = new()
             {
-                name = nameof(Forge),
                 vertices = vertices,
                 uv = uv,
                 triangles = indices,

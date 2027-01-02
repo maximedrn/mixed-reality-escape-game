@@ -9,6 +9,7 @@ namespace Project.Puzzles
     {
         private readonly Transform[] _slots;
         private readonly bool[] _occupied;
+        private readonly bool[] _reservedKeys;
         private readonly DoorKeyInsertion[] _insertions;
 
         /// <summary>
@@ -20,6 +21,7 @@ namespace Project.Puzzles
         {
             this._slots = slots;
             this._occupied = new bool[slots.Length];
+            this._reservedKeys = new bool[slots.Length];
             this._insertions = new DoorKeyInsertion[slots.Length];
         }
 
@@ -30,7 +32,42 @@ namespace Project.Puzzles
         internal void Reset()
         {
             Array.Clear(this._occupied, 0, this.Count);
+            Array.Clear(this._reservedKeys, 0, this.Count);
             Array.Clear(this._insertions, 0, this.Count);
+        }
+
+        /// <summary>Checks whether the lock and key are available.</summary>
+        /// <param name="index">The puzzle that awarded the key.</param>
+        /// <param name="slot">The lock selected by the hand.</param>
+        /// <returns>Whether the insertion can be reserved.</returns>
+        internal bool CanInsert(int index, int slot) =>
+            !this._reservedKeys[index] && !this._occupied[slot];
+
+        /// <summary>Reserves the key and lock for insertion.</summary>
+        /// <param name="key">The key handed off by a player or physics.</param>
+        /// <param name="index">The puzzle that awarded the key.</param>
+        /// <param name="slot">The destination lock.</param>
+        /// <param name="assisted">Whether the key starts in the hand.</param>
+        internal void Reserve(
+            PuzzlePiece key,
+            int index,
+            int slot,
+            bool assisted
+        )
+        {
+            if (!this.CanInsert(index, slot))
+            {
+                return;
+            }
+
+            this._occupied[slot] = true;
+            this._reservedKeys[index] = true;
+            this._insertions[slot] = new DoorKeyInsertion(
+                key,
+                this._slots[slot],
+                index,
+                assisted
+            );
         }
 
         /// <summary>Draws a released key into the closest free lock.</summary>
@@ -38,7 +75,7 @@ namespace Project.Puzzles
         /// <param name="index">Its owner in this run.</param>
         internal void TryInsert(PuzzlePiece key, int index)
         {
-            if (!key.IsSettled)
+            if (this._reservedKeys[index] || !key.IsSettled)
             {
                 return;
             }
@@ -69,9 +106,7 @@ namespace Project.Puzzles
 
             if (best >= 0)
             {
-                Transform seat = this._slots[best];
-                this._occupied[best] = true;
-                this._insertions[best] = new DoorKeyInsertion(key, seat, index);
+                this.Reserve(key, index, best, assisted: false);
             }
         }
 

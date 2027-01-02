@@ -75,20 +75,31 @@ namespace Project.Editor
         }
 
         /// <summary>Adds player feedback to the room.</summary>
-        /// <param name="grimoire">The controller that owns the session.</param>
-        internal static void InstallFeedback(GrimoireController grimoire)
+        /// <param name="owner">The component that owns the encounter.</param>
+        internal static void InstallFeedback(Component owner)
         {
-            PlayerConditionView condition =
-                grimoire.GetComponent<PlayerConditionView>()
-                ?? grimoire.gameObject.AddComponent<PlayerConditionView>();
-            condition.Configure(Shader.Find(PlayerBloodShader));
+            if (!owner.GetComponent<PlayerConditionView>())
+            {
+                owner.gameObject.AddComponent<PlayerConditionView>();
+            }
 
-            MonsterProximityAudio proximity =
-                grimoire.GetComponent<MonsterProximityAudio>()
-                ?? grimoire.gameObject.AddComponent<MonsterProximityAudio>();
+            if (!owner.TryGetComponent(out MonsterProximityAudio proximity))
+            {
+                proximity =
+                    owner.gameObject.AddComponent<MonsterProximityAudio>();
+            }
             proximity.Configure(LoadAudioClip(ProximityCueAsset));
-            EditorUtility.SetDirty(condition);
             EditorUtility.SetDirty(proximity);
+            if (!owner.TryGetComponent(out PlayerCombatAudio combat))
+            {
+                combat = owner.gameObject.AddComponent<PlayerCombatAudio>();
+            }
+
+            combat.Configure(
+                LoadSounds(PlayerHitClips),
+                LoadSound(BoneFracture)
+            );
+            EditorUtility.SetDirty(combat);
         }
 
         /// <summary>Loads audio clip.</summary>
@@ -435,29 +446,7 @@ namespace Project.Editor
                 body.useGravity = false;
                 body.collisionDetectionMode =
                     CollisionDetectionMode.ContinuousSpeculative;
-                AudioSource audio = root.AddComponent<AudioSource>();
-                audio.playOnAwake = false;
-                audio.spatialBlend = 1f;
-                audio.minDistance = 1f;
-                audio.maxDistance = PreparePrefabMaxDistance;
-                audio.rolloffMode = AudioRolloffMode.Linear;
-                audio.volume = PreparePrefabVolume;
-                AudioSource voice = eyes.gameObject.AddComponent<AudioSource>();
-                voice.playOnAwake = false;
-                voice.spatialBlend = 1f;
-                voice.minDistance = 1f;
-                voice.maxDistance = PreparePrefabMaxDistance2;
-                voice.rolloffMode = AudioRolloffMode.Linear;
-                voice.volume = PreparePrefabVolume2;
-                MonsterSounds sounds = root.AddComponent<MonsterSounds>();
-                sounds.Configure(
-                    audio,
-                    voice,
-                    LoadSounds(FootstepClips),
-                    LoadSound(VocalsMonsterBreathing),
-                    LoadSound(VocalsMonsterAlert),
-                    LoadSounds(AttackClips)
-                );
+                MonsterSounds sounds = ConfigureSounds(root, eyes);
                 MonsterAnimation animations =
                     root.AddComponent<MonsterAnimation>();
                 animations.Configure(animator, sounds);
@@ -546,12 +535,122 @@ namespace Project.Editor
             return bounds;
         }
 
-        /// <summary>Prepares material.</summary>
+        /// <summary>Configures the three positional channels on the prefab.</summary>
+        /// <param name="root">The monster prefab root.</param>
+        /// <param name="eyes">The head-level source location.</param>
+        /// <returns>The audio component connected to the monster animation.</returns>
+        internal static MonsterSounds ConfigureSounds(
+            GameObject root,
+            Transform eyes
+        )
+        {
+            if (!root.TryGetComponent(out AudioSource audio))
+            {
+                audio = root.AddComponent<AudioSource>();
+            }
+            AudioSource[] channels = eyes.GetComponents<AudioSource>();
+            AudioSource voice =
+                channels.FirstOrDefault()
+                ?? eyes.gameObject.AddComponent<AudioSource>();
+            AudioSource breath =
+                channels.Skip(1).FirstOrDefault()
+                ?? eyes.gameObject.AddComponent<AudioSource>();
+            AudioSource furniture = ContactAudio(root.transform);
+            PositionAudio(audio, PreparePrefabMaxDistance, PreparePrefabVolume);
+            PositionAudio(
+                voice,
+                PreparePrefabMaxDistance2,
+                PreparePrefabVolume2
+            );
+            PositionAudio(
+                breath,
+                PreparePrefabMaxDistance2,
+                BreathSourceVolume
+            );
+            if (!root.TryGetComponent(out MonsterSounds sounds))
+            {
+                sounds = root.AddComponent<MonsterSounds>();
+            }
+
+            sounds.BindFootsteps(
+                audio,
+                LoadSounds(FootstepClips),
+                LoadSounds(HeavyFootstepClips)
+            );
+            sounds.BindBreathing(breath, LoadSounds(BreathClips));
+            sounds.BindActions(
+                voice,
+                LoadSound(VocalsMonsterAlert),
+                LoadSounds(AttackClips),
+                LoadSounds(StrikeImpactClips),
+                LoadSound(ChargeEffort)
+            );
+            sounds.BindContactSounds(
+                furniture,
+                LoadSounds(PivotClips),
+                LoadSound(PalmOnWood),
+                LoadSound(LockerLatch)
+            );
+            sounds.BindBreathResponses(
+                LoadSound(BreathCutoff),
+                LoadSound(StunBreath),
+                LoadSound(ListeningBreath)
+            );
+            return sounds;
+        }
+
+        /// <summary>Prepares the reusable furniture audio source.</summary>
+        /// <param name="root">The monster prefab root.</param>
+        /// <returns>The spatial one-shot source.</returns>
+        private static AudioSource ContactAudio(Transform root)
+        {
+            Transform contact = root.Find(ContactAudioObject);
+            if (!contact)
+            {
+                contact = new GameObject(ContactAudioObject).transform;
+                contact.SetParent(root, false);
+            }
+
+            if (!contact.TryGetComponent(out AudioSource source))
+            {
+                source = contact.gameObject.AddComponent<AudioSource>();
+            }
+
+            PositionAudio(source, PreparePrefabMaxDistance, ContactAudioVolume);
+            return source;
+        }
+
+        /// <summary>Applies consistent settings to a positional one-shot source.</summary>
+        /// <param name="source">The prefab's audio channel.</param>
+        /// <param name="distance">The furthest audible distance in meters.</param>
+        /// <param name="volume">The channel's base volume.</param>
+        private static void PositionAudio(
+            AudioSource source,
+            float distance,
+            float volume
+        )
+        {
+            source.playOnAwake = false;
+            source.loop = false;
+            source.spatialBlend = 1f;
+            source.minDistance = 1f;
+            source.maxDistance = distance;
+            source.rolloffMode = AudioRolloffMode.Linear;
+            source.volume = volume;
+            source.dopplerLevel = 0f;
+        }
+
+        /// <summary>Prepares the shared material for both mesh levels.</summary>
         /// <returns>The resulting material.</returns>
-        private static Material PrepareMaterial()
+        internal static Material PrepareMaterial()
         {
             Texture2D color = ImportTexture(MonsterBaseColorPng, true);
             Texture2D mask = ImportTexture(MonsterMetallicSmoothnessPng, false);
+            Texture2D normal = ImportTexture(
+                MonsterNormalPng,
+                false,
+                TextureImporterType.NormalMap
+            );
             string path =
                 ArtAssetPathsConstants.Art + MaterialsMonsterMonsterBodyMat;
             Material material = AssetDatabase.LoadAssetAtPath<Material>(path);
@@ -566,9 +665,11 @@ namespace Project.Editor
 
             material.SetTexture(BaseMap, color);
             material.SetTexture(MetallicGlossMap, mask);
+            material.SetTexture(BumpMap, normal);
             material.SetFloat(Metallic, 1f);
             material.SetFloat(Smoothness, 1f);
             material.EnableKeyword(METALLICSPECGLOSSMAP);
+            material.EnableKeyword(NormalMapKeyword);
             EditorUtility.SetDirty(material);
             return material;
         }
@@ -576,12 +677,18 @@ namespace Project.Editor
         /// <summary>Imports texture.</summary>
         /// <param name="name">The name associated with the entry.</param>
         /// <param name="sRgb">Whether to use s RGB.</param>
+        /// <param name="type">How Unity decodes the atlas.</param>
         /// <returns>The resulting texture 2 d.</returns>
-        private static Texture2D ImportTexture(string name, bool sRgb)
+        private static Texture2D ImportTexture(
+            string name,
+            bool sRgb,
+            TextureImporterType type = TextureImporterType.Default
+        )
         {
             string path = ArtAssetPathsConstants.Art + TexturesMonster + name;
             AssetImporter assetImporter = AssetImporter.GetAtPath(path);
             TextureImporter importer = (TextureImporter)assetImporter;
+            importer.textureType = type;
             importer.sRGBTexture = sRgb;
             importer.mipmapEnabled = true;
             importer.streamingMipmaps = true;

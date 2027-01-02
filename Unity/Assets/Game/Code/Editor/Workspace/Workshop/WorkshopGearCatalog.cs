@@ -114,7 +114,7 @@ namespace Project.Editor
             BookCabinet cabinet = builder.BuildCabinet(
                 frame,
                 outer,
-                PuzzleRoomLayout.ShelfHeights
+                PuzzleRoomLayout.SampleBookRows
             );
             int index = 0;
             foreach (

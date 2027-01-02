@@ -118,8 +118,13 @@ namespace Project.Spatial.Infrastructure
             foreach (Entry entry in this._furniture)
             {
                 LODGroup group = entry.Group;
-                if (!group)
+                if (
+                    !group
+                    || !group.enabled
+                    || !group.gameObject.activeInHierarchy
+                )
                 {
+                    entry.Selected = -1;
                     continue;
                 }
 
@@ -160,9 +165,15 @@ namespace Project.Spatial.Infrastructure
         {
             foreach (Entry entry in this._furniture)
             {
-                if (entry.Group)
+                LODGroup group = entry.Group;
+                if (
+                    entry.Selected >= 0
+                    && group
+                    && group.enabled
+                    && group.gameObject.activeInHierarchy
+                )
                 {
-                    entry.Group.ForceLOD(-1);
+                    group.ForceLOD(-1);
                 }
             }
 

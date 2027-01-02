@@ -15,11 +15,11 @@ namespace Project.Editor.Constants
         /// Resolved renderable parchment with dissolve alpha.
         /// </summary>
         internal const string PaperTexture =
-            TextureFolder + "Paper/FibrousVellum.asset";
+            TextureFolder + "Paper/WeatheredParchment.asset";
 
         /// <summary>Source photograph-style fibrous parchment.</summary>
         internal const string Source =
-            TextureFolder + "Paper/FibrousVellum.png";
+            TextureFolder + "Paper/WeatheredParchment.png";
 
         /// <summary>
         /// Approved transparent illustrations for the alchemy table.
@@ -27,16 +27,30 @@ namespace Project.Editor.Constants
         internal const string Drawings =
             TextureFolder + "Illustrations/AlchemyEngravings.png";
 
-        /// <summary>Text face from the Caveat project.</summary>
-        internal const string Handwriting = "Caveat";
+        /// <summary>Engravings for the main grimoire opening.</summary>
+        internal const string MenuDrawings =
+            TextureFolder + "Illustrations/MenuEngravings.png";
 
-        /// <summary>Folder with the source face and license.</summary>
-        internal const string FontFamily = "Caveat";
+        /// <summary>Diffuse scan of the lectern oak.</summary>
+        internal const string OakSource = TextureFolder + "Wood/LecternOak.png";
+
+        /// <summary>Oak with alpha for the lectern dissolve.</summary>
+        internal const string OakTexture =
+            TextureFolder + "Wood/LecternOak.asset";
+
+        /// <summary>Import resolution of the wood surfaces.</summary>
+        internal const int OakTextureSize = 512;
+
+        /// <summary>Gothic display type for titles and controls.</summary>
+        internal const string GothicFace = "UnifrakturMaguntia";
+
+        /// <summary>Readable roman type for the advice and clues.</summary>
+        internal const string RomanFace = "CrimsonText";
 
         /// <summary>
         /// Size appropriate for both page formats on the Quest.
         /// </summary>
-        internal const int TextureSize = 512;
+        internal const int TextureSize = 1024;
 
         /// <summary>
         /// Scale of the uneven alpha used while the book vanishes.
@@ -68,7 +82,7 @@ namespace Project.Editor.Constants
         /// <summary>
         /// Strengthens narrow pen strokes at reading distance.
         /// </summary>
-        internal const float FaceDilation = .075f;
+        internal const float FaceDilation = .035f;
 
         /// <summary>Keeps the stroke edges distinct on the Quest.</summary>
         internal const float EdgeSharpness = .15f;
